@@ -361,6 +361,172 @@ transforms:
           description: "Tx Event FIFO Configuration. Protected: writes are ignored unless CCCR.CCE = 1 and CCCR.INIT = 1."
           byte_offset: 0xf0
           fieldset: can::regs::Txefc
+
+  # ===========================================================================
+  # SYSCON
+  # ===========================================================================
+  # SET/CLR registers. The SVD has PRESETCTRLSET/CLR, AHBCLKCTRLSET/CLR and STARTERSET/CLR as plain u32
+  # arrays, and PDRUNCFGSET/CLR as RW with copies of the PDRUNCFG fieldsets. Re-add them one per index with
+  # the fieldset of the register they act on, write-only as in UM10912 table 118.
+  - !MergeFieldsets
+      from: "syscon::regs::Pd(run|sleep)cfg(set|clr)?([01])"
+      to: "syscon::regs::Pdruncfg$3"
+  - !DeleteRegisters
+      block: syscon::Syscon
+      from: "(presetctrl|ahbclkctrl|starter)(set|clr)|pdruncfg(set|clr)[01]"
+  - !AddRegisters
+      block: syscon::Syscon
+      registers:
+        - name: presetctrlset0
+          description: "Set bits in PRESETCTRL0. Write 1 to set, 0 has no effect."
+          byte_offset: 0x120
+          access: Write
+          fieldset: syscon::regs::Presetctrl0
+        - name: presetctrlset1
+          description: "Set bits in PRESETCTRL1. Write 1 to set, 0 has no effect."
+          byte_offset: 0x124
+          access: Write
+          fieldset: syscon::regs::Presetctrl1
+        - name: presetctrlset2
+          description: "Set bits in PRESETCTRL2. Write 1 to set, 0 has no effect."
+          byte_offset: 0x128
+          access: Write
+          fieldset: syscon::regs::Presetctrl2
+        - name: presetctrlclr0
+          description: "Clear bits in PRESETCTRL0. Write 1 to clear, 0 has no effect."
+          byte_offset: 0x140
+          access: Write
+          fieldset: syscon::regs::Presetctrl0
+        - name: presetctrlclr1
+          description: "Clear bits in PRESETCTRL1. Write 1 to clear, 0 has no effect."
+          byte_offset: 0x144
+          access: Write
+          fieldset: syscon::regs::Presetctrl1
+        - name: presetctrlclr2
+          description: "Clear bits in PRESETCTRL2. Write 1 to clear, 0 has no effect."
+          byte_offset: 0x148
+          access: Write
+          fieldset: syscon::regs::Presetctrl2
+        - name: ahbclkctrlset0
+          description: "Set bits in AHBCLKCTRL0. Write 1 to set, 0 has no effect."
+          byte_offset: 0x220
+          access: Write
+          fieldset: syscon::regs::Ahbclkctrl0
+        - name: ahbclkctrlset1
+          description: "Set bits in AHBCLKCTRL1. Write 1 to set, 0 has no effect."
+          byte_offset: 0x224
+          access: Write
+          fieldset: syscon::regs::Ahbclkctrl1
+        - name: ahbclkctrlset2
+          description: "Set bits in AHBCLKCTRL2. Write 1 to set, 0 has no effect."
+          byte_offset: 0x228
+          access: Write
+          fieldset: syscon::regs::Ahbclkctrl2
+        - name: ahbclkctrlclr0
+          description: "Clear bits in AHBCLKCTRL0. Write 1 to clear, 0 has no effect."
+          byte_offset: 0x240
+          access: Write
+          fieldset: syscon::regs::Ahbclkctrl0
+        - name: ahbclkctrlclr1
+          description: "Clear bits in AHBCLKCTRL1. Write 1 to clear, 0 has no effect."
+          byte_offset: 0x244
+          access: Write
+          fieldset: syscon::regs::Ahbclkctrl1
+        - name: ahbclkctrlclr2
+          description: "Clear bits in AHBCLKCTRL2. Write 1 to clear, 0 has no effect."
+          byte_offset: 0x248
+          access: Write
+          fieldset: syscon::regs::Ahbclkctrl2
+        - name: starterset0
+          description: "Set bits in STARTER0. Write 1 to set, 0 has no effect."
+          byte_offset: 0x6a0
+          access: Write
+          fieldset: syscon::regs::Starter0
+        - name: starterset1
+          description: "Set bits in STARTER1. Write 1 to set, 0 has no effect."
+          byte_offset: 0x6a4
+          access: Write
+          fieldset: syscon::regs::Starter1
+        - name: starterclr0
+          description: "Clear bits in STARTER0. Write 1 to clear, 0 has no effect."
+          byte_offset: 0x6c0
+          access: Write
+          fieldset: syscon::regs::Starter0
+        - name: starterclr1
+          description: "Clear bits in STARTER1. Write 1 to clear, 0 has no effect."
+          byte_offset: 0x6c4
+          access: Write
+          fieldset: syscon::regs::Starter1
+        - name: pdruncfgset0
+          description: "Set bits in PDRUNCFG0 (power down). Write 1 to set, 0 has no effect."
+          byte_offset: 0x620
+          access: Write
+          fieldset: syscon::regs::Pdruncfg0
+        - name: pdruncfgclr0
+          description: "Clear bits in PDRUNCFG0 (power up). Write 1 to clear, 0 has no effect."
+          byte_offset: 0x630
+          access: Write
+          fieldset: syscon::regs::Pdruncfg0
+        - name: pdruncfgset1
+          description: "Set bits in PDRUNCFG1 (power down). Write 1 to set, 0 has no effect."
+          byte_offset: 0x624
+          access: Write
+          fieldset: syscon::regs::Pdruncfg1
+        - name: pdruncfgclr1
+          description: "Clear bits in PDRUNCFG1 (power up). Write 1 to clear, 0 has no effect."
+          byte_offset: 0x634
+          access: Write
+          fieldset: syscon::regs::Pdruncfg1
+  # Usage notes on the registers the SET/CLR registers act on. PDRUNCFG0/1 are made read-only: UM10912
+  # says never to write them, and NXP's SDK only ever reads them (POWER_EnablePD/DisablePD use SET/CLR).
+  - !DeleteRegisters
+      block: syscon::Syscon
+      from: "(presetctrl|ahbclkctrl)[0-2]|starter[01]|pdruncfg[01]"
+  - !AddRegisters
+      block: syscon::Syscon
+      registers:
+        - name: presetctrl0
+          description: "Peripheral reset control 0. Prefer presetctrlset0 / presetctrlclr0: they change single bits without a read-modify-write."
+          byte_offset: 0x100
+          fieldset: syscon::regs::Presetctrl0
+        - name: presetctrl1
+          description: "Peripheral reset control 1. Prefer presetctrlset1 / presetctrlclr1: they change single bits without a read-modify-write."
+          byte_offset: 0x104
+          fieldset: syscon::regs::Presetctrl1
+        - name: presetctrl2
+          description: "Peripheral reset control 2. Prefer presetctrlset2 / presetctrlclr2: they change single bits without a read-modify-write."
+          byte_offset: 0x108
+          fieldset: syscon::regs::Presetctrl2
+        - name: ahbclkctrl0
+          description: "AHB clock control 0. Prefer ahbclkctrlset0 / ahbclkctrlclr0: they change single bits without a read-modify-write."
+          byte_offset: 0x200
+          fieldset: syscon::regs::Ahbclkctrl0
+        - name: ahbclkctrl1
+          description: "AHB clock control 1. Prefer ahbclkctrlset1 / ahbclkctrlclr1: they change single bits without a read-modify-write."
+          byte_offset: 0x204
+          fieldset: syscon::regs::Ahbclkctrl1
+        - name: ahbclkctrl2
+          description: "AHB clock control 2. Prefer ahbclkctrlset2 / ahbclkctrlclr2: they change single bits without a read-modify-write."
+          byte_offset: 0x208
+          fieldset: syscon::regs::Ahbclkctrl2
+        - name: starter0
+          description: "Start logic 0 wake-up enable register. Prefer starterset0 / starterclr0: they change single bits without a read-modify-write."
+          byte_offset: 0x680
+          fieldset: syscon::regs::Starter0
+        - name: starter1
+          description: "Start logic 1 wake-up enable register. Prefer starterset1 / starterclr1: they change single bits without a read-modify-write."
+          byte_offset: 0x684
+          fieldset: syscon::regs::Starter1
+        - name: pdruncfg0
+          description: "Power configuration register 0. Read-only in this PAC, although the hardware accepts writes: UM10912 says not to write it, because its reserved bits must keep their values. Use pdruncfgset0 / pdruncfgclr0."
+          byte_offset: 0x610
+          access: Read
+          fieldset: syscon::regs::Pdruncfg0
+        - name: pdruncfg1
+          description: "Power configuration register 1. Read-only in this PAC, although the hardware accepts writes: UM10912 says not to write it, because its reserved bits must keep their values. Use pdruncfgset1 / pdruncfgclr1."
+          byte_offset: 0x614
+          access: Read
+          fieldset: syscon::regs::Pdruncfg1
   - !Sort
 
   - !DeleteFieldsets

@@ -46,72 +46,100 @@ impl Syscon {
         assert!(n < 2usize);
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xd0usize + n * 4usize) as _) }
     }
-    #[doc = "Peripheral reset control n."]
+    #[doc = "Peripheral reset control 0. Prefer presetctrlset0 / presetctrlclr0: they change single bits without a read-modify-write."]
     #[inline(always)]
     pub const fn presetctrl0(self) -> crate::common::Reg<regs::Presetctrl0, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0100usize) as _) }
     }
-    #[doc = "Peripheral reset control n."]
+    #[doc = "Peripheral reset control 1. Prefer presetctrlset1 / presetctrlclr1: they change single bits without a read-modify-write."]
     #[inline(always)]
     pub const fn presetctrl1(self) -> crate::common::Reg<regs::Presetctrl1, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0104usize) as _) }
     }
-    #[doc = "Peripheral reset control n."]
+    #[doc = "Peripheral reset control 2. Prefer presetctrlset2 / presetctrlclr2: they change single bits without a read-modify-write."]
     #[inline(always)]
     pub const fn presetctrl2(self) -> crate::common::Reg<regs::Presetctrl2, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0108usize) as _) }
     }
-    #[doc = "Set bits in PRESETCTRLn."]
+    #[doc = "Set bits in PRESETCTRL0. Write 1 to set, 0 has no effect."]
     #[inline(always)]
-    pub const fn presetctrlset(self, n: usize) -> crate::common::Reg<u32, crate::common::W> {
-        assert!(n < 3usize);
-        unsafe {
-            crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0120usize + n * 4usize) as _)
-        }
+    pub const fn presetctrlset0(self) -> crate::common::Reg<regs::Presetctrl0, crate::common::W> {
+        unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0120usize) as _) }
     }
-    #[doc = "Clear bits in PRESETCTRLn."]
+    #[doc = "Set bits in PRESETCTRL1. Write 1 to set, 0 has no effect."]
     #[inline(always)]
-    pub const fn presetctrlclr(self, n: usize) -> crate::common::Reg<u32, crate::common::W> {
-        assert!(n < 3usize);
-        unsafe {
-            crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0140usize + n * 4usize) as _)
-        }
+    pub const fn presetctrlset1(self) -> crate::common::Reg<regs::Presetctrl1, crate::common::W> {
+        unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0124usize) as _) }
+    }
+    #[doc = "Set bits in PRESETCTRL2. Write 1 to set, 0 has no effect."]
+    #[inline(always)]
+    pub const fn presetctrlset2(self) -> crate::common::Reg<regs::Presetctrl2, crate::common::W> {
+        unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0128usize) as _) }
+    }
+    #[doc = "Clear bits in PRESETCTRL0. Write 1 to clear, 0 has no effect."]
+    #[inline(always)]
+    pub const fn presetctrlclr0(self) -> crate::common::Reg<regs::Presetctrl0, crate::common::W> {
+        unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0140usize) as _) }
+    }
+    #[doc = "Clear bits in PRESETCTRL1. Write 1 to clear, 0 has no effect."]
+    #[inline(always)]
+    pub const fn presetctrlclr1(self) -> crate::common::Reg<regs::Presetctrl1, crate::common::W> {
+        unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0144usize) as _) }
+    }
+    #[doc = "Clear bits in PRESETCTRL2. Write 1 to clear, 0 has no effect."]
+    #[inline(always)]
+    pub const fn presetctrlclr2(self) -> crate::common::Reg<regs::Presetctrl2, crate::common::W> {
+        unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0148usize) as _) }
     }
     #[doc = "System reset status register."]
     #[inline(always)]
     pub const fn sysrststat(self) -> crate::common::Reg<regs::Sysrststat, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x01f0usize) as _) }
     }
-    #[doc = "AHB Clock control n."]
+    #[doc = "AHB clock control 0. Prefer ahbclkctrlset0 / ahbclkctrlclr0: they change single bits without a read-modify-write."]
     #[inline(always)]
     pub const fn ahbclkctrl0(self) -> crate::common::Reg<regs::Ahbclkctrl0, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0200usize) as _) }
     }
-    #[doc = "AHB Clock control n."]
+    #[doc = "AHB clock control 1. Prefer ahbclkctrlset1 / ahbclkctrlclr1: they change single bits without a read-modify-write."]
     #[inline(always)]
     pub const fn ahbclkctrl1(self) -> crate::common::Reg<regs::Ahbclkctrl1, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0204usize) as _) }
     }
-    #[doc = "AHB Clock control n."]
+    #[doc = "AHB clock control 2. Prefer ahbclkctrlset2 / ahbclkctrlclr2: they change single bits without a read-modify-write."]
     #[inline(always)]
     pub const fn ahbclkctrl2(self) -> crate::common::Reg<regs::Ahbclkctrl2, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0208usize) as _) }
     }
-    #[doc = "Set bits in AHBCLKCTRLn."]
+    #[doc = "Set bits in AHBCLKCTRL0. Write 1 to set, 0 has no effect."]
     #[inline(always)]
-    pub const fn ahbclkctrlset(self, n: usize) -> crate::common::Reg<u32, crate::common::W> {
-        assert!(n < 3usize);
-        unsafe {
-            crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0220usize + n * 4usize) as _)
-        }
+    pub const fn ahbclkctrlset0(self) -> crate::common::Reg<regs::Ahbclkctrl0, crate::common::W> {
+        unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0220usize) as _) }
     }
-    #[doc = "Clear bits in AHBCLKCTRLn."]
+    #[doc = "Set bits in AHBCLKCTRL1. Write 1 to set, 0 has no effect."]
     #[inline(always)]
-    pub const fn ahbclkctrlclr(self, n: usize) -> crate::common::Reg<u32, crate::common::W> {
-        assert!(n < 3usize);
-        unsafe {
-            crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0240usize + n * 4usize) as _)
-        }
+    pub const fn ahbclkctrlset1(self) -> crate::common::Reg<regs::Ahbclkctrl1, crate::common::W> {
+        unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0224usize) as _) }
+    }
+    #[doc = "Set bits in AHBCLKCTRL2. Write 1 to set, 0 has no effect."]
+    #[inline(always)]
+    pub const fn ahbclkctrlset2(self) -> crate::common::Reg<regs::Ahbclkctrl2, crate::common::W> {
+        unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0228usize) as _) }
+    }
+    #[doc = "Clear bits in AHBCLKCTRL0. Write 1 to clear, 0 has no effect."]
+    #[inline(always)]
+    pub const fn ahbclkctrlclr0(self) -> crate::common::Reg<regs::Ahbclkctrl0, crate::common::W> {
+        unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0240usize) as _) }
+    }
+    #[doc = "Clear bits in AHBCLKCTRL1. Write 1 to clear, 0 has no effect."]
+    #[inline(always)]
+    pub const fn ahbclkctrlclr1(self) -> crate::common::Reg<regs::Ahbclkctrl1, crate::common::W> {
+        unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0244usize) as _) }
+    }
+    #[doc = "Clear bits in AHBCLKCTRL2. Write 1 to clear, 0 has no effect."]
+    #[inline(always)]
+    pub const fn ahbclkctrlclr2(self) -> crate::common::Reg<regs::Ahbclkctrl2, crate::common::W> {
+        unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0248usize) as _) }
     }
     #[doc = "Main clock source select A."]
     #[inline(always)]
@@ -450,69 +478,73 @@ impl Syscon {
     }
     #[doc = "Sleep configuration register."]
     #[inline(always)]
-    pub const fn pdsleepcfg0(self) -> crate::common::Reg<regs::Pdsleepcfg0, crate::common::RW> {
+    pub const fn pdsleepcfg0(self) -> crate::common::Reg<regs::Pdruncfg0, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0600usize) as _) }
     }
     #[doc = "Sleep configuration register."]
     #[inline(always)]
-    pub const fn pdsleepcfg1(self) -> crate::common::Reg<regs::Pdsleepcfg1, crate::common::RW> {
+    pub const fn pdsleepcfg1(self) -> crate::common::Reg<regs::Pdruncfg1, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0604usize) as _) }
     }
-    #[doc = "Power configuration register."]
+    #[doc = "Power configuration register 0. Read-only in this PAC, although the hardware accepts writes: UM10912 says not to write it, because its reserved bits must keep their values. Use pdruncfgset0 / pdruncfgclr0."]
     #[inline(always)]
-    pub const fn pdruncfg0(self) -> crate::common::Reg<regs::Pdruncfg0, crate::common::RW> {
+    pub const fn pdruncfg0(self) -> crate::common::Reg<regs::Pdruncfg0, crate::common::R> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0610usize) as _) }
     }
-    #[doc = "Power configuration register."]
+    #[doc = "Power configuration register 1. Read-only in this PAC, although the hardware accepts writes: UM10912 says not to write it, because its reserved bits must keep their values. Use pdruncfgset1 / pdruncfgclr1."]
     #[inline(always)]
-    pub const fn pdruncfg1(self) -> crate::common::Reg<regs::Pdruncfg1, crate::common::RW> {
+    pub const fn pdruncfg1(self) -> crate::common::Reg<regs::Pdruncfg1, crate::common::R> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0614usize) as _) }
     }
-    #[doc = "Power configuration set register."]
+    #[doc = "Set bits in PDRUNCFG0 (power down). Write 1 to set, 0 has no effect."]
     #[inline(always)]
-    pub const fn pdruncfgset0(self) -> crate::common::Reg<regs::Pdruncfgset0, crate::common::RW> {
+    pub const fn pdruncfgset0(self) -> crate::common::Reg<regs::Pdruncfg0, crate::common::W> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0620usize) as _) }
     }
-    #[doc = "Power configuration set register."]
+    #[doc = "Set bits in PDRUNCFG1 (power down). Write 1 to set, 0 has no effect."]
     #[inline(always)]
-    pub const fn pdruncfgset1(self) -> crate::common::Reg<regs::Pdruncfgset1, crate::common::RW> {
+    pub const fn pdruncfgset1(self) -> crate::common::Reg<regs::Pdruncfg1, crate::common::W> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0624usize) as _) }
     }
-    #[doc = "Power configuration clear register."]
+    #[doc = "Clear bits in PDRUNCFG0 (power up). Write 1 to clear, 0 has no effect."]
     #[inline(always)]
-    pub const fn pdruncfgclr0(self) -> crate::common::Reg<regs::Pdruncfgclr0, crate::common::RW> {
+    pub const fn pdruncfgclr0(self) -> crate::common::Reg<regs::Pdruncfg0, crate::common::W> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0630usize) as _) }
     }
-    #[doc = "Power configuration clear register."]
+    #[doc = "Clear bits in PDRUNCFG1 (power up). Write 1 to clear, 0 has no effect."]
     #[inline(always)]
-    pub const fn pdruncfgclr1(self) -> crate::common::Reg<regs::Pdruncfgclr1, crate::common::RW> {
+    pub const fn pdruncfgclr1(self) -> crate::common::Reg<regs::Pdruncfg1, crate::common::W> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0634usize) as _) }
     }
-    #[doc = "Start logic 0 wake-up enable register."]
+    #[doc = "Start logic 0 wake-up enable register. Prefer starterset0 / starterclr0: they change single bits without a read-modify-write."]
     #[inline(always)]
     pub const fn starter0(self) -> crate::common::Reg<regs::Starter0, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0680usize) as _) }
     }
-    #[doc = "Start logic 0 wake-up enable register."]
+    #[doc = "Start logic 1 wake-up enable register. Prefer starterset1 / starterclr1: they change single bits without a read-modify-write."]
     #[inline(always)]
     pub const fn starter1(self) -> crate::common::Reg<regs::Starter1, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0684usize) as _) }
     }
-    #[doc = "Set bits in STARTER."]
+    #[doc = "Set bits in STARTER0. Write 1 to set, 0 has no effect."]
     #[inline(always)]
-    pub const fn starterset(self, n: usize) -> crate::common::Reg<u32, crate::common::W> {
-        assert!(n < 2usize);
-        unsafe {
-            crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x06a0usize + n * 4usize) as _)
-        }
+    pub const fn starterset0(self) -> crate::common::Reg<regs::Starter0, crate::common::W> {
+        unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x06a0usize) as _) }
     }
-    #[doc = "Clear bits in STARTER0."]
+    #[doc = "Set bits in STARTER1. Write 1 to set, 0 has no effect."]
     #[inline(always)]
-    pub const fn starterclr(self, n: usize) -> crate::common::Reg<u32, crate::common::W> {
-        assert!(n < 2usize);
-        unsafe {
-            crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x06c0usize + n * 4usize) as _)
-        }
+    pub const fn starterset1(self) -> crate::common::Reg<regs::Starter1, crate::common::W> {
+        unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x06a4usize) as _) }
+    }
+    #[doc = "Clear bits in STARTER0. Write 1 to clear, 0 has no effect."]
+    #[inline(always)]
+    pub const fn starterclr0(self) -> crate::common::Reg<regs::Starter0, crate::common::W> {
+        unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x06c0usize) as _) }
+    }
+    #[doc = "Clear bits in STARTER1. Write 1 to clear, 0 has no effect."]
+    #[inline(always)]
+    pub const fn starterclr1(self) -> crate::common::Reg<regs::Starter1, crate::common::W> {
+        unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x06c4usize) as _) }
     }
     #[doc = "Configures special cases of hardware wake-up."]
     #[inline(always)]
