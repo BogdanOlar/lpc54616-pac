@@ -389,7 +389,7 @@ impl Syscon {
     pub const fn sdioclkctrl(self) -> crate::common::Reg<regs::Sdioclkctrl, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0460usize) as _) }
     }
-    #[doc = "FRO oscillator control."]
+    #[doc = "FRO oscillator control.<br><br>**WARNING:** Boot code loads the factory trim into TRIM and FREQTRIM: use `modify()`, never `write()`, which would zero both."]
     #[inline(always)]
     pub const fn froctrl(self) -> crate::common::Reg<regs::Froctrl, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0500usize) as _) }

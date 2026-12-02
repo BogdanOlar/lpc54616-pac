@@ -2474,14 +2474,14 @@ impl defmt::Format for Frgctrl {
 #[derive(Copy, Clone, Eq, PartialEq)]
 pub struct Froctrl(pub u32);
 impl Froctrl {
-    #[doc = "This value is factory trimmed to account for bias and temperature compensation."]
+    #[doc = "Factory trim for bias and temperature compensation, loaded by boot code. Undocumented since UM10912 Rev 1.1 (bits 13:0 are \"reserved\" there); defined in the SVD and SDK."]
     #[must_use]
     #[inline(always)]
     pub const fn trim(&self) -> u16 {
         let val = (self.0 >> 0usize) & 0x3fff;
         val as u16
     }
-    #[doc = "This value is factory trimmed to account for bias and temperature compensation."]
+    #[doc = "Factory trim for bias and temperature compensation, loaded by boot code. Undocumented since UM10912 Rev 1.1 (bits 13:0 are \"reserved\" there); defined in the SVD and SDK."]
     #[inline(always)]
     pub const fn set_trim(&mut self, val: u16) {
         self.0 = (self.0 & !(0x3fff << 0usize)) | (((val as u32) & 0x3fff) << 0usize);
@@ -2546,14 +2546,14 @@ impl Froctrl {
     pub const fn set_hspdclk(&mut self, val: bool) {
         self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
     }
-    #[doc = "Write Trim value."]
+    #[doc = "Write trim value. Undocumented since UM10912 Rev 1.1 (bit 31 is \"reserved\" there); defined in the SVD and SDK."]
     #[must_use]
     #[inline(always)]
     pub const fn wrtrim(&self) -> bool {
         let val = (self.0 >> 31usize) & 0x01;
         val != 0
     }
-    #[doc = "Write Trim value."]
+    #[doc = "Write trim value. Undocumented since UM10912 Rev 1.1 (bit 31 is \"reserved\" there); defined in the SVD and SDK."]
     #[inline(always)]
     pub const fn set_wrtrim(&mut self, val: bool) {
         self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);

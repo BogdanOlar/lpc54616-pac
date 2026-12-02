@@ -137,7 +137,10 @@ ETM, which `cortex-m` provides); `DeleteFieldsets useless`; and `CleanDescriptio
      `bodctrl` (W1C status bits in a config register).
    - Field names (`*_rst`, `fc0_rst` vs `flexcomm0`, `pin_int0` vs `pint4`) left as NXP has them: the user's
      decision, the HAL hides them.
-   - Open: FROCTRL `trim`/`wrtrim` are in the SVD and SDK but "reserved" in UM10912 Rev 2.4. Bool-like enums
+   - FROCTRL `trim`/`wrtrim`: "reserved" since UM10912 Rev 1.1 (2.4 is the latest), but the board has a factory
+     trim there, so they stay, documented, and `froctrl` warns against `write()`. `Syspllclksel::WatchdogOscillator`
+     removed (dropped in UM Rev 1.1). Erratum PLL.1 (P = 4) is for the HAL.
+   - Open: bool-like enums
      (`Enabled`/`Disabled`, sysrststat `Por`…) wait for the generic pass (7).
 3. **IOCON:**
    - Merge the 192 `pioXY` registers into arrays. The pins have **different types** (D, A, I: digital, analog,
@@ -153,6 +156,12 @@ ETM, which `cortex-m` provides); `DeleteFieldsets useless`; and `CleanDescriptio
    merging (`FindDuplicateEnums` / `FindDuplicateFieldsets` help find candidates), then field arrays where obvious.
 7. Generic passes: enums with only `Enable`/`Disable` (or similar) variants → bool fields (`DeleteEnums` with a
    variant filter, as the efm32 PACs did). Rename SVD typos.
+
+## footguns.md
+
+`footguns.md` (crate root, git-ignored for now) lists every register footgun found so far, grouped by kind (W1C,
+W1S, read side effects, `write()` clobbering, races, ignored writes, wrong access, bad enum values, sequencing).
+Add to it whenever a peripheral's audit finds one.
 
 ## How the user likes to work
 

@@ -1070,8 +1070,7 @@ pub enum Syspllclksel {
     Fro12Mhz = 0x0,
     #[doc = "CLKIN (clk_in)."]
     Clkin = 0x01,
-    #[doc = "Watchdog oscillator (wdt_clk)."]
-    WatchdogOscillator = 0x02,
+    _RESERVED_2 = 0x02,
     #[doc = "RTC oscillator 32 kHz output (32k_clk)."]
     RtcOscOutput = 0x03,
     _RESERVED_4 = 0x04,
