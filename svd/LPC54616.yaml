@@ -1,0 +1,18 @@
+# chiptool transforms for the LPC54616 (applied in order to the IR extracted from svd/LPC54616.xml).
+# Run ./update.sh after every change. Debug IR after the transforms: target/ir_lpc54616.yaml.
+transforms:
+  - !Sanitize
+
+  # ===========================================================================
+  # Cortex-M4 core blocks: provided by the cortex-m crate, not by this PAC.
+  # ===========================================================================
+  - !DeletePeripherals
+      devices: .*
+      from: (ITM|SystemControl|SysTick|NVIC|ETM)
+  - !Delete
+      from: (?i)(itm|system_control|sys_tick|nvic|etm)::.*
+
+  - !DeleteFieldsets
+      from: .*
+      useless: true
+  - !CleanDescriptions

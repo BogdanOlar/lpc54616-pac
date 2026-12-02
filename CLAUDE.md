@@ -1,0 +1,139 @@
+# lpc54616-pac: context for working on this repo
+
+A chiptool-generated Peripheral Access Crate for the **NXP LPC54616** (Cortex-M4F, 180 MHz max). The job in this
+repo is to **clean up the generated code** with chiptool transforms (`svd/LPC54616.yaml`), the way the user did for
+`efm32xg-pac` and `sf32lb52-pac`, until the API is pleasant to write an Embassy-style HAL against.
+
+## Why this crate exists
+
+- The user is planning a **Rust + Embassy firmware** for the Waveshare USB-CAN-FD-B. The board has an
+  **LPC54616J512BD100**. That firmware replaces the Zephyr one in `~/Workspace/Projects/zephyr-waveshare-usb-can-fd`.
+- The planning notes, with the ecosystem check that led to this crate, are in
+  **`/home/bogdan/Workspace/Doc/Wavweshare USB-CAN-FD-B/project/rust-embassy.md`**. Keep adding Rust/PAC findings
+  there as well as here.
+- Existing alternatives and why they're not used:
+  - `lpc546xx-pac` 0.2.1 is svd2rust from 2022, unmaintained. Use it only as a cross-check for names and bit
+    positions.
+  - `nxp-pac` (embassy-rs) has no LPC546xx. If this crate turns out well, an `nxp-pac` contribution is a possible
+    later step; keep naming compatible with embassy style where it's free.
+- The PAC must serve the firmware first. Priority peripherals: **SYSCON** (PLL, PDRUNCFG, FLASHCFG, AHBCLKCTRL,
+  CAN/USB1 clock dividers), **CAN0/1** (M_CAN), **USBHSD** (USB1 HS device), **IOCON**, **GPIO**, **CTIMER**/**MRT**
+  (embassy-time driver), **FLEXCOMM/USART**, **EEPROM** (read-only use), **FMC**, **WWDT**.
+
+## Layout
+
+Modelled on `~/Workspace/Projects/efm32xg-pac`, the user's most recent PAC. Read its `svd/*.yaml` and git log for
+style; `~/Workspace/Projects/sf32lb52-pac/transform/SF32LB52x.yaml` is another example.
+
+| Path | What |
+|---|---|
+| `svd/LPC54616.xml` | NXP SVD, **never edited** (provenance, hash and licence in `svd/README.md`) |
+| `svd/LPC54616.yaml` | **the chiptool transform pipeline: all fixes go here** |
+| `update.sh` | regenerate: `gen-common` → `generate` (+ debug IR) → rustfmt → `form` → `src/lpc54616/`, then `cargo fmt` and 3× `cargo check` (host, no-default-features, thumbv7em all-features) |
+| `src/lib.rs` | hand-written: `#![no_std]`, allows, `pub mod common`, includes `src/lpc54616/mod.rs` |
+| `src/common.rs`, `src/lpc54616/`, `device-lpc54616.x` | **generated: never edit by hand** |
+| `target/ir_lpc54616.yaml` | chiptool IR after the transforms (written by `update.sh`). Grep this to see block/fieldset/enum names and write regexes. |
+| `build.rs` | copies `device-lpc54616.x` to OUT_DIR when `rt` is on |
+
+## Workflow
+
+1. Change `svd/LPC54616.yaml`.
+2. Run `./update.sh`. It must end clean; the build had 0 warnings when this repo was created.
+3. Review the result with `git diff --stat` and spot checks in `src/lpc54616/<block>.rs`, plus counts from the IR
+   (python + yaml: blocks, fieldsets, enums per block).
+4. Work one topic per change (one peripheral, or one kind of merge), as in the efm32xg-pac history: short
+   imperative messages, often prefixed with the peripheral (`PRS: Group all ChCtrl registers into an array`).
+   **Commit only when the user asks.**
+
+### chiptool
+
+- **Installed: chiptool 1.0, git rev `bcf538a`** (`cargo install --git https://github.com/embassy-rs/chiptool`).
+- Transform syntax: read the source rather than guess. The cargo checkout under `~/.cargo/git/checkouts/` has been
+  cleaned out; clone `https://github.com/embassy-rs/chiptool` at `bcf538a` and read `src/transform/` (one file per transform: `merge_blocks.rs`,
+  `merge_fieldsets.rs`, `merge_enums.rs`, `make_register_array.rs`, `make_field_array.rs`, `rename*.rs`,
+  `delete*.rs`, `add_registers.rs`, `add_fields.rs`, `modify_*.rs`, `find_duplicate_*.rs`, …). `mod.rs` lists the
+  YAML tags.
+- `!Add` takes IR keys in `kind/name` form (`fieldset/can::regs::Crel:`), not nested `fieldsets:` maps.
+  `!AddRegisters` appends, so follow it with `!Sort` (it changed nothing else in this IR).
+- `update.sh` deletes `src/lpc54616/` before `chiptool generate`: a transform error leaves the tree without it
+  until the next good run.
+- `form` 0.13 splits the generated `lib.rs` into modules.
+- `rustfmt.toml` has `normalize_doc_attributes = true` (nightly-only; stable rustfmt prints a warning, harmless).
+
+## Ground truth for names, layouts and semantics
+
+- **UM10912** (user manual, Rev 2.4): `/home/bogdan/Workspace/Doc/Wavweshare USB-CAN-FD-B/project/doc/UM10912.pdf`.
+  Use `pdftotext -layout` and grep, since it's 1149 pages. Chapter 35 is CAN FD (M_CAN).
+- **Datasheet:** `.../project/doc/LPC546XX.pdf`. **Errata:** `.../project/doc/ES_LPC546XX.pdf`.
+- **Bosch M_CAN User's Manual 3.3.1:** `.../project/doc/mcan_users_manual_v331.pdf`. A superset of the 3.2.1 core on
+  the chip. UM10912 ch. 35 stands alone and doesn't refer to it, so NXP's register list wins: RWD (`0x14`) is left
+  out on purpose, though `IR.WDI` stays because NXP documents it.
+- **NXP SDK device header** (the same names NXP's C code uses):
+  `~/Workspace/Projects/zephyrproject/modules/hal/nxp/mcux/mcux-sdk-ng/devices/LPC/LPC54000/LPC54616/LPC54616.h`
+  (+ `LPC54616_features.h`). The SDK drivers there (`.../drivers/`) show how registers are actually used.
+- **Zephyr firmware** that runs on the board: `~/Workspace/Projects/zephyr-waveshare-usb-can-fd`. Its
+  `boards/waveshare/usb_can_fd_b/board.c` (clock setup) is the first consumer to keep in mind.
+- **Real hardware**, read-only. The board is on a J-Link, so registers can be read while the Zephyr firmware runs:
+  ```sh
+  probe-rs read --chip LPC54616J512BD100 --protocol swd b32 <addr> <count-words>
+  ```
+  - Always pass `--chip`: auto-detection fails.
+  - **Don't write registers or flash without asking** (flashing the board is pre-approved in the firmware repo, but
+    not needed here).
+  - Never touch the EEPROM (`0x40108000`) or the ECRP word in flash (`0x20`).
+
+## State of the generated PAC (2 Dec 2026, first generation)
+
+The starting transforms are `Sanitize`; deleting the Cortex-M core peripherals (ITM, SystemControl, SysTick, NVIC,
+ETM, which `cortex-m` provides); `DeleteFieldsets useless`; and `CleanDescriptions`. Builds clean.
+
+**IR counts:** 48 blocks, 766 fieldsets, 1694 enums. About 132k lines of Rust.
+
+**Where the bulk is:**
+- **IOCON:** 192 registers (`pio00` … `pio531`), 192 fieldsets, **1334 enums**. That's 79 % of all enums and the
+  biggest cleanup.
+- syscon: 90 fieldsets, 38 enums.
+- enet: 68 fieldsets.
+- sct0: 63 fieldsets, 43 enums.
+- can: 37 fieldsets.
+- i2c / usart / spi / i2s: 30–50 enums each.
+
+**Already right:**
+- Derived peripherals share one block: `ctimer::Ctimer` ×5, `flexcomm::Flexcomm` ×10, `i2c`/`spi`/`usart` ×10,
+  `i2s` ×2, `gint` ×2, `smartcard` ×2, **`can::Can` ×2**.
+- The FLEXCOMM overlays (FLEXCOMMn, I2Cn, SPIn, USARTn, I2S0/1 at the same base) are separate blocks at the same
+  address.
+
+## Cleanup backlog (proposed order; agree with the user before big renames)
+
+1. **CAN (`can::Can`):**
+   - ~~Add the missing **CREL `0x00`, ENDN `0x04`, CUST `0x08`**~~ (done: `!Add` for the `Crel` fieldset,
+     `!AddRegisters`, then `!Sort`; ENDN/CUST are plain `u32`). They're missing in
+     both the SVD and UM10912. On the board: CREL = `0x32150320` = **M_CAN 3.2.1 (2015-03-20)**, ENDN =
+     `0x87654321`.
+   - Check field names against the Bosch M_CAN 3.2.1 spec and the `mcan` crate's register names (NISO, PSR LEC/ACT,
+     TXEFS…); `mcan` 0.7 may end up being used on top, through its own register access.
+   - Message RAM element layouts are not registers: they belong in the HAL, not here.
+2. **SYSCON:** merge the SET/CLR register arrays with their base fieldsets (`AHBCLKCTRLSET[n]`/`CLR[n]` vs
+   `AHBCLKCTRL0..2`, `PDRUNCFGSET/CLR0..1`, `PRESETCTRLSET/CLR`), and the duplicate `*CLKSEL` / `*CLKDIV` fieldsets
+   and enums (most `*CLKDIV` registers share DIV/RESET/HALT/REQFLAG).
+3. **IOCON:**
+   - Merge the 192 `pioXY` registers into arrays. The pins have **different types** (D, A, I: digital, analog,
+     I2C) with different fields. Group by fieldset shape as `sf32lb52-pac` did (`PadPa0_38` vs `PadPa39_42`), or one
+     array per port with per-type fieldsets.
+   - Merge the per-pin enums (FUNC, MODE, SLEW, INVERT, DIGIMODE, FILTEROFF, OD…), which make up the 1334.
+   - Check the pin type table in UM10912 (IOCON chapter) before deciding.
+4. **USBHSD:** check DEVCMDSTAT / INTSTAT / EPSKIP / EPINUSE / EPBUFCFG / EPTOGGLE fields against UM10912 and
+   `lpc55-hal`'s driver. Bit-per-endpoint fields → field arrays.
+5. **GPIO** (`B`/`W` byte/word pin blocks, DIR/MASK/PIN/MPIN/SET/CLR/NOT per port), **CTIMER** (MR/CCR arrays),
+   **MRT** (channel cluster), **FLEXCOMM/USART**, **WWDT**, **FMC**, **EEPROM**.
+6. Everything else (ENET, EMC, SDIF, SCT0, DMIC, SPIFI, SMARTCARD, USB0/USBFSH/USBHSH, ADC): generic duplicate
+   merging (`FindDuplicateEnums` / `FindDuplicateFieldsets` help find candidates), then field arrays where obvious.
+7. Generic passes: enums with only `Enable`/`Disable` (or similar) variants → bool fields (`DeleteEnums` with a
+   variant filter, as the efm32 PACs did). Rename SVD typos.
+
+## How the user likes to work
+
+- Short, practical steps; explain what a transform does and show the before/after names it produces.
+- The user writes PACs this way regularly and knows chiptool. Propose transforms and let them steer naming.
+- English for docs and comments. Keep this file current: update "State" and the backlog as things get done.

@@ -1,0 +1,30 @@
+[package]
+name = "lpc54616-pac"
+version = "0.1.0"
+edition = "2021"
+authors = ["Bogdan Olar <olar.bogdan.dev@gmail.com>"]
+description = "Peripheral access API for the NXP LPC54616 microcontroller"
+keywords = ["pac", "arm", "cortex-m", "lpc54616", "chiptool"]
+categories = ["embedded", "hardware-support", "no-std"]
+readme = "README.md"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/BogdanOlar/lpc54616-pac"
+include = ["/src", "/build.rs", "/device-lpc54616.x", "/README.md", "/LICENSE-*"]
+
+[dependencies]
+critical-section = { version = "1.2", optional = true }
+cortex-m = "0.7.9"
+cortex-m-rt = { version = "0.7.6", optional = true }
+defmt = { version = "1.1", optional = true }
+portable-atomic = { version = "1.15", default-features = false, optional = true }
+
+[package.metadata.docs.rs]
+features = ["critical-section", "rt"]
+default-target = "thumbv7em-none-eabihf"
+targets = []
+
+[features]
+default = ["critical-section", "rt"]
+rt = ["cortex-m-rt/device"]
+defmt = ["dep:defmt"]
+atomics = ["dep:portable-atomic"]
