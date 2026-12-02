@@ -62,6 +62,90 @@ transforms:
           description: Customer Register.
           byte_offset: 8
           access: Read
+
+  # Enums for the multi-value fields. The SVD has none for CAN. Values from UM10912 ch. 35,
+  # which match the Bosch M_CAN manual.
+  - !Add
+      ir:
+        enum/can::vals::Lec:
+          description: Last error code.
+          bit_size: 3
+          variants:
+            - { name: NoError, value: 0, description: No error since the last successful transfer. }
+            - { name: Stuff, value: 1, description: More than 5 equal bits in a sequence. }
+            - { name: Form, value: 2, description: A fixed-format part of a frame has the wrong format. }
+            - { name: Ack, value: 3, description: Transmitted message was not acknowledged. }
+            - { name: Bit1, value: 4, description: Sent recessive but monitored dominant. }
+            - { name: Bit0, value: 5, description: Sent dominant but monitored recessive. }
+            - { name: Crc, value: 6, description: CRC check sum of a received message was incorrect. }
+            - { name: NoChange, value: 7, description: No CAN bus event since the last CPU read. }
+        enum/can::vals::Activity:
+          description: Node activity.
+          bit_size: 2
+          variants:
+            - { name: Synchronizing, value: 0, description: Node is synchronizing on CAN communication. }
+            - { name: Idle, value: 1, description: Node is neither receiver nor transmitter. }
+            - { name: Receiver, value: 2, description: Node is operating as receiver. }
+            - { name: Transmitter, value: 3, description: Node is operating as transmitter. }
+        enum/can::vals::NonMatchingFrames:
+          description: Treatment of frames that match no filter element.
+          bit_size: 2
+          variants:
+            - { name: AcceptFifo0, value: 0, description: Accept in Rx FIFO 0. }
+            - { name: AcceptFifo1, value: 1, description: Accept in Rx FIFO 1. }
+            - { name: Reject, value: 2, description: Reject (3 also rejects). }
+        enum/can::vals::TimestampSelect:
+          description: Timestamp select.
+          bit_size: 2
+          variants:
+            - { name: Zero, value: 0, description: Timestamp counter value static at 0 (3 does the same). }
+            - { name: Increment, value: 1, description: Timestamp counter incremented according to TCP. }
+            - { name: External, value: 2, description: External timestamp counter value used. }
+        enum/can::vals::TimeoutSelect:
+          description: Timeout select.
+          bit_size: 2
+          variants:
+            - { name: Continuous, value: 0, description: Continuous operation. }
+            - { name: TxEventFifo, value: 1, description: Timeout controlled by the Tx event FIFO. }
+            - { name: RxFifo0, value: 2, description: Timeout controlled by Rx FIFO 0. }
+            - { name: RxFifo1, value: 3, description: Timeout controlled by Rx FIFO 1. }
+        enum/can::vals::MessageStorageIndicator:
+          description: Message storage indicator.
+          bit_size: 2
+          variants:
+            - { name: NoFifo, value: 0, description: No FIFO selected. }
+            - { name: Lost, value: 1, description: FIFO message lost. }
+            - { name: Fifo0, value: 2, description: Message stored in FIFO 0. }
+            - { name: Fifo1, value: 3, description: Message stored in FIFO 1. }
+        enum/can::vals::TxPinControl:
+          description: Control of the CAN_TXD pin.
+          bit_size: 2
+          variants:
+            - { name: Core, value: 0, description: CAN_TXD controlled by the CAN core (reset value). }
+            - { name: SamplePoint, value: 1, description: Sample point can be monitored at CAN_TXD. }
+            - { name: Dominant, value: 2, description: Dominant level at CAN_TXD. }
+            - { name: Recessive, value: 3, description: Recessive level at CAN_TXD. }
+        enum/can::vals::DataFieldSize:
+          description: Data field size of a Rx or Tx buffer element.
+          bit_size: 3
+          variants:
+            - { name: Bytes8, value: 0, description: 8 byte data field. }
+            - { name: Bytes12, value: 1, description: 12 byte data field. }
+            - { name: Bytes16, value: 2, description: 16 byte data field. }
+            - { name: Bytes20, value: 3, description: 20 byte data field. }
+            - { name: Bytes24, value: 4, description: 24 byte data field. }
+            - { name: Bytes32, value: 5, description: 32 byte data field. }
+            - { name: Bytes48, value: 6, description: 48 byte data field. }
+            - { name: Bytes64, value: 7, description: 64 byte data field. }
+  - !ModifyFieldsEnum { fieldset: can::regs::Psr, field: "d?lec", enum: can::vals::Lec }
+  - !ModifyFieldsEnum { fieldset: can::regs::Psr, field: act, enum: can::vals::Activity }
+  - !ModifyFieldsEnum { fieldset: can::regs::Gfc, field: "anf[se]", enum: can::vals::NonMatchingFrames }
+  - !ModifyFieldsEnum { fieldset: can::regs::Tscc, field: tss, enum: can::vals::TimestampSelect }
+  - !ModifyFieldsEnum { fieldset: can::regs::Tocc, field: tos, enum: can::vals::TimeoutSelect }
+  - !ModifyFieldsEnum { fieldset: can::regs::Hpms, field: msi, enum: can::vals::MessageStorageIndicator }
+  - !ModifyFieldsEnum { fieldset: can::regs::Test, field: tx, enum: can::vals::TxPinControl }
+  - !ModifyFieldsEnum { fieldset: "can::regs::(Rxesc|Txesc)", field: "(f[01]|rb|tb)ds", enum: can::vals::DataFieldSize }
+
   - !Sort
 
   - !DeleteFieldsets

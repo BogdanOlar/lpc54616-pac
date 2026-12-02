@@ -600,26 +600,26 @@ impl Gfc {
     #[doc = "Accept non-matching frames extended."]
     #[must_use]
     #[inline(always)]
-    pub const fn anfe(&self) -> u8 {
+    pub const fn anfe(&self) -> super::vals::NonMatchingFrames {
         let val = (self.0 >> 2usize) & 0x03;
-        val as u8
+        super::vals::NonMatchingFrames::from_bits(val as u8)
     }
     #[doc = "Accept non-matching frames extended."]
     #[inline(always)]
-    pub const fn set_anfe(&mut self, val: u8) {
-        self.0 = (self.0 & !(0x03 << 2usize)) | (((val as u32) & 0x03) << 2usize);
+    pub const fn set_anfe(&mut self, val: super::vals::NonMatchingFrames) {
+        self.0 = (self.0 & !(0x03 << 2usize)) | (((val.to_bits() as u32) & 0x03) << 2usize);
     }
     #[doc = "Accept non-matching frames standard."]
     #[must_use]
     #[inline(always)]
-    pub const fn anfs(&self) -> u8 {
+    pub const fn anfs(&self) -> super::vals::NonMatchingFrames {
         let val = (self.0 >> 4usize) & 0x03;
-        val as u8
+        super::vals::NonMatchingFrames::from_bits(val as u8)
     }
     #[doc = "Accept non-matching frames standard."]
     #[inline(always)]
-    pub const fn set_anfs(&mut self, val: u8) {
-        self.0 = (self.0 & !(0x03 << 4usize)) | (((val as u32) & 0x03) << 4usize);
+    pub const fn set_anfs(&mut self, val: super::vals::NonMatchingFrames) {
+        self.0 = (self.0 & !(0x03 << 4usize)) | (((val.to_bits() as u32) & 0x03) << 4usize);
     }
 }
 impl Default for Gfc {
@@ -643,7 +643,7 @@ impl defmt::Format for Gfc {
     fn format(&self, f: defmt::Formatter) {
         defmt::write!(
             f,
-            "Gfc {{ rrfe: {=bool:?}, rrfs: {=bool:?}, anfe: {=u8:?}, anfs: {=u8:?} }}",
+            "Gfc {{ rrfe: {=bool:?}, rrfs: {=bool:?}, anfe: {:?}, anfs: {:?} }}",
             self.rrfe(),
             self.rrfs(),
             self.anfe(),
@@ -671,14 +671,14 @@ impl Hpms {
     #[doc = "Message storage indicator."]
     #[must_use]
     #[inline(always)]
-    pub const fn msi(&self) -> u8 {
+    pub const fn msi(&self) -> super::vals::MessageStorageIndicator {
         let val = (self.0 >> 6usize) & 0x03;
-        val as u8
+        super::vals::MessageStorageIndicator::from_bits(val as u8)
     }
     #[doc = "Message storage indicator."]
     #[inline(always)]
-    pub const fn set_msi(&mut self, val: u8) {
-        self.0 = (self.0 & !(0x03 << 6usize)) | (((val as u32) & 0x03) << 6usize);
+    pub const fn set_msi(&mut self, val: super::vals::MessageStorageIndicator) {
+        self.0 = (self.0 & !(0x03 << 6usize)) | (((val.to_bits() as u32) & 0x03) << 6usize);
     }
     #[doc = "Filter index."]
     #[must_use]
@@ -726,7 +726,7 @@ impl defmt::Format for Hpms {
     fn format(&self, f: defmt::Formatter) {
         defmt::write!(
             f,
-            "Hpms {{ bidx: {=u8:?}, msi: {=u8:?}, fidx: {=u8:?}, flst: {=bool:?} }}",
+            "Hpms {{ bidx: {=u8:?}, msi: {:?}, fidx: {=u8:?}, flst: {=bool:?} }}",
             self.bidx(),
             self.msi(),
             self.fidx(),
@@ -2157,26 +2157,26 @@ impl Psr {
     #[doc = "Last error code."]
     #[must_use]
     #[inline(always)]
-    pub const fn lec(&self) -> u8 {
+    pub const fn lec(&self) -> super::vals::Lec {
         let val = (self.0 >> 0usize) & 0x07;
-        val as u8
+        super::vals::Lec::from_bits(val as u8)
     }
     #[doc = "Last error code."]
     #[inline(always)]
-    pub const fn set_lec(&mut self, val: u8) {
-        self.0 = (self.0 & !(0x07 << 0usize)) | (((val as u32) & 0x07) << 0usize);
+    pub const fn set_lec(&mut self, val: super::vals::Lec) {
+        self.0 = (self.0 & !(0x07 << 0usize)) | (((val.to_bits() as u32) & 0x07) << 0usize);
     }
     #[doc = "Activity."]
     #[must_use]
     #[inline(always)]
-    pub const fn act(&self) -> u8 {
+    pub const fn act(&self) -> super::vals::Activity {
         let val = (self.0 >> 3usize) & 0x03;
-        val as u8
+        super::vals::Activity::from_bits(val as u8)
     }
     #[doc = "Activity."]
     #[inline(always)]
-    pub const fn set_act(&mut self, val: u8) {
-        self.0 = (self.0 & !(0x03 << 3usize)) | (((val as u32) & 0x03) << 3usize);
+    pub const fn set_act(&mut self, val: super::vals::Activity) {
+        self.0 = (self.0 & !(0x03 << 3usize)) | (((val.to_bits() as u32) & 0x03) << 3usize);
     }
     #[doc = "Error Passive."]
     #[must_use]
@@ -2217,14 +2217,14 @@ impl Psr {
     #[doc = "Data phase last error code."]
     #[must_use]
     #[inline(always)]
-    pub const fn dlec(&self) -> u8 {
+    pub const fn dlec(&self) -> super::vals::Lec {
         let val = (self.0 >> 8usize) & 0x07;
-        val as u8
+        super::vals::Lec::from_bits(val as u8)
     }
     #[doc = "Data phase last error code."]
     #[inline(always)]
-    pub const fn set_dlec(&mut self, val: u8) {
-        self.0 = (self.0 & !(0x07 << 8usize)) | (((val as u32) & 0x07) << 8usize);
+    pub const fn set_dlec(&mut self, val: super::vals::Lec) {
+        self.0 = (self.0 & !(0x07 << 8usize)) | (((val.to_bits() as u32) & 0x07) << 8usize);
     }
     #[doc = "ESI flag of the last received CAN FD message."]
     #[must_use]
@@ -2313,7 +2313,7 @@ impl core::fmt::Debug for Psr {
 #[cfg(feature = "defmt")]
 impl defmt::Format for Psr {
     fn format(&self, f: defmt::Formatter) {
-        defmt :: write ! (f , "Psr {{ lec: {=u8:?}, act: {=u8:?}, ep: {=bool:?}, ew: {=bool:?}, bo: {=bool:?}, dlec: {=u8:?}, resi: {=bool:?}, rbrs: {=bool:?}, rfdf: {=bool:?}, pxe: {=bool:?}, tdcv: {=u8:?} }}" , self . lec () , self . act () , self . ep () , self . ew () , self . bo () , self . dlec () , self . resi () , self . rbrs () , self . rfdf () , self . pxe () , self . tdcv ())
+        defmt :: write ! (f , "Psr {{ lec: {:?}, act: {:?}, ep: {=bool:?}, ew: {=bool:?}, bo: {=bool:?}, dlec: {:?}, resi: {=bool:?}, rbrs: {=bool:?}, rfdf: {=bool:?}, pxe: {=bool:?}, tdcv: {=u8:?} }}" , self . lec () , self . act () , self . ep () , self . ew () , self . bo () , self . dlec () , self . resi () , self . rbrs () , self . rfdf () , self . pxe () , self . tdcv ())
     }
 }
 #[doc = "Rx Buffer Configuration."]
@@ -2359,38 +2359,38 @@ impl Rxesc {
     #[doc = "Rx FIFO 0 data field size."]
     #[must_use]
     #[inline(always)]
-    pub const fn f0ds(&self) -> u8 {
+    pub const fn f0ds(&self) -> super::vals::DataFieldSize {
         let val = (self.0 >> 0usize) & 0x07;
-        val as u8
+        super::vals::DataFieldSize::from_bits(val as u8)
     }
     #[doc = "Rx FIFO 0 data field size."]
     #[inline(always)]
-    pub const fn set_f0ds(&mut self, val: u8) {
-        self.0 = (self.0 & !(0x07 << 0usize)) | (((val as u32) & 0x07) << 0usize);
+    pub const fn set_f0ds(&mut self, val: super::vals::DataFieldSize) {
+        self.0 = (self.0 & !(0x07 << 0usize)) | (((val.to_bits() as u32) & 0x07) << 0usize);
     }
     #[doc = "Rx FIFO 1 data field size."]
     #[must_use]
     #[inline(always)]
-    pub const fn f1ds(&self) -> u8 {
+    pub const fn f1ds(&self) -> super::vals::DataFieldSize {
         let val = (self.0 >> 4usize) & 0x07;
-        val as u8
+        super::vals::DataFieldSize::from_bits(val as u8)
     }
     #[doc = "Rx FIFO 1 data field size."]
     #[inline(always)]
-    pub const fn set_f1ds(&mut self, val: u8) {
-        self.0 = (self.0 & !(0x07 << 4usize)) | (((val as u32) & 0x07) << 4usize);
+    pub const fn set_f1ds(&mut self, val: super::vals::DataFieldSize) {
+        self.0 = (self.0 & !(0x07 << 4usize)) | (((val.to_bits() as u32) & 0x07) << 4usize);
     }
     #[doc = "."]
     #[must_use]
     #[inline(always)]
-    pub const fn rbds(&self) -> u8 {
+    pub const fn rbds(&self) -> super::vals::DataFieldSize {
         let val = (self.0 >> 8usize) & 0x07;
-        val as u8
+        super::vals::DataFieldSize::from_bits(val as u8)
     }
     #[doc = "."]
     #[inline(always)]
-    pub const fn set_rbds(&mut self, val: u8) {
-        self.0 = (self.0 & !(0x07 << 8usize)) | (((val as u32) & 0x07) << 8usize);
+    pub const fn set_rbds(&mut self, val: super::vals::DataFieldSize) {
+        self.0 = (self.0 & !(0x07 << 8usize)) | (((val.to_bits() as u32) & 0x07) << 8usize);
     }
 }
 impl Default for Rxesc {
@@ -2413,7 +2413,7 @@ impl defmt::Format for Rxesc {
     fn format(&self, f: defmt::Formatter) {
         defmt::write!(
             f,
-            "Rxesc {{ f0ds: {=u8:?}, f1ds: {=u8:?}, rbds: {=u8:?} }}",
+            "Rxesc {{ f0ds: {:?}, f1ds: {:?}, rbds: {:?} }}",
             self.f0ds(),
             self.f1ds(),
             self.rbds()
@@ -2964,14 +2964,14 @@ impl Test {
     #[doc = "Control of transmit pin."]
     #[must_use]
     #[inline(always)]
-    pub const fn tx(&self) -> u8 {
+    pub const fn tx(&self) -> super::vals::TxPinControl {
         let val = (self.0 >> 5usize) & 0x03;
-        val as u8
+        super::vals::TxPinControl::from_bits(val as u8)
     }
     #[doc = "Control of transmit pin."]
     #[inline(always)]
-    pub const fn set_tx(&mut self, val: u8) {
-        self.0 = (self.0 & !(0x03 << 5usize)) | (((val as u32) & 0x03) << 5usize);
+    pub const fn set_tx(&mut self, val: super::vals::TxPinControl) {
+        self.0 = (self.0 & !(0x03 << 5usize)) | (((val.to_bits() as u32) & 0x03) << 5usize);
     }
     #[doc = "Monitors the actual value of the CAN_RXD."]
     #[must_use]
@@ -3006,7 +3006,7 @@ impl defmt::Format for Test {
     fn format(&self, f: defmt::Formatter) {
         defmt::write!(
             f,
-            "Test {{ lbck: {=bool:?}, tx: {=u8:?}, rx: {=bool:?} }}",
+            "Test {{ lbck: {=bool:?}, tx: {:?}, rx: {=bool:?} }}",
             self.lbck(),
             self.tx(),
             self.rx()
@@ -3033,14 +3033,14 @@ impl Tocc {
     #[doc = "Timeout select."]
     #[must_use]
     #[inline(always)]
-    pub const fn tos(&self) -> u8 {
+    pub const fn tos(&self) -> super::vals::TimeoutSelect {
         let val = (self.0 >> 1usize) & 0x03;
-        val as u8
+        super::vals::TimeoutSelect::from_bits(val as u8)
     }
     #[doc = "Timeout select."]
     #[inline(always)]
-    pub const fn set_tos(&mut self, val: u8) {
-        self.0 = (self.0 & !(0x03 << 1usize)) | (((val as u32) & 0x03) << 1usize);
+    pub const fn set_tos(&mut self, val: super::vals::TimeoutSelect) {
+        self.0 = (self.0 & !(0x03 << 1usize)) | (((val.to_bits() as u32) & 0x03) << 1usize);
     }
     #[doc = "Timeout period."]
     #[must_use]
@@ -3075,7 +3075,7 @@ impl defmt::Format for Tocc {
     fn format(&self, f: defmt::Formatter) {
         defmt::write!(
             f,
-            "Tocc {{ etoc: {=bool:?}, tos: {=u8:?}, top: {=u16:?} }}",
+            "Tocc {{ etoc: {=bool:?}, tos: {:?}, top: {=u16:?} }}",
             self.etoc(),
             self.tos(),
             self.top()
@@ -3125,14 +3125,14 @@ impl Tscc {
     #[doc = "Timestamp select."]
     #[must_use]
     #[inline(always)]
-    pub const fn tss(&self) -> u8 {
+    pub const fn tss(&self) -> super::vals::TimestampSelect {
         let val = (self.0 >> 0usize) & 0x03;
-        val as u8
+        super::vals::TimestampSelect::from_bits(val as u8)
     }
     #[doc = "Timestamp select."]
     #[inline(always)]
-    pub const fn set_tss(&mut self, val: u8) {
-        self.0 = (self.0 & !(0x03 << 0usize)) | (((val as u32) & 0x03) << 0usize);
+    pub const fn set_tss(&mut self, val: super::vals::TimestampSelect) {
+        self.0 = (self.0 & !(0x03 << 0usize)) | (((val.to_bits() as u32) & 0x03) << 0usize);
     }
     #[doc = "Timestamp counter prescaler Configures the timestamp and timeout counters time unit in multiple of CAN bit times."]
     #[must_use]
@@ -3166,7 +3166,7 @@ impl defmt::Format for Tscc {
     fn format(&self, f: defmt::Formatter) {
         defmt::write!(
             f,
-            "Tscc {{ tss: {=u8:?}, tcp: {=u8:?} }}",
+            "Tscc {{ tss: {:?}, tcp: {=u8:?} }}",
             self.tss(),
             self.tcp()
         )
@@ -3491,14 +3491,14 @@ impl Txesc {
     #[doc = "Tx buffer data field size."]
     #[must_use]
     #[inline(always)]
-    pub const fn tbds(&self) -> u8 {
+    pub const fn tbds(&self) -> super::vals::DataFieldSize {
         let val = (self.0 >> 0usize) & 0x07;
-        val as u8
+        super::vals::DataFieldSize::from_bits(val as u8)
     }
     #[doc = "Tx buffer data field size."]
     #[inline(always)]
-    pub const fn set_tbds(&mut self, val: u8) {
-        self.0 = (self.0 & !(0x07 << 0usize)) | (((val as u32) & 0x07) << 0usize);
+    pub const fn set_tbds(&mut self, val: super::vals::DataFieldSize) {
+        self.0 = (self.0 & !(0x07 << 0usize)) | (((val.to_bits() as u32) & 0x07) << 0usize);
     }
 }
 impl Default for Txesc {
@@ -3515,7 +3515,7 @@ impl core::fmt::Debug for Txesc {
 #[cfg(feature = "defmt")]
 impl defmt::Format for Txesc {
     fn format(&self, f: defmt::Formatter) {
-        defmt::write!(f, "Txesc {{ tbds: {=u8:?} }}", self.tbds())
+        defmt::write!(f, "Txesc {{ tbds: {:?} }}", self.tbds())
     }
 }
 #[doc = "Tx FIFO/Queue Status."]

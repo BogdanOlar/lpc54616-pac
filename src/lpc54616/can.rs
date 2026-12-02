@@ -261,3 +261,4 @@ impl Can {
     }
 }
 pub mod regs;
+pub mod vals;
