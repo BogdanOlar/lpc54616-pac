@@ -59,6 +59,9 @@ style; `~/Workspace/Projects/sf32lb52-pac/transform/SF32LB52x.yaml` is another e
   (`{ … }`), quote any value with `[`, `]` or `,`, including descriptions.
 - `update.sh` deletes `src/lpc54616/` before `chiptool generate`: a transform error leaves the tree without it
   until the next good run.
+- Doc text can't contain real line breaks: chiptool's `util::doc()` runs `respace()` (and `CleanDescriptions` collapses
+  newlines). Usage warnings go after the description as `Desc.<br><br>**WARNING:** …`, which renders as a separate
+  paragraph in rustdoc and in the VS Code hover.
 - `form` 0.13 splits the generated `lib.rs` into modules.
 - `rustfmt.toml` has `normalize_doc_attributes = true` (nightly-only; stable rustfmt prints a warning, harmless).
 
@@ -119,6 +122,10 @@ ETM, which `cortex-m` provides); `DeleteFieldsets useless`; and `CleanDescriptio
      `TXFQS.TFFL` and `RXF1S.DMS`; one-bit-per-buffer field arrays (`ndat[2].nd(n)`, `txbrp.trp(n)`, `ar`, `cr`, `to`,
      `cf`, `tie`, `cfie`), and `ile.eint(n)`. Kept on purpose: NXP's wider `XIDFC.LSE`/`TXEFS.EFPI`; separate
      IR/IE/ILS fieldsets and RXF0x/RXF1x registers (Bosch names). Not checked against the `mcan` crate.
+   - Access fixes and usage warnings on the register docs (re-added via `DeleteRegisters` + `AddRegisters`):
+     `txbrp`/`txbto`/`txbcf`/`txfqs`/`rxf0s` are read-only per Bosch; W1C `ir`/`ndat` and W1S `txbar`/`txbcr` warn
+     against `modify()`; `psr`/`ecr` warn about read side effects; the protected (Bosch `RP`) registers, `cccr` and
+     `test` say when writes are ignored. Do the same audit (W1C, read side effects) for every peripheral.
    - Message RAM element layouts are not registers: they belong in the HAL, not here.
 2. **SYSCON:** merge the SET/CLR register arrays with their base fieldsets (`AHBCLKCTRLSET[n]`/`CLR[n]` vs
    `AHBCLKCTRL0..2`, `PDRUNCFGSET/CLR0..1`, `PRESETCTRLSET/CLR`), and the duplicate `*CLKSEL` / `*CLKDIV` fieldsets

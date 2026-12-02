@@ -223,11 +223,144 @@ transforms:
       block: can::Can
       registers:
         - name: ndat
-          description: New Data. ndat(0) covers Rx buffers 0..31, ndat(1) buffers 32..63.
+          description: "New Data. ndat(0) covers Rx buffers 0..31, ndat(1) buffers 32..63.<br><br>**WARNING:** Write 1 to clear, 0 has no effect: use `write()`, never `modify()`, which would also clear every other pending flag."
           byte_offset: 0x98
           array: { len: 2, stride: 4 }
           fieldset: can::regs::Ndat
   - !MakeFieldArray { fieldsets: can::regs::Ile, from: "eint[01]", to: eint }
+
+  # Access and usage warnings, shown on the register accessors. chiptool can't change a register's access
+  # or description in place, so these are deleted and re-added. Sources: Bosch M_CAN 3.3.1 register map
+  # (access column, sections 2.3.x) and UM10912 ch. 35.
+  #  - Read-only per Bosch, RW in the SVD: txbrp, txbto, txbcf, txfqs, rxf0s.
+  #  - W1C (ir; ndat above) and W1S (txbar, txbcr): modify() would clear/repeat other bits.
+  #  - Read side effects: psr, ecr.
+  #  - Protected (Bosch 'RP'): writes ignored unless CCCR.CCE = INIT = 1; cccr and test have their own rules.
+  - !DeleteRegisters
+      block: can::Can
+      from: (dbtp|test|cccr|nbtp|tscc|tocc|ecr|psr|tdcr|ir|gfc|sidfc|xidfc|xidam|rxf0c|rxf0s|rxbc|rxf1c|rxesc|txbc|txfqs|txesc|txbrp|txbar|txbcr|txbto|txbcf|txefc)
+  - !AddRegisters
+      block: can::Can
+      registers:
+        - name: dbtp
+          description: "Data Bit Timing Prescaler Register. Protected: writes are ignored unless CCCR.CCE = 1 and CCCR.INIT = 1."
+          byte_offset: 0x0c
+          fieldset: can::regs::Dbtp
+        - name: test
+          description: "Test Register. Protected: writes are ignored unless CCCR.TEST = 1, CCCR.CCE = 1 and CCCR.INIT = 1."
+          byte_offset: 0x10
+          fieldset: can::regs::Test
+        - name: cccr
+          description: "CC Control Register. NISO, TXP, EFBI, PXHD, BRSE, FDOE and DAR can only be written, and TEST, MON and ASM only set, while CCE = 1 and INIT = 1; CCE itself only while INIT = 1. A write to INIT takes effect after clock-domain synchronisation: read it back before writing it again."
+          byte_offset: 0x18
+          fieldset: can::regs::Cccr
+        - name: nbtp
+          description: "Nominal Bit Timing and Prescaler Register. Protected: writes are ignored unless CCCR.CCE = 1 and CCCR.INIT = 1."
+          byte_offset: 0x1c
+          fieldset: can::regs::Nbtp
+        - name: tscc
+          description: "Timestamp Counter Configuration. Protected: writes are ignored unless CCCR.CCE = 1 and CCCR.INIT = 1."
+          byte_offset: 0x20
+          fieldset: can::regs::Tscc
+        - name: tocc
+          description: "Timeout Counter Configuration. Protected: writes are ignored unless CCCR.CCE = 1 and CCCR.INIT = 1."
+          byte_offset: 0x28
+          fieldset: can::regs::Tocc
+        - name: ecr
+          description: "Error Counter Register.<br><br>**WARNING:** Reading clears CEL: read once per event and keep the value."
+          byte_offset: 0x40
+          access: Read
+          fieldset: can::regs::Ecr
+        - name: psr
+          description: "Protocol Status Register.<br><br>**WARNING:** Reading clears PXE, RFDF, RBRS and RESI and sets LEC and DLEC to NoChange (whole-word reads, which is all the PAC does): read once per event and keep the value."
+          byte_offset: 0x44
+          access: Read
+          fieldset: can::regs::Psr
+        - name: tdcr
+          description: "Transmitter Delay Compensator Register. Protected: writes are ignored unless CCCR.CCE = 1 and CCCR.INIT = 1."
+          byte_offset: 0x48
+          fieldset: can::regs::Tdcr
+        - name: ir
+          description: "Interrupt Register.<br><br>**WARNING:** Write 1 to clear, 0 has no effect: use `write()`, never `modify()`, which would also clear every other pending flag."
+          byte_offset: 0x50
+          fieldset: can::regs::Ir
+        - name: gfc
+          description: "Global Filter Configuration. Protected: writes are ignored unless CCCR.CCE = 1 and CCCR.INIT = 1."
+          byte_offset: 0x80
+          fieldset: can::regs::Gfc
+        - name: sidfc
+          description: "Standard ID Filter Configuration. Protected: writes are ignored unless CCCR.CCE = 1 and CCCR.INIT = 1."
+          byte_offset: 0x84
+          fieldset: can::regs::Sidfc
+        - name: xidfc
+          description: "Extended ID Filter Configuration. Protected: writes are ignored unless CCCR.CCE = 1 and CCCR.INIT = 1."
+          byte_offset: 0x88
+          fieldset: can::regs::Xidfc
+        - name: xidam
+          description: "Extended ID AND Mask. Protected: writes are ignored unless CCCR.CCE = 1 and CCCR.INIT = 1."
+          byte_offset: 0x90
+          fieldset: can::regs::Xidam
+        - name: rxf0c
+          description: "Rx FIFO 0 Configuration. Protected: writes are ignored unless CCCR.CCE = 1 and CCCR.INIT = 1."
+          byte_offset: 0xa0
+          fieldset: can::regs::Rxf0c
+        - name: rxf0s
+          description: "Rx FIFO 0 Status."
+          byte_offset: 0xa4
+          access: Read
+          fieldset: can::regs::Rxf0s
+        - name: rxbc
+          description: "Rx Buffer Configuration. Protected: writes are ignored unless CCCR.CCE = 1 and CCCR.INIT = 1."
+          byte_offset: 0xac
+          fieldset: can::regs::Rxbc
+        - name: rxf1c
+          description: "Rx FIFO 1 Configuration. Protected: writes are ignored unless CCCR.CCE = 1 and CCCR.INIT = 1."
+          byte_offset: 0xb0
+          fieldset: can::regs::Rxf1c
+        - name: rxesc
+          description: "Rx Buffer and FIFO Element Size Configuration. Protected: writes are ignored unless CCCR.CCE = 1 and CCCR.INIT = 1."
+          byte_offset: 0xbc
+          fieldset: can::regs::Rxesc
+        - name: txbc
+          description: "Tx Buffer Configuration. Protected: writes are ignored unless CCCR.CCE = 1 and CCCR.INIT = 1."
+          byte_offset: 0xc0
+          fieldset: can::regs::Txbc
+        - name: txfqs
+          description: "Tx FIFO/Queue Status."
+          byte_offset: 0xc4
+          access: Read
+          fieldset: can::regs::Txfqs
+        - name: txesc
+          description: "Tx Buffer Element Size Configuration. Protected: writes are ignored unless CCCR.CCE = 1 and CCCR.INIT = 1."
+          byte_offset: 0xc8
+          fieldset: can::regs::Txesc
+        - name: txbrp
+          description: "Tx Buffer Request Pending."
+          byte_offset: 0xcc
+          access: Read
+          fieldset: can::regs::Txbrp
+        - name: txbar
+          description: "Tx Buffer Add Request.<br><br>**WARNING:** Write 1 to request, 0 has no effect: use `write()`, never `modify()`, which would repeat every request still pending."
+          byte_offset: 0xd0
+          fieldset: can::regs::Txbar
+        - name: txbcr
+          description: "Tx Buffer Cancellation Request.<br><br>**WARNING:** Write 1 to request, 0 has no effect: use `write()`, never `modify()`, which would repeat every request still pending."
+          byte_offset: 0xd4
+          fieldset: can::regs::Txbcr
+        - name: txbto
+          description: "Tx Buffer Transmission Occurred."
+          byte_offset: 0xd8
+          access: Read
+          fieldset: can::regs::Txbto
+        - name: txbcf
+          description: "Tx Buffer Cancellation Finished."
+          byte_offset: 0xdc
+          access: Read
+          fieldset: can::regs::Txbcf
+        - name: txefc
+          description: "Tx Event FIFO Configuration. Protected: writes are ignored unless CCCR.CCE = 1 and CCCR.INIT = 1."
+          byte_offset: 0xf0
+          fieldset: can::regs::Txefc
   - !Sort
 
   - !DeleteFieldsets
