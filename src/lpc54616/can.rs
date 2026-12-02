@@ -14,6 +14,21 @@ impl Can {
     pub const fn as_ptr(&self) -> *mut () {
         self.ptr as _
     }
+    #[doc = "Core Release Register."]
+    #[inline(always)]
+    pub const fn crel(self) -> crate::common::Reg<regs::Crel, crate::common::R> {
+        unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+    }
+    #[doc = "Endian Register. Always reads 0x87654321."]
+    #[inline(always)]
+    pub const fn endn(self) -> crate::common::Reg<u32, crate::common::R> {
+        unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _) }
+    }
+    #[doc = "Customer Register."]
+    #[inline(always)]
+    pub const fn cust(self) -> crate::common::Reg<u32, crate::common::R> {
+        unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _) }
+    }
     #[doc = "Data Bit Timing Prescaler Register."]
     #[inline(always)]
     pub const fn dbtp(self) -> crate::common::Reg<regs::Dbtp, crate::common::RW> {

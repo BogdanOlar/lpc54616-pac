@@ -204,6 +204,108 @@ impl defmt::Format for Cccr {
         defmt :: write ! (f , "Cccr {{ init: {=bool:?}, cce: {=bool:?}, asm: {=bool:?}, csa: {=bool:?}, csr: {=bool:?}, mon: {=bool:?}, dar: {=bool:?}, test: {=bool:?}, fdoe: {=bool:?}, brse: {=bool:?}, pxhd: {=bool:?}, efbi: {=bool:?}, txp: {=bool:?}, niso: {=bool:?} }}" , self . init () , self . cce () , self . asm () , self . csa () , self . csr () , self . mon () , self . dar () , self . test () , self . fdoe () , self . brse () , self . pxhd () , self . efbi () , self . txp () , self . niso ())
     }
 }
+#[doc = "Core Release Register."]
+#[repr(transparent)]
+#[derive(Copy, Clone, Eq, PartialEq)]
+pub struct Crel(pub u32);
+impl Crel {
+    #[doc = "Timestamp day (BCD)."]
+    #[must_use]
+    #[inline(always)]
+    pub const fn day(&self) -> u8 {
+        let val = (self.0 >> 0usize) & 0xff;
+        val as u8
+    }
+    #[doc = "Timestamp day (BCD)."]
+    #[inline(always)]
+    pub const fn set_day(&mut self, val: u8) {
+        self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+    }
+    #[doc = "Timestamp month (BCD)."]
+    #[must_use]
+    #[inline(always)]
+    pub const fn mon(&self) -> u8 {
+        let val = (self.0 >> 8usize) & 0xff;
+        val as u8
+    }
+    #[doc = "Timestamp month (BCD)."]
+    #[inline(always)]
+    pub const fn set_mon(&mut self, val: u8) {
+        self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+    }
+    #[doc = "Timestamp year (BCD, last digit)."]
+    #[must_use]
+    #[inline(always)]
+    pub const fn year(&self) -> u8 {
+        let val = (self.0 >> 16usize) & 0x0f;
+        val as u8
+    }
+    #[doc = "Timestamp year (BCD, last digit)."]
+    #[inline(always)]
+    pub const fn set_year(&mut self, val: u8) {
+        self.0 = (self.0 & !(0x0f << 16usize)) | (((val as u32) & 0x0f) << 16usize);
+    }
+    #[doc = "Sub-step of core release."]
+    #[must_use]
+    #[inline(always)]
+    pub const fn substep(&self) -> u8 {
+        let val = (self.0 >> 20usize) & 0x0f;
+        val as u8
+    }
+    #[doc = "Sub-step of core release."]
+    #[inline(always)]
+    pub const fn set_substep(&mut self, val: u8) {
+        self.0 = (self.0 & !(0x0f << 20usize)) | (((val as u32) & 0x0f) << 20usize);
+    }
+    #[doc = "Step of core release."]
+    #[must_use]
+    #[inline(always)]
+    pub const fn step(&self) -> u8 {
+        let val = (self.0 >> 24usize) & 0x0f;
+        val as u8
+    }
+    #[doc = "Step of core release."]
+    #[inline(always)]
+    pub const fn set_step(&mut self, val: u8) {
+        self.0 = (self.0 & !(0x0f << 24usize)) | (((val as u32) & 0x0f) << 24usize);
+    }
+    #[doc = "Core release."]
+    #[must_use]
+    #[inline(always)]
+    pub const fn rel(&self) -> u8 {
+        let val = (self.0 >> 28usize) & 0x0f;
+        val as u8
+    }
+    #[doc = "Core release."]
+    #[inline(always)]
+    pub const fn set_rel(&mut self, val: u8) {
+        self.0 = (self.0 & !(0x0f << 28usize)) | (((val as u32) & 0x0f) << 28usize);
+    }
+}
+impl Default for Crel {
+    #[inline(always)]
+    fn default() -> Crel {
+        Crel(0)
+    }
+}
+impl core::fmt::Debug for Crel {
+    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+        f.debug_struct("Crel")
+            .field("day", &self.day())
+            .field("mon", &self.mon())
+            .field("year", &self.year())
+            .field("substep", &self.substep())
+            .field("step", &self.step())
+            .field("rel", &self.rel())
+            .finish()
+    }
+}
+#[cfg(feature = "defmt")]
+impl defmt::Format for Crel {
+    fn format(&self, f: defmt::Formatter) {
+        defmt :: write ! (f , "Crel {{ day: {=u8:?}, mon: {=u8:?}, year: {=u8:?}, substep: {=u8:?}, step: {=u8:?}, rel: {=u8:?} }}" , self . day () , self . mon () , self . year () , self . substep () , self . step () , self . rel ())
+    }
+}
 #[doc = "Data Bit Timing Prescaler Register."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]

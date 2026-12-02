@@ -12,6 +12,58 @@ transforms:
   - !Delete
       from: (?i)(itm|system_control|sys_tick|nvic|etm)::.*
 
+  # ===========================================================================
+  # CAN (Bosch M_CAN 3.2.1)
+  # ===========================================================================
+  # CREL/ENDN/CUST at 0x00..0x08 are in neither the SVD nor UM10912. Read on the board:
+  # CREL = 0x32150320 (M_CAN 3.2.1, 2015-03-20), ENDN = 0x87654321, CUST = 0.
+  - !Add
+      ir:
+        fieldset/can::regs::Crel:
+          description: Core Release Register.
+          fields:
+            - name: day
+              description: Timestamp day (BCD).
+              bit_offset: 0
+              bit_size: 8
+            - name: mon
+              description: Timestamp month (BCD).
+              bit_offset: 8
+              bit_size: 8
+            - name: year
+              description: Timestamp year (BCD, last digit).
+              bit_offset: 16
+              bit_size: 4
+            - name: substep
+              description: Sub-step of core release.
+              bit_offset: 20
+              bit_size: 4
+            - name: step
+              description: Step of core release.
+              bit_offset: 24
+              bit_size: 4
+            - name: rel
+              description: Core release.
+              bit_offset: 28
+              bit_size: 4
+  - !AddRegisters
+      block: can::Can
+      registers:
+        - name: crel
+          description: Core Release Register.
+          byte_offset: 0
+          access: Read
+          fieldset: can::regs::Crel
+        - name: endn
+          description: Endian Register. Always reads 0x87654321.
+          byte_offset: 4
+          access: Read
+        - name: cust
+          description: Customer Register.
+          byte_offset: 8
+          access: Read
+  - !Sort
+
   - !DeleteFieldsets
       from: .*
       useless: true
