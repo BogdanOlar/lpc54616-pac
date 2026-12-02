@@ -226,34 +226,32 @@ impl Syscon {
     }
     #[doc = "SYSTICK clock divider."]
     #[inline(always)]
-    pub const fn systickclkdiv(self) -> crate::common::Reg<regs::Systickclkdiv, crate::common::RW> {
+    pub const fn systickclkdiv(self) -> crate::common::Reg<regs::Clkdiv, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0300usize) as _) }
     }
     #[doc = "ARM Trace clock divider."]
     #[inline(always)]
-    pub const fn armtraceclkdiv(
-        self,
-    ) -> crate::common::Reg<regs::Armtraceclkdiv, crate::common::RW> {
+    pub const fn armtraceclkdiv(self) -> crate::common::Reg<regs::Clkdiv, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0304usize) as _) }
     }
     #[doc = "MCAN0 clock divider."]
     #[inline(always)]
-    pub const fn can0clkdiv(self) -> crate::common::Reg<regs::Can0clkdiv, crate::common::RW> {
+    pub const fn can0clkdiv(self) -> crate::common::Reg<regs::Clkdiv, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0308usize) as _) }
     }
     #[doc = "MCAN1 clock divider."]
     #[inline(always)]
-    pub const fn can1clkdiv(self) -> crate::common::Reg<regs::Can1clkdiv, crate::common::RW> {
+    pub const fn can1clkdiv(self) -> crate::common::Reg<regs::Clkdiv, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x030cusize) as _) }
     }
     #[doc = "Smartcard0 clock divider."]
     #[inline(always)]
-    pub const fn sc0clkdiv(self) -> crate::common::Reg<regs::Sc0clkdiv, crate::common::RW> {
+    pub const fn sc0clkdiv(self) -> crate::common::Reg<regs::Clkdiv, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0310usize) as _) }
     }
     #[doc = "Smartcard1 clock divider."]
     #[inline(always)]
-    pub const fn sc1clkdiv(self) -> crate::common::Reg<regs::Sc1clkdiv, crate::common::RW> {
+    pub const fn sc1clkdiv(self) -> crate::common::Reg<regs::Clkdiv, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0314usize) as _) }
     }
     #[doc = "AHB clock divider."]
@@ -263,32 +261,32 @@ impl Syscon {
     }
     #[doc = "CLKOUT clock divider."]
     #[inline(always)]
-    pub const fn clkoutdiv(self) -> crate::common::Reg<regs::Clkoutdiv, crate::common::RW> {
+    pub const fn clkoutdiv(self) -> crate::common::Reg<regs::Clkdiv, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0384usize) as _) }
     }
     #[doc = "FROHF clock divider."]
     #[inline(always)]
-    pub const fn frohfclkdiv(self) -> crate::common::Reg<regs::Frohfclkdiv, crate::common::RW> {
+    pub const fn frohfclkdiv(self) -> crate::common::Reg<regs::Clkdiv, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0388usize) as _) }
     }
     #[doc = "SPIFI clock divider."]
     #[inline(always)]
-    pub const fn spificlkdiv(self) -> crate::common::Reg<regs::Spificlkdiv, crate::common::RW> {
+    pub const fn spificlkdiv(self) -> crate::common::Reg<regs::Clkdiv, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0390usize) as _) }
     }
     #[doc = "ADC clock divider."]
     #[inline(always)]
-    pub const fn adcclkdiv(self) -> crate::common::Reg<regs::Adcclkdiv, crate::common::RW> {
+    pub const fn adcclkdiv(self) -> crate::common::Reg<regs::Clkdiv, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0394usize) as _) }
     }
     #[doc = "USB0 clock divider."]
     #[inline(always)]
-    pub const fn usb0clkdiv(self) -> crate::common::Reg<regs::Usb0clkdiv, crate::common::RW> {
+    pub const fn usb0clkdiv(self) -> crate::common::Reg<regs::Clkdiv, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0398usize) as _) }
     }
     #[doc = "USB1 clock divider."]
     #[inline(always)]
-    pub const fn usb1clkdiv(self) -> crate::common::Reg<regs::Usb1clkdiv, crate::common::RW> {
+    pub const fn usb1clkdiv(self) -> crate::common::Reg<regs::Clkdiv, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x039cusize) as _) }
     }
     #[doc = "Fractional rate divider."]
@@ -298,32 +296,32 @@ impl Syscon {
     }
     #[doc = "DMIC clock divider."]
     #[inline(always)]
-    pub const fn dmicclkdiv(self) -> crate::common::Reg<regs::Dmicclkdiv, crate::common::RW> {
+    pub const fn dmicclkdiv(self) -> crate::common::Reg<regs::Clkdiv, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03a8usize) as _) }
     }
     #[doc = "I2S MCLK clock divider."]
     #[inline(always)]
-    pub const fn mclkdiv(self) -> crate::common::Reg<regs::Mclkdiv, crate::common::RW> {
+    pub const fn mclkdiv(self) -> crate::common::Reg<regs::Clkdiv, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03acusize) as _) }
     }
     #[doc = "LCD clock divider."]
     #[inline(always)]
-    pub const fn lcdclkdiv(self) -> crate::common::Reg<regs::Lcdclkdiv, crate::common::RW> {
+    pub const fn lcdclkdiv(self) -> crate::common::Reg<regs::Clkdiv, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03b0usize) as _) }
     }
     #[doc = "SCT/PWM clock divider."]
     #[inline(always)]
-    pub const fn sctclkdiv(self) -> crate::common::Reg<regs::Sctclkdiv, crate::common::RW> {
+    pub const fn sctclkdiv(self) -> crate::common::Reg<regs::Clkdiv, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03b4usize) as _) }
     }
     #[doc = "EMC clock divider."]
     #[inline(always)]
-    pub const fn emcclkdiv(self) -> crate::common::Reg<regs::Emcclkdiv, crate::common::RW> {
+    pub const fn emcclkdiv(self) -> crate::common::Reg<regs::Clkdiv, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03b8usize) as _) }
     }
     #[doc = "SDIO clock divider."]
     #[inline(always)]
-    pub const fn sdioclkdiv(self) -> crate::common::Reg<regs::Sdioclkdiv, crate::common::RW> {
+    pub const fn sdioclkdiv(self) -> crate::common::Reg<regs::Clkdiv, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03bcusize) as _) }
     }
     #[doc = "Flash wait states configuration."]

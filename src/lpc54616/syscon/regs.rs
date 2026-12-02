@@ -1,86 +1,3 @@
-#[doc = "ADC clock divider."]
-#[repr(transparent)]
-#[derive(Copy, Clone, Eq, PartialEq)]
-pub struct Adcclkdiv(pub u32);
-impl Adcclkdiv {
-    #[doc = "Clock divider value."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn div(&self) -> u8 {
-        let val = (self.0 >> 0usize) & 0xff;
-        val as u8
-    }
-    #[doc = "Clock divider value."]
-    #[inline(always)]
-    pub const fn set_div(&mut self, val: u8) {
-        self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
-    }
-    #[doc = "Resets the divider counter."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn reset(&self) -> bool {
-        let val = (self.0 >> 29usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Resets the divider counter."]
-    #[inline(always)]
-    pub const fn set_reset(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
-    }
-    #[doc = "Halts the divider counter."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn halt(&self) -> bool {
-        let val = (self.0 >> 30usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Halts the divider counter."]
-    #[inline(always)]
-    pub const fn set_halt(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
-    }
-    #[doc = "Divider status flag."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn reqflag(&self) -> bool {
-        let val = (self.0 >> 31usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Divider status flag."]
-    #[inline(always)]
-    pub const fn set_reqflag(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
-    }
-}
-impl Default for Adcclkdiv {
-    #[inline(always)]
-    fn default() -> Adcclkdiv {
-        Adcclkdiv(0)
-    }
-}
-impl core::fmt::Debug for Adcclkdiv {
-    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("Adcclkdiv")
-            .field("div", &self.div())
-            .field("reset", &self.reset())
-            .field("halt", &self.halt())
-            .field("reqflag", &self.reqflag())
-            .finish()
-    }
-}
-#[cfg(feature = "defmt")]
-impl defmt::Format for Adcclkdiv {
-    fn format(&self, f: defmt::Formatter) {
-        defmt::write!(
-            f,
-            "Adcclkdiv {{ div: {=u8:?}, reset: {=bool:?}, halt: {=bool:?}, reqflag: {=bool:?} }}",
-            self.div(),
-            self.reset(),
-            self.halt(),
-            self.reqflag()
-        )
-    }
-}
 #[doc = "ADC clock source select."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
@@ -1192,82 +1109,6 @@ impl defmt::Format for Ahbmatprio {
         defmt :: write ! (f , "Ahbmatprio {{ pri_icode: {=u8:?}, pri_dcode: {=u8:?}, pri_sys: {=u8:?}, pri_dma: {=u8:?}, pri_eth: {=u8:?}, pri_lcd: {=u8:?}, pri_usb0: {=u8:?}, pri_usb1: {=u8:?}, pri_sdio: {=u8:?}, pri_mcan1: {=u8:?}, pri_mcan2: {=u8:?}, pri_sha: {=u8:?} }}" , self . pri_icode () , self . pri_dcode () , self . pri_sys () , self . pri_dma () , self . pri_eth () , self . pri_lcd () , self . pri_usb0 () , self . pri_usb1 () , self . pri_sdio () , self . pri_mcan1 () , self . pri_mcan2 () , self . pri_sha ())
     }
 }
-#[doc = "ARM Trace clock divider."]
-#[repr(transparent)]
-#[derive(Copy, Clone, Eq, PartialEq)]
-pub struct Armtraceclkdiv(pub u32);
-impl Armtraceclkdiv {
-    #[doc = "Clock divider value."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn div(&self) -> u8 {
-        let val = (self.0 >> 0usize) & 0xff;
-        val as u8
-    }
-    #[doc = "Clock divider value."]
-    #[inline(always)]
-    pub const fn set_div(&mut self, val: u8) {
-        self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
-    }
-    #[doc = "Resets the divider counter."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn reset(&self) -> bool {
-        let val = (self.0 >> 29usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Resets the divider counter."]
-    #[inline(always)]
-    pub const fn set_reset(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
-    }
-    #[doc = "Halts the divider counter."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn halt(&self) -> bool {
-        let val = (self.0 >> 30usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Halts the divider counter."]
-    #[inline(always)]
-    pub const fn set_halt(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
-    }
-    #[doc = "Divider status flag."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn reqflag(&self) -> bool {
-        let val = (self.0 >> 31usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Divider status flag."]
-    #[inline(always)]
-    pub const fn set_reqflag(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
-    }
-}
-impl Default for Armtraceclkdiv {
-    #[inline(always)]
-    fn default() -> Armtraceclkdiv {
-        Armtraceclkdiv(0)
-    }
-}
-impl core::fmt::Debug for Armtraceclkdiv {
-    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("Armtraceclkdiv")
-            .field("div", &self.div())
-            .field("reset", &self.reset())
-            .field("halt", &self.halt())
-            .field("reqflag", &self.reqflag())
-            .finish()
-    }
-}
-#[cfg(feature = "defmt")]
-impl defmt::Format for Armtraceclkdiv {
-    fn format(&self, f: defmt::Formatter) {
-        defmt :: write ! (f , "Armtraceclkdiv {{ div: {=u8:?}, reset: {=bool:?}, halt: {=bool:?}, reqflag: {=bool:?} }}" , self . div () , self . reset () , self . halt () , self . reqflag ())
-    }
-}
 #[doc = "Asynchronous APB Control."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
@@ -1913,102 +1754,19 @@ impl defmt::Format for Bodctrl {
         defmt :: write ! (f , "Bodctrl {{ bodrstlev: {:?}, bodrstena: {:?}, bodintlev: {:?}, bodintena: {:?}, bodrststat: {=bool:?}, bodintstat: {=bool:?} }}" , self . bodrstlev () , self . bodrstena () , self . bodintlev () , self . bodintena () , self . bodrststat () , self . bodintstat ())
     }
 }
-#[doc = "MCAN0 clock divider."]
+#[doc = "Clock divider."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
-pub struct Can0clkdiv(pub u32);
-impl Can0clkdiv {
-    #[doc = "Clock divider value."]
+pub struct Clkdiv(pub u32);
+impl Clkdiv {
+    #[doc = "Clock divider value. 0: divide by 1, ..., 255: divide by 256."]
     #[must_use]
     #[inline(always)]
     pub const fn div(&self) -> u8 {
         let val = (self.0 >> 0usize) & 0xff;
         val as u8
     }
-    #[doc = "Clock divider value."]
-    #[inline(always)]
-    pub const fn set_div(&mut self, val: u8) {
-        self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
-    }
-    #[doc = "Resets the divider counter."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn reset(&self) -> bool {
-        let val = (self.0 >> 29usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Resets the divider counter."]
-    #[inline(always)]
-    pub const fn set_reset(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
-    }
-    #[doc = "Halts the divider counter."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn halt(&self) -> bool {
-        let val = (self.0 >> 30usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Halts the divider counter."]
-    #[inline(always)]
-    pub const fn set_halt(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
-    }
-    #[doc = "Divider status flag."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn reqflag(&self) -> bool {
-        let val = (self.0 >> 31usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Divider status flag."]
-    #[inline(always)]
-    pub const fn set_reqflag(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
-    }
-}
-impl Default for Can0clkdiv {
-    #[inline(always)]
-    fn default() -> Can0clkdiv {
-        Can0clkdiv(0)
-    }
-}
-impl core::fmt::Debug for Can0clkdiv {
-    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("Can0clkdiv")
-            .field("div", &self.div())
-            .field("reset", &self.reset())
-            .field("halt", &self.halt())
-            .field("reqflag", &self.reqflag())
-            .finish()
-    }
-}
-#[cfg(feature = "defmt")]
-impl defmt::Format for Can0clkdiv {
-    fn format(&self, f: defmt::Formatter) {
-        defmt::write!(
-            f,
-            "Can0clkdiv {{ div: {=u8:?}, reset: {=bool:?}, halt: {=bool:?}, reqflag: {=bool:?} }}",
-            self.div(),
-            self.reset(),
-            self.halt(),
-            self.reqflag()
-        )
-    }
-}
-#[doc = "MCAN1 clock divider."]
-#[repr(transparent)]
-#[derive(Copy, Clone, Eq, PartialEq)]
-pub struct Can1clkdiv(pub u32);
-impl Can1clkdiv {
-    #[doc = "Clock divider value. 0: Divide by 1 up to 255: Divide by 256."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn div(&self) -> u8 {
-        let val = (self.0 >> 0usize) & 0xff;
-        val as u8
-    }
-    #[doc = "Clock divider value. 0: Divide by 1 up to 255: Divide by 256."]
+    #[doc = "Clock divider value. 0: divide by 1, ..., 255: divide by 256."]
     #[inline(always)]
     pub const fn set_div(&mut self, val: u8) {
         self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
@@ -2025,40 +1783,40 @@ impl Can1clkdiv {
     pub const fn set_reset(&mut self, val: bool) {
         self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
     }
-    #[doc = "Halts the divider counter."]
+    #[doc = "Halts the divider counter, so the divider's clock source can be changed without a glitch at the output."]
     #[must_use]
     #[inline(always)]
     pub const fn halt(&self) -> bool {
         let val = (self.0 >> 30usize) & 0x01;
         val != 0
     }
-    #[doc = "Halts the divider counter."]
+    #[doc = "Halts the divider counter, so the divider's clock source can be changed without a glitch at the output."]
     #[inline(always)]
     pub const fn set_halt(&mut self, val: bool) {
         self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
     }
-    #[doc = "Divider status flag."]
+    #[doc = "Divider status flag. Set when a change is made to the divider value, cleared when the change is complete."]
     #[must_use]
     #[inline(always)]
     pub const fn reqflag(&self) -> bool {
         let val = (self.0 >> 31usize) & 0x01;
         val != 0
     }
-    #[doc = "Divider status flag."]
+    #[doc = "Divider status flag. Set when a change is made to the divider value, cleared when the change is complete."]
     #[inline(always)]
     pub const fn set_reqflag(&mut self, val: bool) {
         self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
     }
 }
-impl Default for Can1clkdiv {
+impl Default for Clkdiv {
     #[inline(always)]
-    fn default() -> Can1clkdiv {
-        Can1clkdiv(0)
+    fn default() -> Clkdiv {
+        Clkdiv(0)
     }
 }
-impl core::fmt::Debug for Can1clkdiv {
+impl core::fmt::Debug for Clkdiv {
     fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("Can1clkdiv")
+        f.debug_struct("Clkdiv")
             .field("div", &self.div())
             .field("reset", &self.reset())
             .field("halt", &self.halt())
@@ -2067,94 +1825,11 @@ impl core::fmt::Debug for Can1clkdiv {
     }
 }
 #[cfg(feature = "defmt")]
-impl defmt::Format for Can1clkdiv {
+impl defmt::Format for Clkdiv {
     fn format(&self, f: defmt::Formatter) {
         defmt::write!(
             f,
-            "Can1clkdiv {{ div: {=u8:?}, reset: {=bool:?}, halt: {=bool:?}, reqflag: {=bool:?} }}",
-            self.div(),
-            self.reset(),
-            self.halt(),
-            self.reqflag()
-        )
-    }
-}
-#[doc = "CLKOUT clock divider."]
-#[repr(transparent)]
-#[derive(Copy, Clone, Eq, PartialEq)]
-pub struct Clkoutdiv(pub u32);
-impl Clkoutdiv {
-    #[doc = "Clock divider value. 0: Divide by 1 up to 255: Divide by 256."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn div(&self) -> u8 {
-        let val = (self.0 >> 0usize) & 0xff;
-        val as u8
-    }
-    #[doc = "Clock divider value. 0: Divide by 1 up to 255: Divide by 256."]
-    #[inline(always)]
-    pub const fn set_div(&mut self, val: u8) {
-        self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
-    }
-    #[doc = "Resets the divider counter. Can be used to make sure a new divider value is used right away rather than completing the previous count."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn reset(&self) -> bool {
-        let val = (self.0 >> 29usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Resets the divider counter. Can be used to make sure a new divider value is used right away rather than completing the previous count."]
-    #[inline(always)]
-    pub const fn set_reset(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
-    }
-    #[doc = "Halts the divider counter. The intent is to allow the divider clock source to be changed without the risk of a glitch at the output."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn halt(&self) -> bool {
-        let val = (self.0 >> 30usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Halts the divider counter. The intent is to allow the divider clock source to be changed without the risk of a glitch at the output."]
-    #[inline(always)]
-    pub const fn set_halt(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
-    }
-    #[doc = "Divider status flag."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn reqflag(&self) -> bool {
-        let val = (self.0 >> 31usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Divider status flag."]
-    #[inline(always)]
-    pub const fn set_reqflag(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
-    }
-}
-impl Default for Clkoutdiv {
-    #[inline(always)]
-    fn default() -> Clkoutdiv {
-        Clkoutdiv(0)
-    }
-}
-impl core::fmt::Debug for Clkoutdiv {
-    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("Clkoutdiv")
-            .field("div", &self.div())
-            .field("reset", &self.reset())
-            .field("halt", &self.halt())
-            .field("reqflag", &self.reqflag())
-            .finish()
-    }
-}
-#[cfg(feature = "defmt")]
-impl defmt::Format for Clkoutdiv {
-    fn format(&self, f: defmt::Formatter) {
-        defmt::write!(
-            f,
-            "Clkoutdiv {{ div: {=u8:?}, reset: {=bool:?}, halt: {=bool:?}, reqflag: {=bool:?} }}",
+            "Clkdiv {{ div: {=u8:?}, reset: {=bool:?}, halt: {=bool:?}, reqflag: {=bool:?} }}",
             self.div(),
             self.reset(),
             self.halt(),
@@ -2199,89 +1874,6 @@ impl defmt::Format for Clkoutsela {
         defmt::write!(f, "Clkoutsela {{ sel: {:?} }}", self.sel())
     }
 }
-#[doc = "DMIC clock divider."]
-#[repr(transparent)]
-#[derive(Copy, Clone, Eq, PartialEq)]
-pub struct Dmicclkdiv(pub u32);
-impl Dmicclkdiv {
-    #[doc = "Clock divider value. 0: Divide by 1 up to 255: Divide by 256."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn div(&self) -> u8 {
-        let val = (self.0 >> 0usize) & 0xff;
-        val as u8
-    }
-    #[doc = "Clock divider value. 0: Divide by 1 up to 255: Divide by 256."]
-    #[inline(always)]
-    pub const fn set_div(&mut self, val: u8) {
-        self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
-    }
-    #[doc = "Resets the divider counter. Can be used to make sure a new divider value is used right away rather than completing the previous count."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn reset(&self) -> bool {
-        let val = (self.0 >> 29usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Resets the divider counter. Can be used to make sure a new divider value is used right away rather than completing the previous count."]
-    #[inline(always)]
-    pub const fn set_reset(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
-    }
-    #[doc = "Halts the divider counter. The intent is to allow the divider clock source to be changed without the risk of a glitch at the output."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn halt(&self) -> bool {
-        let val = (self.0 >> 30usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Halts the divider counter. The intent is to allow the divider clock source to be changed without the risk of a glitch at the output."]
-    #[inline(always)]
-    pub const fn set_halt(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
-    }
-    #[doc = "Divider status flag."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn reqflag(&self) -> bool {
-        let val = (self.0 >> 31usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Divider status flag."]
-    #[inline(always)]
-    pub const fn set_reqflag(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
-    }
-}
-impl Default for Dmicclkdiv {
-    #[inline(always)]
-    fn default() -> Dmicclkdiv {
-        Dmicclkdiv(0)
-    }
-}
-impl core::fmt::Debug for Dmicclkdiv {
-    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("Dmicclkdiv")
-            .field("div", &self.div())
-            .field("reset", &self.reset())
-            .field("halt", &self.halt())
-            .field("reqflag", &self.reqflag())
-            .finish()
-    }
-}
-#[cfg(feature = "defmt")]
-impl defmt::Format for Dmicclkdiv {
-    fn format(&self, f: defmt::Formatter) {
-        defmt::write!(
-            f,
-            "Dmicclkdiv {{ div: {=u8:?}, reset: {=bool:?}, halt: {=bool:?}, reqflag: {=bool:?} }}",
-            self.div(),
-            self.reset(),
-            self.halt(),
-            self.reqflag()
-        )
-    }
-}
 #[doc = "Digital microphone (DMIC) subsystem clock select."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
@@ -2317,89 +1909,6 @@ impl core::fmt::Debug for Dmicclksel {
 impl defmt::Format for Dmicclksel {
     fn format(&self, f: defmt::Formatter) {
         defmt::write!(f, "Dmicclksel {{ sel: {:?} }}", self.sel())
-    }
-}
-#[doc = "EMC clock divider."]
-#[repr(transparent)]
-#[derive(Copy, Clone, Eq, PartialEq)]
-pub struct Emcclkdiv(pub u32);
-impl Emcclkdiv {
-    #[doc = "Clock divider value."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn div(&self) -> u8 {
-        let val = (self.0 >> 0usize) & 0xff;
-        val as u8
-    }
-    #[doc = "Clock divider value."]
-    #[inline(always)]
-    pub const fn set_div(&mut self, val: u8) {
-        self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
-    }
-    #[doc = "Resets the divider counter."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn reset(&self) -> bool {
-        let val = (self.0 >> 29usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Resets the divider counter."]
-    #[inline(always)]
-    pub const fn set_reset(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
-    }
-    #[doc = "Halts the divider counter."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn halt(&self) -> bool {
-        let val = (self.0 >> 30usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Halts the divider counter."]
-    #[inline(always)]
-    pub const fn set_halt(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
-    }
-    #[doc = "Divider status flag."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn reqflag(&self) -> bool {
-        let val = (self.0 >> 31usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Divider status flag."]
-    #[inline(always)]
-    pub const fn set_reqflag(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
-    }
-}
-impl Default for Emcclkdiv {
-    #[inline(always)]
-    fn default() -> Emcclkdiv {
-        Emcclkdiv(0)
-    }
-}
-impl core::fmt::Debug for Emcclkdiv {
-    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("Emcclkdiv")
-            .field("div", &self.div())
-            .field("reset", &self.reset())
-            .field("halt", &self.halt())
-            .field("reqflag", &self.reqflag())
-            .finish()
-    }
-}
-#[cfg(feature = "defmt")]
-impl defmt::Format for Emcclkdiv {
-    fn format(&self, f: defmt::Formatter) {
-        defmt::write!(
-            f,
-            "Emcclkdiv {{ div: {=u8:?}, reset: {=bool:?}, halt: {=bool:?}, reqflag: {=bool:?} }}",
-            self.div(),
-            self.reset(),
-            self.halt(),
-            self.reqflag()
-        )
     }
 }
 #[doc = "EMC delay chain calibration control."]
@@ -3075,89 +2584,6 @@ impl defmt::Format for Froctrl {
         defmt :: write ! (f , "Froctrl {{ trim: {=u16:?}, sel: {=bool:?}, freqtrim: {=u8:?}, usbclkadj: {=bool:?}, usbmodchg: {=bool:?}, hspdclk: {=bool:?}, wrtrim: {=bool:?} }}" , self . trim () , self . sel () , self . freqtrim () , self . usbclkadj () , self . usbmodchg () , self . hspdclk () , self . wrtrim ())
     }
 }
-#[doc = "FROHF clock divider."]
-#[repr(transparent)]
-#[derive(Copy, Clone, Eq, PartialEq)]
-pub struct Frohfclkdiv(pub u32);
-impl Frohfclkdiv {
-    #[doc = "Clock divider value."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn div(&self) -> u8 {
-        let val = (self.0 >> 0usize) & 0xff;
-        val as u8
-    }
-    #[doc = "Clock divider value."]
-    #[inline(always)]
-    pub const fn set_div(&mut self, val: u8) {
-        self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
-    }
-    #[doc = "Resets the divider counter."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn reset(&self) -> bool {
-        let val = (self.0 >> 29usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Resets the divider counter."]
-    #[inline(always)]
-    pub const fn set_reset(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
-    }
-    #[doc = "Halts the divider counter."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn halt(&self) -> bool {
-        let val = (self.0 >> 30usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Halts the divider counter."]
-    #[inline(always)]
-    pub const fn set_halt(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
-    }
-    #[doc = "Divider status flag."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn reqflag(&self) -> bool {
-        let val = (self.0 >> 31usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Divider status flag."]
-    #[inline(always)]
-    pub const fn set_reqflag(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
-    }
-}
-impl Default for Frohfclkdiv {
-    #[inline(always)]
-    fn default() -> Frohfclkdiv {
-        Frohfclkdiv(0)
-    }
-}
-impl core::fmt::Debug for Frohfclkdiv {
-    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("Frohfclkdiv")
-            .field("div", &self.div())
-            .field("reset", &self.reset())
-            .field("halt", &self.halt())
-            .field("reqflag", &self.reqflag())
-            .finish()
-    }
-}
-#[cfg(feature = "defmt")]
-impl defmt::Format for Frohfclkdiv {
-    fn format(&self, f: defmt::Formatter) {
-        defmt::write!(
-            f,
-            "Frohfclkdiv {{ div: {=u8:?}, reset: {=bool:?}, halt: {=bool:?}, reqflag: {=bool:?} }}",
-            self.div(),
-            self.reset(),
-            self.halt(),
-            self.reqflag()
-        )
-    }
-}
 #[doc = "Configures special cases of hardware wake-up."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
@@ -3232,89 +2658,6 @@ impl core::fmt::Debug for Hwwake {
 impl defmt::Format for Hwwake {
     fn format(&self, f: defmt::Formatter) {
         defmt :: write ! (f , "Hwwake {{ forcewake: {=bool:?}, fcwake: {=bool:?}, wakedmic: {=bool:?}, wakedma: {=bool:?} }}" , self . forcewake () , self . fcwake () , self . wakedmic () , self . wakedma ())
-    }
-}
-#[doc = "LCD clock divider."]
-#[repr(transparent)]
-#[derive(Copy, Clone, Eq, PartialEq)]
-pub struct Lcdclkdiv(pub u32);
-impl Lcdclkdiv {
-    #[doc = "Clock divider value."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn div(&self) -> u8 {
-        let val = (self.0 >> 0usize) & 0xff;
-        val as u8
-    }
-    #[doc = "Clock divider value."]
-    #[inline(always)]
-    pub const fn set_div(&mut self, val: u8) {
-        self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
-    }
-    #[doc = "Resets the divider counter."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn reset(&self) -> bool {
-        let val = (self.0 >> 29usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Resets the divider counter."]
-    #[inline(always)]
-    pub const fn set_reset(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
-    }
-    #[doc = "Halts the divider counter."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn halt(&self) -> bool {
-        let val = (self.0 >> 30usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Halts the divider counter."]
-    #[inline(always)]
-    pub const fn set_halt(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
-    }
-    #[doc = "Divider status flag."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn reqflag(&self) -> bool {
-        let val = (self.0 >> 31usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Divider status flag."]
-    #[inline(always)]
-    pub const fn set_reqflag(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
-    }
-}
-impl Default for Lcdclkdiv {
-    #[inline(always)]
-    fn default() -> Lcdclkdiv {
-        Lcdclkdiv(0)
-    }
-}
-impl core::fmt::Debug for Lcdclkdiv {
-    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("Lcdclkdiv")
-            .field("div", &self.div())
-            .field("reset", &self.reset())
-            .field("halt", &self.halt())
-            .field("reqflag", &self.reqflag())
-            .finish()
-    }
-}
-#[cfg(feature = "defmt")]
-impl defmt::Format for Lcdclkdiv {
-    fn format(&self, f: defmt::Formatter) {
-        defmt::write!(
-            f,
-            "Lcdclkdiv {{ div: {=u8:?}, reset: {=bool:?}, halt: {=bool:?}, reqflag: {=bool:?} }}",
-            self.div(),
-            self.reset(),
-            self.halt(),
-            self.reqflag()
-        )
     }
 }
 #[doc = "LCD clock source select."]
@@ -3463,89 +2806,6 @@ impl core::fmt::Debug for Mclkclksel {
 impl defmt::Format for Mclkclksel {
     fn format(&self, f: defmt::Formatter) {
         defmt::write!(f, "Mclkclksel {{ sel: {:?} }}", self.sel())
-    }
-}
-#[doc = "I2S MCLK clock divider."]
-#[repr(transparent)]
-#[derive(Copy, Clone, Eq, PartialEq)]
-pub struct Mclkdiv(pub u32);
-impl Mclkdiv {
-    #[doc = "Clock divider value. 0: Divide by 1 up to 255: Divide by 256."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn div(&self) -> u8 {
-        let val = (self.0 >> 0usize) & 0xff;
-        val as u8
-    }
-    #[doc = "Clock divider value. 0: Divide by 1 up to 255: Divide by 256."]
-    #[inline(always)]
-    pub const fn set_div(&mut self, val: u8) {
-        self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
-    }
-    #[doc = "Resets the divider counter."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn reset(&self) -> bool {
-        let val = (self.0 >> 29usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Resets the divider counter."]
-    #[inline(always)]
-    pub const fn set_reset(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
-    }
-    #[doc = "Halts the divider counter."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn halt(&self) -> bool {
-        let val = (self.0 >> 30usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Halts the divider counter."]
-    #[inline(always)]
-    pub const fn set_halt(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
-    }
-    #[doc = "Divider status flag."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn reqflag(&self) -> bool {
-        let val = (self.0 >> 31usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Divider status flag."]
-    #[inline(always)]
-    pub const fn set_reqflag(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
-    }
-}
-impl Default for Mclkdiv {
-    #[inline(always)]
-    fn default() -> Mclkdiv {
-        Mclkdiv(0)
-    }
-}
-impl core::fmt::Debug for Mclkdiv {
-    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("Mclkdiv")
-            .field("div", &self.div())
-            .field("reset", &self.reset())
-            .field("halt", &self.halt())
-            .field("reqflag", &self.reqflag())
-            .finish()
-    }
-}
-#[cfg(feature = "defmt")]
-impl defmt::Format for Mclkdiv {
-    fn format(&self, f: defmt::Formatter) {
-        defmt::write!(
-            f,
-            "Mclkdiv {{ div: {=u8:?}, reset: {=bool:?}, halt: {=bool:?}, reqflag: {=bool:?} }}",
-            self.div(),
-            self.reset(),
-            self.halt(),
-            self.reqflag()
-        )
     }
 }
 #[doc = "MCLK input/output control."]
@@ -4822,255 +4082,6 @@ impl defmt::Format for Rtcoscctrl {
         defmt::write!(f, "Rtcoscctrl {{ en: {=bool:?} }}", self.en())
     }
 }
-#[doc = "Smartcard0 clock divider."]
-#[repr(transparent)]
-#[derive(Copy, Clone, Eq, PartialEq)]
-pub struct Sc0clkdiv(pub u32);
-impl Sc0clkdiv {
-    #[doc = "Clock divider value."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn div(&self) -> u8 {
-        let val = (self.0 >> 0usize) & 0xff;
-        val as u8
-    }
-    #[doc = "Clock divider value."]
-    #[inline(always)]
-    pub const fn set_div(&mut self, val: u8) {
-        self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
-    }
-    #[doc = "Resets the divider counter."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn reset(&self) -> bool {
-        let val = (self.0 >> 29usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Resets the divider counter."]
-    #[inline(always)]
-    pub const fn set_reset(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
-    }
-    #[doc = "Halts the divider counter."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn halt(&self) -> bool {
-        let val = (self.0 >> 30usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Halts the divider counter."]
-    #[inline(always)]
-    pub const fn set_halt(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
-    }
-    #[doc = "Divider status flag."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn reqflag(&self) -> bool {
-        let val = (self.0 >> 31usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Divider status flag."]
-    #[inline(always)]
-    pub const fn set_reqflag(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
-    }
-}
-impl Default for Sc0clkdiv {
-    #[inline(always)]
-    fn default() -> Sc0clkdiv {
-        Sc0clkdiv(0)
-    }
-}
-impl core::fmt::Debug for Sc0clkdiv {
-    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("Sc0clkdiv")
-            .field("div", &self.div())
-            .field("reset", &self.reset())
-            .field("halt", &self.halt())
-            .field("reqflag", &self.reqflag())
-            .finish()
-    }
-}
-#[cfg(feature = "defmt")]
-impl defmt::Format for Sc0clkdiv {
-    fn format(&self, f: defmt::Formatter) {
-        defmt::write!(
-            f,
-            "Sc0clkdiv {{ div: {=u8:?}, reset: {=bool:?}, halt: {=bool:?}, reqflag: {=bool:?} }}",
-            self.div(),
-            self.reset(),
-            self.halt(),
-            self.reqflag()
-        )
-    }
-}
-#[doc = "Smartcard1 clock divider."]
-#[repr(transparent)]
-#[derive(Copy, Clone, Eq, PartialEq)]
-pub struct Sc1clkdiv(pub u32);
-impl Sc1clkdiv {
-    #[doc = "Clock divider value."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn div(&self) -> u8 {
-        let val = (self.0 >> 0usize) & 0xff;
-        val as u8
-    }
-    #[doc = "Clock divider value."]
-    #[inline(always)]
-    pub const fn set_div(&mut self, val: u8) {
-        self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
-    }
-    #[doc = "Resets the divider counter."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn reset(&self) -> bool {
-        let val = (self.0 >> 29usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Resets the divider counter."]
-    #[inline(always)]
-    pub const fn set_reset(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
-    }
-    #[doc = "Halts the divider counter."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn halt(&self) -> bool {
-        let val = (self.0 >> 30usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Halts the divider counter."]
-    #[inline(always)]
-    pub const fn set_halt(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
-    }
-    #[doc = "Divider status flag."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn reqflag(&self) -> bool {
-        let val = (self.0 >> 31usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Divider status flag."]
-    #[inline(always)]
-    pub const fn set_reqflag(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
-    }
-}
-impl Default for Sc1clkdiv {
-    #[inline(always)]
-    fn default() -> Sc1clkdiv {
-        Sc1clkdiv(0)
-    }
-}
-impl core::fmt::Debug for Sc1clkdiv {
-    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("Sc1clkdiv")
-            .field("div", &self.div())
-            .field("reset", &self.reset())
-            .field("halt", &self.halt())
-            .field("reqflag", &self.reqflag())
-            .finish()
-    }
-}
-#[cfg(feature = "defmt")]
-impl defmt::Format for Sc1clkdiv {
-    fn format(&self, f: defmt::Formatter) {
-        defmt::write!(
-            f,
-            "Sc1clkdiv {{ div: {=u8:?}, reset: {=bool:?}, halt: {=bool:?}, reqflag: {=bool:?} }}",
-            self.div(),
-            self.reset(),
-            self.halt(),
-            self.reqflag()
-        )
-    }
-}
-#[doc = "SCT/PWM clock divider."]
-#[repr(transparent)]
-#[derive(Copy, Clone, Eq, PartialEq)]
-pub struct Sctclkdiv(pub u32);
-impl Sctclkdiv {
-    #[doc = "Clock divider value."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn div(&self) -> u8 {
-        let val = (self.0 >> 0usize) & 0xff;
-        val as u8
-    }
-    #[doc = "Clock divider value."]
-    #[inline(always)]
-    pub const fn set_div(&mut self, val: u8) {
-        self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
-    }
-    #[doc = "Resets the divider counter."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn reset(&self) -> bool {
-        let val = (self.0 >> 29usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Resets the divider counter."]
-    #[inline(always)]
-    pub const fn set_reset(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
-    }
-    #[doc = "Halts the divider counter."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn halt(&self) -> bool {
-        let val = (self.0 >> 30usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Halts the divider counter."]
-    #[inline(always)]
-    pub const fn set_halt(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
-    }
-    #[doc = "Divider status flag."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn reqflag(&self) -> bool {
-        let val = (self.0 >> 31usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Divider status flag."]
-    #[inline(always)]
-    pub const fn set_reqflag(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
-    }
-}
-impl Default for Sctclkdiv {
-    #[inline(always)]
-    fn default() -> Sctclkdiv {
-        Sctclkdiv(0)
-    }
-}
-impl core::fmt::Debug for Sctclkdiv {
-    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("Sctclkdiv")
-            .field("div", &self.div())
-            .field("reset", &self.reset())
-            .field("halt", &self.halt())
-            .field("reqflag", &self.reqflag())
-            .finish()
-    }
-}
-#[cfg(feature = "defmt")]
-impl defmt::Format for Sctclkdiv {
-    fn format(&self, f: defmt::Formatter) {
-        defmt::write!(
-            f,
-            "Sctclkdiv {{ div: {=u8:?}, reset: {=bool:?}, halt: {=bool:?}, reqflag: {=bool:?} }}",
-            self.div(),
-            self.reset(),
-            self.halt(),
-            self.reqflag()
-        )
-    }
-}
 #[doc = "SCTimer/PWM clock source select."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
@@ -5223,89 +4234,6 @@ impl defmt::Format for Sdioclkctrl {
         defmt :: write ! (f , "Sdioclkctrl {{ cclk_drv_phase: {=u8:?}, cclk_sample_phase: {=u8:?}, phase_active: {=bool:?}, cclk_drv_delay: {=u8:?}, cclk_drv_delay_active: {=bool:?}, cclk_sample_delay: {=u8:?}, cclk_sample_delay_active: {=bool:?} }}" , self . cclk_drv_phase () , self . cclk_sample_phase () , self . phase_active () , self . cclk_drv_delay () , self . cclk_drv_delay_active () , self . cclk_sample_delay () , self . cclk_sample_delay_active ())
     }
 }
-#[doc = "SDIO clock divider."]
-#[repr(transparent)]
-#[derive(Copy, Clone, Eq, PartialEq)]
-pub struct Sdioclkdiv(pub u32);
-impl Sdioclkdiv {
-    #[doc = "Clock divider value."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn div(&self) -> u8 {
-        let val = (self.0 >> 0usize) & 0xff;
-        val as u8
-    }
-    #[doc = "Clock divider value."]
-    #[inline(always)]
-    pub const fn set_div(&mut self, val: u8) {
-        self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
-    }
-    #[doc = "Resets the divider counter."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn reset(&self) -> bool {
-        let val = (self.0 >> 29usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Resets the divider counter."]
-    #[inline(always)]
-    pub const fn set_reset(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
-    }
-    #[doc = "Halts the divider counter."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn halt(&self) -> bool {
-        let val = (self.0 >> 30usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Halts the divider counter."]
-    #[inline(always)]
-    pub const fn set_halt(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
-    }
-    #[doc = "Divider status flag."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn reqflag(&self) -> bool {
-        let val = (self.0 >> 31usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Divider status flag."]
-    #[inline(always)]
-    pub const fn set_reqflag(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
-    }
-}
-impl Default for Sdioclkdiv {
-    #[inline(always)]
-    fn default() -> Sdioclkdiv {
-        Sdioclkdiv(0)
-    }
-}
-impl core::fmt::Debug for Sdioclkdiv {
-    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("Sdioclkdiv")
-            .field("div", &self.div())
-            .field("reset", &self.reset())
-            .field("halt", &self.halt())
-            .field("reqflag", &self.reqflag())
-            .finish()
-    }
-}
-#[cfg(feature = "defmt")]
-impl defmt::Format for Sdioclkdiv {
-    fn format(&self, f: defmt::Formatter) {
-        defmt::write!(
-            f,
-            "Sdioclkdiv {{ div: {=u8:?}, reset: {=bool:?}, halt: {=bool:?}, reqflag: {=bool:?} }}",
-            self.div(),
-            self.reset(),
-            self.halt(),
-            self.reqflag()
-        )
-    }
-}
 #[doc = "SDIO clock source select."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
@@ -5341,89 +4269,6 @@ impl core::fmt::Debug for Sdioclksel {
 impl defmt::Format for Sdioclksel {
     fn format(&self, f: defmt::Formatter) {
         defmt::write!(f, "Sdioclksel {{ sel: {:?} }}", self.sel())
-    }
-}
-#[doc = "SPIFI clock divider."]
-#[repr(transparent)]
-#[derive(Copy, Clone, Eq, PartialEq)]
-pub struct Spificlkdiv(pub u32);
-impl Spificlkdiv {
-    #[doc = "Clock divider value."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn div(&self) -> u8 {
-        let val = (self.0 >> 0usize) & 0xff;
-        val as u8
-    }
-    #[doc = "Clock divider value."]
-    #[inline(always)]
-    pub const fn set_div(&mut self, val: u8) {
-        self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
-    }
-    #[doc = "Resets the divider counter. Can be used to make sure a new divider value is used right away rather than completing the previous count."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn reset(&self) -> bool {
-        let val = (self.0 >> 29usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Resets the divider counter. Can be used to make sure a new divider value is used right away rather than completing the previous count."]
-    #[inline(always)]
-    pub const fn set_reset(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
-    }
-    #[doc = "Halts the divider counter. The intent is to allow the divider clock source to be changed without the risk of a glitch at the output."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn halt(&self) -> bool {
-        let val = (self.0 >> 30usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Halts the divider counter. The intent is to allow the divider clock source to be changed without the risk of a glitch at the output."]
-    #[inline(always)]
-    pub const fn set_halt(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
-    }
-    #[doc = "Divider status flag."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn reqflag(&self) -> bool {
-        let val = (self.0 >> 31usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Divider status flag."]
-    #[inline(always)]
-    pub const fn set_reqflag(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
-    }
-}
-impl Default for Spificlkdiv {
-    #[inline(always)]
-    fn default() -> Spificlkdiv {
-        Spificlkdiv(0)
-    }
-}
-impl core::fmt::Debug for Spificlkdiv {
-    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("Spificlkdiv")
-            .field("div", &self.div())
-            .field("reset", &self.reset())
-            .field("halt", &self.halt())
-            .field("reqflag", &self.reqflag())
-            .finish()
-    }
-}
-#[cfg(feature = "defmt")]
-impl defmt::Format for Spificlkdiv {
-    fn format(&self, f: defmt::Formatter) {
-        defmt::write!(
-            f,
-            "Spificlkdiv {{ div: {=u8:?}, reset: {=bool:?}, halt: {=bool:?}, reqflag: {=bool:?} }}",
-            self.div(),
-            self.reset(),
-            self.halt(),
-            self.reqflag()
-        )
     }
 }
 #[doc = "SPIFI clock source select."]
@@ -6684,82 +5529,6 @@ impl defmt::Format for Systckcal {
         )
     }
 }
-#[doc = "SYSTICK clock divider."]
-#[repr(transparent)]
-#[derive(Copy, Clone, Eq, PartialEq)]
-pub struct Systickclkdiv(pub u32);
-impl Systickclkdiv {
-    #[doc = "Clock divider value. 0: Divide by 1 up to 255: Divide by 256."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn div(&self) -> u8 {
-        let val = (self.0 >> 0usize) & 0xff;
-        val as u8
-    }
-    #[doc = "Clock divider value. 0: Divide by 1 up to 255: Divide by 256."]
-    #[inline(always)]
-    pub const fn set_div(&mut self, val: u8) {
-        self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
-    }
-    #[doc = "Resets the divider counter. Can be used to make sure a new divider value is used right away rather than completing the previous count."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn reset(&self) -> bool {
-        let val = (self.0 >> 29usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Resets the divider counter. Can be used to make sure a new divider value is used right away rather than completing the previous count."]
-    #[inline(always)]
-    pub const fn set_reset(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
-    }
-    #[doc = "Halts the divider counter."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn halt(&self) -> bool {
-        let val = (self.0 >> 30usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Halts the divider counter."]
-    #[inline(always)]
-    pub const fn set_halt(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
-    }
-    #[doc = "Divider status flag."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn reqflag(&self) -> bool {
-        let val = (self.0 >> 31usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Divider status flag."]
-    #[inline(always)]
-    pub const fn set_reqflag(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
-    }
-}
-impl Default for Systickclkdiv {
-    #[inline(always)]
-    fn default() -> Systickclkdiv {
-        Systickclkdiv(0)
-    }
-}
-impl core::fmt::Debug for Systickclkdiv {
-    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("Systickclkdiv")
-            .field("div", &self.div())
-            .field("reset", &self.reset())
-            .field("halt", &self.halt())
-            .field("reqflag", &self.reqflag())
-            .finish()
-    }
-}
-#[cfg(feature = "defmt")]
-impl defmt::Format for Systickclkdiv {
-    fn format(&self, f: defmt::Formatter) {
-        defmt :: write ! (f , "Systickclkdiv {{ div: {=u8:?}, reset: {=bool:?}, halt: {=bool:?}, reqflag: {=bool:?} }}" , self . div () , self . reset () , self . halt () , self . reqflag ())
-    }
-}
 #[doc = "USB0 clock control."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
@@ -6847,89 +5616,6 @@ impl core::fmt::Debug for Usb0clkctrl {
 impl defmt::Format for Usb0clkctrl {
     fn format(&self, f: defmt::Formatter) {
         defmt :: write ! (f , "Usb0clkctrl {{ ap_fs_dev_clk: {=bool:?}, pol_fs_dev_clk: {=bool:?}, ap_fs_host_clk: {=bool:?}, pol_fs_host_clk: {=bool:?}, pu_disable: {=bool:?} }}" , self . ap_fs_dev_clk () , self . pol_fs_dev_clk () , self . ap_fs_host_clk () , self . pol_fs_host_clk () , self . pu_disable ())
-    }
-}
-#[doc = "USB0 clock divider."]
-#[repr(transparent)]
-#[derive(Copy, Clone, Eq, PartialEq)]
-pub struct Usb0clkdiv(pub u32);
-impl Usb0clkdiv {
-    #[doc = "Clock divider value."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn div(&self) -> u8 {
-        let val = (self.0 >> 0usize) & 0xff;
-        val as u8
-    }
-    #[doc = "Clock divider value."]
-    #[inline(always)]
-    pub const fn set_div(&mut self, val: u8) {
-        self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
-    }
-    #[doc = "Resets the divider counter."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn reset(&self) -> bool {
-        let val = (self.0 >> 29usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Resets the divider counter."]
-    #[inline(always)]
-    pub const fn set_reset(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
-    }
-    #[doc = "Halts the divider counter."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn halt(&self) -> bool {
-        let val = (self.0 >> 30usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Halts the divider counter."]
-    #[inline(always)]
-    pub const fn set_halt(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
-    }
-    #[doc = "Divider status flag."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn reqflag(&self) -> bool {
-        let val = (self.0 >> 31usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Divider status flag."]
-    #[inline(always)]
-    pub const fn set_reqflag(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
-    }
-}
-impl Default for Usb0clkdiv {
-    #[inline(always)]
-    fn default() -> Usb0clkdiv {
-        Usb0clkdiv(0)
-    }
-}
-impl core::fmt::Debug for Usb0clkdiv {
-    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("Usb0clkdiv")
-            .field("div", &self.div())
-            .field("reset", &self.reset())
-            .field("halt", &self.halt())
-            .field("reqflag", &self.reqflag())
-            .finish()
-    }
-}
-#[cfg(feature = "defmt")]
-impl defmt::Format for Usb0clkdiv {
-    fn format(&self, f: defmt::Formatter) {
-        defmt::write!(
-            f,
-            "Usb0clkdiv {{ div: {=u8:?}, reset: {=bool:?}, halt: {=bool:?}, reqflag: {=bool:?} }}",
-            self.div(),
-            self.reset(),
-            self.halt(),
-            self.reqflag()
-        )
     }
 }
 #[doc = "USB0 clock source select."]
@@ -7111,89 +5797,6 @@ impl core::fmt::Debug for Usb1clkctrl {
 impl defmt::Format for Usb1clkctrl {
     fn format(&self, f: defmt::Formatter) {
         defmt :: write ! (f , "Usb1clkctrl {{ ap_fs_dev_clk: {=bool:?}, pol_fs_dev_clk: {=bool:?}, ap_fs_host_clk: {=bool:?}, pol_fs_host_clk: {=bool:?}, hs_dev_wakeup_n: {=bool:?} }}" , self . ap_fs_dev_clk () , self . pol_fs_dev_clk () , self . ap_fs_host_clk () , self . pol_fs_host_clk () , self . hs_dev_wakeup_n ())
-    }
-}
-#[doc = "USB1 clock divider."]
-#[repr(transparent)]
-#[derive(Copy, Clone, Eq, PartialEq)]
-pub struct Usb1clkdiv(pub u32);
-impl Usb1clkdiv {
-    #[doc = "Clock divider value."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn div(&self) -> u8 {
-        let val = (self.0 >> 0usize) & 0xff;
-        val as u8
-    }
-    #[doc = "Clock divider value."]
-    #[inline(always)]
-    pub const fn set_div(&mut self, val: u8) {
-        self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
-    }
-    #[doc = "Resets the divider counter."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn reset(&self) -> bool {
-        let val = (self.0 >> 29usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Resets the divider counter."]
-    #[inline(always)]
-    pub const fn set_reset(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
-    }
-    #[doc = "Halts the divider counter."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn halt(&self) -> bool {
-        let val = (self.0 >> 30usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Halts the divider counter."]
-    #[inline(always)]
-    pub const fn set_halt(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
-    }
-    #[doc = "Divider status flag."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn reqflag(&self) -> bool {
-        let val = (self.0 >> 31usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Divider status flag."]
-    #[inline(always)]
-    pub const fn set_reqflag(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
-    }
-}
-impl Default for Usb1clkdiv {
-    #[inline(always)]
-    fn default() -> Usb1clkdiv {
-        Usb1clkdiv(0)
-    }
-}
-impl core::fmt::Debug for Usb1clkdiv {
-    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("Usb1clkdiv")
-            .field("div", &self.div())
-            .field("reset", &self.reset())
-            .field("halt", &self.halt())
-            .field("reqflag", &self.reqflag())
-            .finish()
-    }
-}
-#[cfg(feature = "defmt")]
-impl defmt::Format for Usb1clkdiv {
-    fn format(&self, f: defmt::Formatter) {
-        defmt::write!(
-            f,
-            "Usb1clkdiv {{ div: {=u8:?}, reset: {=bool:?}, halt: {=bool:?}, reqflag: {=bool:?} }}",
-            self.div(),
-            self.reset(),
-            self.halt(),
-            self.reqflag()
-        )
     }
 }
 #[doc = "USB1 clock source select."]

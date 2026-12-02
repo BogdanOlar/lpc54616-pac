@@ -527,6 +527,35 @@ transforms:
           byte_offset: 0x614
           access: Read
           fieldset: syscon::regs::Pdruncfg1
+  # Clock dividers: 18 registers with the same DIV/RESET/HALT/REQFLAG layout share one fieldset.
+  # AHBCLKDIV has no RESET/HALT and keeps its own.
+  - !Add
+      ir:
+        fieldset/syscon::regs::Clkdiv:
+          description: Clock divider.
+          fields:
+            - name: div
+              description: "Clock divider value. 0: divide by 1, ..., 255: divide by 256."
+              bit_offset: 0
+              bit_size: 8
+            - name: reset
+              description: Resets the divider counter. Can be used to make sure a new divider value is used right away rather than completing the previous count.
+              bit_offset: 29
+              bit_size: 1
+            - name: halt
+              description: Halts the divider counter, so the divider's clock source can be changed without a glitch at the output.
+              bit_offset: 30
+              bit_size: 1
+            - name: reqflag
+              description: Divider status flag. Set when a change is made to the divider value, cleared when the change is complete.
+              bit_offset: 31
+              bit_size: 1
+  - !ModifyRegisters
+      blocks: syscon::Syscon
+      registers: "clkoutdiv|systickclkdiv|armtraceclkdiv|can0clkdiv|can1clkdiv|sc0clkdiv|sc1clkdiv|frohfclkdiv|spificlkdiv|adcclkdiv|usb0clkdiv|usb1clkdiv|dmicclkdiv|mclkdiv|lcdclkdiv|sctclkdiv|emcclkdiv|sdioclkdiv"
+      fieldset: syscon::regs::Clkdiv
+  - !DeleteFieldsets
+      from: "syscon::regs::(Clkoutdiv|Adcclkdiv|Armtraceclkdiv|Can0clkdiv|Can1clkdiv|Dmicclkdiv|Emcclkdiv|Frohfclkdiv|Lcdclkdiv|Mclkdiv|Sc0clkdiv|Sc1clkdiv|Sctclkdiv|Sdioclkdiv|Spificlkdiv|Systickclkdiv|Usb0clkdiv|Usb1clkdiv)"
   - !Sort
 
   - !DeleteFieldsets
