@@ -2810,6 +2810,18 @@ impl Rxf1s {
     pub const fn set_rf1l(&mut self, val: bool) {
         self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
     }
+    #[doc = "Debug message status."]
+    #[must_use]
+    #[inline(always)]
+    pub const fn dms(&self) -> super::vals::DebugMessageStatus {
+        let val = (self.0 >> 30usize) & 0x03;
+        super::vals::DebugMessageStatus::from_bits(val as u8)
+    }
+    #[doc = "Debug message status."]
+    #[inline(always)]
+    pub const fn set_dms(&mut self, val: super::vals::DebugMessageStatus) {
+        self.0 = (self.0 & !(0x03 << 30usize)) | (((val.to_bits() as u32) & 0x03) << 30usize);
+    }
 }
 impl Default for Rxf1s {
     #[inline(always)]
@@ -2825,13 +2837,14 @@ impl core::fmt::Debug for Rxf1s {
             .field("f1pi", &self.f1pi())
             .field("f1f", &self.f1f())
             .field("rf1l", &self.rf1l())
+            .field("dms", &self.dms())
             .finish()
     }
 }
 #[cfg(feature = "defmt")]
 impl defmt::Format for Rxf1s {
     fn format(&self, f: defmt::Formatter) {
-        defmt :: write ! (f , "Rxf1s {{ f1fl: {=u8:?}, f1gi: {=u8:?}, f1pi: {=u8:?}, f1f: {=bool:?}, rf1l: {=bool:?} }}" , self . f1fl () , self . f1gi () , self . f1pi () , self . f1f () , self . rf1l ())
+        defmt :: write ! (f , "Rxf1s {{ f1fl: {=u8:?}, f1gi: {=u8:?}, f1pi: {=u8:?}, f1f: {=bool:?}, rf1l: {=bool:?}, dms: {:?} }}" , self . f1fl () , self . f1gi () , self . f1pi () , self . f1f () , self . rf1l () , self . dms ())
     }
 }
 #[doc = "Standard ID Filter Configuration."]
@@ -3523,6 +3536,18 @@ impl defmt::Format for Txesc {
 #[derive(Copy, Clone, Eq, PartialEq)]
 pub struct Txfqs(pub u32);
 impl Txfqs {
+    #[doc = "Tx FIFO free level. Number of consecutive free Tx FIFO elements starting from TFGI, range 0 to 32. Reads as zero in Tx queue mode."]
+    #[must_use]
+    #[inline(always)]
+    pub const fn tffl(&self) -> u8 {
+        let val = (self.0 >> 0usize) & 0x3f;
+        val as u8
+    }
+    #[doc = "Tx FIFO free level. Number of consecutive free Tx FIFO elements starting from TFGI, range 0 to 32. Reads as zero in Tx queue mode."]
+    #[inline(always)]
+    pub const fn set_tffl(&mut self, val: u8) {
+        self.0 = (self.0 & !(0x3f << 0usize)) | (((val as u32) & 0x3f) << 0usize);
+    }
     #[doc = "Tx FIFO get index."]
     #[must_use]
     #[inline(always)]
@@ -3569,6 +3594,7 @@ impl Default for Txfqs {
 impl core::fmt::Debug for Txfqs {
     fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
         f.debug_struct("Txfqs")
+            .field("tffl", &self.tffl())
             .field("tfgi", &self.tfgi())
             .field("tfqpi", &self.tfqpi())
             .field("tfqf", &self.tfqf())
@@ -3580,7 +3606,8 @@ impl defmt::Format for Txfqs {
     fn format(&self, f: defmt::Formatter) {
         defmt::write!(
             f,
-            "Txfqs {{ tfgi: {=u8:?}, tfqpi: {=u8:?}, tfqf: {=bool:?} }}",
+            "Txfqs {{ tffl: {=u8:?}, tfgi: {=u8:?}, tfqpi: {=u8:?}, tfqf: {=bool:?} }}",
+            self.tffl(),
             self.tfgi(),
             self.tfqpi(),
             self.tfqf()

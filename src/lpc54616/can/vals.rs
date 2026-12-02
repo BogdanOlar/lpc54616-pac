@@ -78,6 +78,42 @@ impl From<DataFieldSize> for u8 {
         DataFieldSize::to_bits(val)
     }
 }
+#[doc = "Debug message status."]
+#[repr(u8)]
+#[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+#[cfg_attr(feature = "defmt", derive(defmt::Format))]
+pub enum DebugMessageStatus {
+    #[doc = "Idle state, wait for reception of debug messages, DMA request is cleared."]
+    Idle = 0x0,
+    #[doc = "Debug message A received."]
+    A = 0x01,
+    #[doc = "Debug messages A, B received."]
+    Ab = 0x02,
+    #[doc = "Debug messages A, B, C received, DMA request is set."]
+    Abc = 0x03,
+}
+impl DebugMessageStatus {
+    #[inline(always)]
+    pub const fn from_bits(val: u8) -> DebugMessageStatus {
+        unsafe { core::mem::transmute(val & 0x03) }
+    }
+    #[inline(always)]
+    pub const fn to_bits(self) -> u8 {
+        unsafe { core::mem::transmute(self) }
+    }
+}
+impl From<u8> for DebugMessageStatus {
+    #[inline(always)]
+    fn from(val: u8) -> DebugMessageStatus {
+        DebugMessageStatus::from_bits(val)
+    }
+}
+impl From<DebugMessageStatus> for u8 {
+    #[inline(always)]
+    fn from(val: DebugMessageStatus) -> u8 {
+        DebugMessageStatus::to_bits(val)
+    }
+}
 #[doc = "Last error code."]
 #[repr(u8)]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
