@@ -91,7 +91,7 @@ impl Syscon {
     pub const fn presetctrlclr2(self) -> crate::common::Reg<regs::Presetctrl2, crate::common::W> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0148usize) as _) }
     }
-    #[doc = "System reset status register."]
+    #[doc = "System reset status register.<br><br>**WARNING:** Write 1 to clear, 0 has no effect: use `write()`, never `modify()`, which would also clear every other reset flag."]
     #[inline(always)]
     pub const fn sysrststat(self) -> crate::common::Reg<regs::Sysrststat, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x01f0usize) as _) }
@@ -336,7 +336,7 @@ impl Syscon {
     }
     #[doc = "USB0 clock status."]
     #[inline(always)]
-    pub const fn usb0clkstat(self) -> crate::common::Reg<regs::Usb0clkstat, crate::common::RW> {
+    pub const fn usb0clkstat(self) -> crate::common::Reg<regs::Usb0clkstat, crate::common::R> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0410usize) as _) }
     }
     #[doc = "Frequency measure register."]
@@ -356,7 +356,7 @@ impl Syscon {
     }
     #[doc = "USB1 clock status."]
     #[inline(always)]
-    pub const fn usb1clkstat(self) -> crate::common::Reg<regs::Usb1clkstat, crate::common::RW> {
+    pub const fn usb1clkstat(self) -> crate::common::Reg<regs::Usb1clkstat, crate::common::R> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0428usize) as _) }
     }
     #[doc = "EMC system control."]
@@ -416,7 +416,7 @@ impl Syscon {
     }
     #[doc = "USB PLL status."]
     #[inline(always)]
-    pub const fn usbpllstat(self) -> crate::common::Reg<regs::Usbpllstat, crate::common::RW> {
+    pub const fn usbpllstat(self) -> crate::common::Reg<regs::Usbpllstat, crate::common::R> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0520usize) as _) }
     }
     #[doc = "System PLL control."]
@@ -426,7 +426,7 @@ impl Syscon {
     }
     #[doc = "PLL status."]
     #[inline(always)]
-    pub const fn syspllstat(self) -> crate::common::Reg<regs::Syspllstat, crate::common::RW> {
+    pub const fn syspllstat(self) -> crate::common::Reg<regs::Syspllstat, crate::common::R> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0584usize) as _) }
     }
     #[doc = "PLL N divider."]
@@ -451,7 +451,7 @@ impl Syscon {
     }
     #[doc = "Audio PLL status."]
     #[inline(always)]
-    pub const fn audpllstat(self) -> crate::common::Reg<regs::Audpllstat, crate::common::RW> {
+    pub const fn audpllstat(self) -> crate::common::Reg<regs::Audpllstat, crate::common::R> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x05a4usize) as _) }
     }
     #[doc = "Audio PLL N divider."]
@@ -569,7 +569,7 @@ impl Syscon {
     pub const fn device_id1(self) -> crate::common::Reg<u32, crate::common::R> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0ffcusize) as _) }
     }
-    #[doc = "Brown-Out Detect control."]
+    #[doc = "Brown-Out Detect control.<br><br>**WARNING:** BODRSTSTAT and BODINTSTAT are write-1-to-clear: a `modify()` that changes the BOD levels or enables also clears any pending BOD flag, unless it sets both fields to false."]
     #[inline(always)]
     pub const fn bodctrl(self) -> crate::common::Reg<regs::Bodctrl, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0002_0044usize) as _) }

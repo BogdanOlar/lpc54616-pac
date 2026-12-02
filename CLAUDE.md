@@ -127,9 +127,18 @@ ETM, which `cortex-m` provides); `DeleteFieldsets useless`; and `CleanDescriptio
      against `modify()`; `psr`/`ecr` warn about read side effects; the protected (Bosch `RP`) registers, `cccr` and
      `test` say when writes are ignored. Do the same audit (W1C, read side effects) for every peripheral.
    - Message RAM element layouts are not registers: they belong in the HAL, not here.
-2. **SYSCON:** merge the SET/CLR register arrays with their base fieldsets (`AHBCLKCTRLSET[n]`/`CLR[n]` vs
-   `AHBCLKCTRL0..2`, `PDRUNCFGSET/CLR0..1`, `PRESETCTRLSET/CLR`), and the duplicate `*CLKSEL` / `*CLKDIV` fieldsets
-   and enums (most `*CLKDIV` registers share DIV/RESET/HALT/REQFLAG).
+2. **SYSCON:** done:
+   - SET/CLR registers are one write-only register per index with the target's fieldset (`ahbclkctrlset1()` →
+     `Reg<Ahbclkctrl1, W>`); PDRUNCFG/PDSLEEPCFG/SET/CLR share `Pdruncfg0/1`; `pdruncfg0/1` are **read-only** in the
+     PAC (UM10912: never write them; the SDK only reads them).
+   - 18 `*clkdiv` registers share `Clkdiv`; `ahbclkdiv` keeps its own.
+   - Clock select enums renamed (`MainclkselaSel` → `Mainclksela`), `UsbPllClock`/`AudioPllClock` → `…Output`.
+   - Status registers `usb0/1clkstat`, `sys/usb/audpllstat` read-only; WARNINGs on `sysrststat` (W1C) and
+     `bodctrl` (W1C status bits in a config register).
+   - Field names (`*_rst`, `fc0_rst` vs `flexcomm0`, `pin_int0` vs `pint4`) left as NXP has them: the user's
+     decision, the HAL hides them.
+   - Open: FROCTRL `trim`/`wrtrim` are in the SVD and SDK but "reserved" in UM10912 Rev 2.4. Bool-like enums
+     (`Enabled`/`Disabled`, sysrststat `Por`…) wait for the generic pass (7).
 3. **IOCON:**
    - Merge the 192 `pioXY` registers into arrays. The pins have **different types** (D, A, I: digital, analog,
      I2C) with different fields. Group by fieldset shape as `sf32lb52-pac` did (`PadPa0_38` vs `PadPa39_42`), or one

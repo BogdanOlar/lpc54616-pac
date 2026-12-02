@@ -567,6 +567,47 @@ transforms:
       enum: "syscon::vals::.*"
       from: "(UsbPll|AudioPll)Clock"
       to: "${1}Output"
+  # Access and usage audit (UM10912 ch. 7): the clock and PLL status registers are read-only (RW in the
+  # SVD); SYSRSTSTAT is W1C; BODCTRL mixes configuration with two W1C status bits.
+  - !DeleteRegisters
+      block: syscon::Syscon
+      from: "usb[01]clkstat|(sys|usb|aud)pllstat|sysrststat|bodctrl"
+  - !AddRegisters
+      block: syscon::Syscon
+      registers:
+        - name: usb0clkstat
+          description: "USB0 clock status."
+          byte_offset: 0x410
+          access: Read
+          fieldset: syscon::regs::Usb0clkstat
+        - name: usb1clkstat
+          description: "USB1 clock status."
+          byte_offset: 0x428
+          access: Read
+          fieldset: syscon::regs::Usb1clkstat
+        - name: syspllstat
+          description: "PLL status."
+          byte_offset: 0x584
+          access: Read
+          fieldset: syscon::regs::Syspllstat
+        - name: usbpllstat
+          description: "USB PLL status."
+          byte_offset: 0x520
+          access: Read
+          fieldset: syscon::regs::Usbpllstat
+        - name: audpllstat
+          description: "Audio PLL status."
+          byte_offset: 0x5a4
+          access: Read
+          fieldset: syscon::regs::Audpllstat
+        - name: sysrststat
+          description: "System reset status register.<br><br>**WARNING:** Write 1 to clear, 0 has no effect: use `write()`, never `modify()`, which would also clear every other reset flag."
+          byte_offset: 0x1f0
+          fieldset: syscon::regs::Sysrststat
+        - name: bodctrl
+          description: "Brown-Out Detect control.<br><br>**WARNING:** BODRSTSTAT and BODINTSTAT are write-1-to-clear: a `modify()` that changes the BOD levels or enables also clears any pending BOD flag, unless it sets both fields to false."
+          byte_offset: 0x20044
+          fieldset: syscon::regs::Bodctrl
   - !Sort
 
   - !DeleteFieldsets
