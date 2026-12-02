@@ -556,6 +556,17 @@ transforms:
       fieldset: syscon::regs::Clkdiv
   - !DeleteFieldsets
       from: "syscon::regs::(Clkoutdiv|Adcclkdiv|Armtraceclkdiv|Can0clkdiv|Can1clkdiv|Dmicclkdiv|Emcclkdiv|Frohfclkdiv|Lcdclkdiv|Mclkdiv|Sc0clkdiv|Sc1clkdiv|Sctclkdiv|Sdioclkdiv|Spificlkdiv|Systickclkdiv|Usb0clkdiv|Usb1clkdiv)"
+  # Clock source selects: each mux has its own sources, so the enums stay separate. Drop the "Sel" suffix
+  # chiptool adds (MainclkselaSel -> Mainclksela) and use one name per source: the SVD says both
+  # UsbPllClock and UsbPllOutput, AudioPllClock and AudioPllOutput.
+  - !Rename
+      from: "syscon::vals::(\\w+clksel[ab]?|Clkoutsela)Sel"
+      to: "syscon::vals::$1"
+      type: Enum
+  - !RenameEnumVariants
+      enum: "syscon::vals::.*"
+      from: "(UsbPll|AudioPll)Clock"
+      to: "${1}Output"
   - !Sort
 
   - !DeleteFieldsets

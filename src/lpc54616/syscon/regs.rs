@@ -6,13 +6,13 @@ impl Adcclksel {
     #[doc = "ADC clock source selection."]
     #[must_use]
     #[inline(always)]
-    pub const fn sel(&self) -> super::vals::AdcclkselSel {
+    pub const fn sel(&self) -> super::vals::Adcclksel {
         let val = (self.0 >> 0usize) & 0x07;
-        super::vals::AdcclkselSel::from_bits(val as u8)
+        super::vals::Adcclksel::from_bits(val as u8)
     }
     #[doc = "ADC clock source selection."]
     #[inline(always)]
-    pub const fn set_sel(&mut self, val: super::vals::AdcclkselSel) {
+    pub const fn set_sel(&mut self, val: super::vals::Adcclksel) {
         self.0 = (self.0 & !(0x07 << 0usize)) | (((val.to_bits() as u32) & 0x07) << 0usize);
     }
 }
@@ -1154,13 +1154,13 @@ impl Audpllclksel {
     #[doc = "Audio PLL clock source selection."]
     #[must_use]
     #[inline(always)]
-    pub const fn sel(&self) -> super::vals::AudpllclkselSel {
+    pub const fn sel(&self) -> super::vals::Audpllclksel {
         let val = (self.0 >> 0usize) & 0x07;
-        super::vals::AudpllclkselSel::from_bits(val as u8)
+        super::vals::Audpllclksel::from_bits(val as u8)
     }
     #[doc = "Audio PLL clock source selection."]
     #[inline(always)]
-    pub const fn set_sel(&mut self, val: super::vals::AudpllclkselSel) {
+    pub const fn set_sel(&mut self, val: super::vals::Audpllclksel) {
         self.0 = (self.0 & !(0x07 << 0usize)) | (((val.to_bits() as u32) & 0x07) << 0usize);
     }
 }
@@ -1845,13 +1845,13 @@ impl Clkoutsela {
     #[doc = "CLKOUT clock source selection."]
     #[must_use]
     #[inline(always)]
-    pub const fn sel(&self) -> super::vals::ClkoutselaSel {
+    pub const fn sel(&self) -> super::vals::Clkoutsela {
         let val = (self.0 >> 0usize) & 0x07;
-        super::vals::ClkoutselaSel::from_bits(val as u8)
+        super::vals::Clkoutsela::from_bits(val as u8)
     }
     #[doc = "CLKOUT clock source selection."]
     #[inline(always)]
-    pub const fn set_sel(&mut self, val: super::vals::ClkoutselaSel) {
+    pub const fn set_sel(&mut self, val: super::vals::Clkoutsela) {
         self.0 = (self.0 & !(0x07 << 0usize)) | (((val.to_bits() as u32) & 0x07) << 0usize);
     }
 }
@@ -1882,13 +1882,13 @@ impl Dmicclksel {
     #[doc = "DMIC (audio subsystem) clock source select."]
     #[must_use]
     #[inline(always)]
-    pub const fn sel(&self) -> super::vals::DmicclkselSel {
+    pub const fn sel(&self) -> super::vals::Dmicclksel {
         let val = (self.0 >> 0usize) & 0x07;
-        super::vals::DmicclkselSel::from_bits(val as u8)
+        super::vals::Dmicclksel::from_bits(val as u8)
     }
     #[doc = "DMIC (audio subsystem) clock source select."]
     #[inline(always)]
-    pub const fn set_sel(&mut self, val: super::vals::DmicclkselSel) {
+    pub const fn set_sel(&mut self, val: super::vals::Dmicclksel) {
         self.0 = (self.0 & !(0x07 << 0usize)) | (((val.to_bits() as u32) & 0x07) << 0usize);
     }
 }
@@ -2193,13 +2193,13 @@ impl Fclksel {
     #[doc = "Flexcomm clock source selection. One per Flexcomm."]
     #[must_use]
     #[inline(always)]
-    pub const fn sel(&self) -> super::vals::FclkselSel {
+    pub const fn sel(&self) -> super::vals::Fclksel {
         let val = (self.0 >> 0usize) & 0x07;
-        super::vals::FclkselSel::from_bits(val as u8)
+        super::vals::Fclksel::from_bits(val as u8)
     }
     #[doc = "Flexcomm clock source selection. One per Flexcomm."]
     #[inline(always)]
-    pub const fn set_sel(&mut self, val: super::vals::FclkselSel) {
+    pub const fn set_sel(&mut self, val: super::vals::Fclksel) {
         self.0 = (self.0 & !(0x07 << 0usize)) | (((val.to_bits() as u32) & 0x07) << 0usize);
     }
 }
@@ -2385,13 +2385,13 @@ impl Frgclksel {
     #[doc = "Fractional Rate Generator clock source select."]
     #[must_use]
     #[inline(always)]
-    pub const fn sel(&self) -> super::vals::FrgclkselSel {
+    pub const fn sel(&self) -> super::vals::Frgclksel {
         let val = (self.0 >> 0usize) & 0x07;
-        super::vals::FrgclkselSel::from_bits(val as u8)
+        super::vals::Frgclksel::from_bits(val as u8)
     }
     #[doc = "Fractional Rate Generator clock source select."]
     #[inline(always)]
-    pub const fn set_sel(&mut self, val: super::vals::FrgclkselSel) {
+    pub const fn set_sel(&mut self, val: super::vals::Frgclksel) {
         self.0 = (self.0 & !(0x07 << 0usize)) | (((val.to_bits() as u32) & 0x07) << 0usize);
     }
 }
@@ -2668,13 +2668,13 @@ impl Lcdclksel {
     #[doc = "LCD clock source select."]
     #[must_use]
     #[inline(always)]
-    pub const fn sel(&self) -> super::vals::LcdclkselSel {
+    pub const fn sel(&self) -> super::vals::Lcdclksel {
         let val = (self.0 >> 0usize) & 0x03;
-        super::vals::LcdclkselSel::from_bits(val as u8)
+        super::vals::Lcdclksel::from_bits(val as u8)
     }
     #[doc = "LCD clock source select."]
     #[inline(always)]
-    pub const fn set_sel(&mut self, val: super::vals::LcdclkselSel) {
+    pub const fn set_sel(&mut self, val: super::vals::Lcdclksel) {
         self.0 = (self.0 & !(0x03 << 0usize)) | (((val.to_bits() as u32) & 0x03) << 0usize);
     }
 }
@@ -2705,13 +2705,13 @@ impl Mainclksela {
     #[doc = "Clock source for main clock source selector A."]
     #[must_use]
     #[inline(always)]
-    pub const fn sel(&self) -> super::vals::MainclkselaSel {
+    pub const fn sel(&self) -> super::vals::Mainclksela {
         let val = (self.0 >> 0usize) & 0x03;
-        super::vals::MainclkselaSel::from_bits(val as u8)
+        super::vals::Mainclksela::from_bits(val as u8)
     }
     #[doc = "Clock source for main clock source selector A."]
     #[inline(always)]
-    pub const fn set_sel(&mut self, val: super::vals::MainclkselaSel) {
+    pub const fn set_sel(&mut self, val: super::vals::Mainclksela) {
         self.0 = (self.0 & !(0x03 << 0usize)) | (((val.to_bits() as u32) & 0x03) << 0usize);
     }
 }
@@ -2742,13 +2742,13 @@ impl Mainclkselb {
     #[doc = "Clock source for main clock source selector B. Selects the clock source for the main clock."]
     #[must_use]
     #[inline(always)]
-    pub const fn sel(&self) -> super::vals::MainclkselbSel {
+    pub const fn sel(&self) -> super::vals::Mainclkselb {
         let val = (self.0 >> 0usize) & 0x03;
-        super::vals::MainclkselbSel::from_bits(val as u8)
+        super::vals::Mainclkselb::from_bits(val as u8)
     }
     #[doc = "Clock source for main clock source selector B. Selects the clock source for the main clock."]
     #[inline(always)]
-    pub const fn set_sel(&mut self, val: super::vals::MainclkselbSel) {
+    pub const fn set_sel(&mut self, val: super::vals::Mainclkselb) {
         self.0 = (self.0 & !(0x03 << 0usize)) | (((val.to_bits() as u32) & 0x03) << 0usize);
     }
 }
@@ -2779,13 +2779,13 @@ impl Mclkclksel {
     #[doc = "MCLK source select. This may be used by Flexcomms that support I2S, and/or by the digital microphone subsystem."]
     #[must_use]
     #[inline(always)]
-    pub const fn sel(&self) -> super::vals::MclkclkselSel {
+    pub const fn sel(&self) -> super::vals::Mclkclksel {
         let val = (self.0 >> 0usize) & 0x07;
-        super::vals::MclkclkselSel::from_bits(val as u8)
+        super::vals::Mclkclksel::from_bits(val as u8)
     }
     #[doc = "MCLK source select. This may be used by Flexcomms that support I2S, and/or by the digital microphone subsystem."]
     #[inline(always)]
-    pub const fn set_sel(&mut self, val: super::vals::MclkclkselSel) {
+    pub const fn set_sel(&mut self, val: super::vals::Mclkclksel) {
         self.0 = (self.0 & !(0x07 << 0usize)) | (((val.to_bits() as u32) & 0x07) << 0usize);
     }
 }
@@ -4090,13 +4090,13 @@ impl Sctclksel {
     #[doc = "SCT clock source select."]
     #[must_use]
     #[inline(always)]
-    pub const fn sel(&self) -> super::vals::SctclkselSel {
+    pub const fn sel(&self) -> super::vals::Sctclksel {
         let val = (self.0 >> 0usize) & 0x07;
-        super::vals::SctclkselSel::from_bits(val as u8)
+        super::vals::Sctclksel::from_bits(val as u8)
     }
     #[doc = "SCT clock source select."]
     #[inline(always)]
-    pub const fn set_sel(&mut self, val: super::vals::SctclkselSel) {
+    pub const fn set_sel(&mut self, val: super::vals::Sctclksel) {
         self.0 = (self.0 & !(0x07 << 0usize)) | (((val.to_bits() as u32) & 0x07) << 0usize);
     }
 }
@@ -4242,13 +4242,13 @@ impl Sdioclksel {
     #[doc = "SDIO clock source select."]
     #[must_use]
     #[inline(always)]
-    pub const fn sel(&self) -> super::vals::SdioclkselSel {
+    pub const fn sel(&self) -> super::vals::Sdioclksel {
         let val = (self.0 >> 0usize) & 0x07;
-        super::vals::SdioclkselSel::from_bits(val as u8)
+        super::vals::Sdioclksel::from_bits(val as u8)
     }
     #[doc = "SDIO clock source select."]
     #[inline(always)]
-    pub const fn set_sel(&mut self, val: super::vals::SdioclkselSel) {
+    pub const fn set_sel(&mut self, val: super::vals::Sdioclksel) {
         self.0 = (self.0 & !(0x07 << 0usize)) | (((val.to_bits() as u32) & 0x07) << 0usize);
     }
 }
@@ -4279,13 +4279,13 @@ impl Spificlksel {
     #[doc = "System PLL clock source selection."]
     #[must_use]
     #[inline(always)]
-    pub const fn sel(&self) -> super::vals::SpificlkselSel {
+    pub const fn sel(&self) -> super::vals::Spificlksel {
         let val = (self.0 >> 0usize) & 0x07;
-        super::vals::SpificlkselSel::from_bits(val as u8)
+        super::vals::Spificlksel::from_bits(val as u8)
     }
     #[doc = "System PLL clock source selection."]
     #[inline(always)]
-    pub const fn set_sel(&mut self, val: super::vals::SpificlkselSel) {
+    pub const fn set_sel(&mut self, val: super::vals::Spificlksel) {
         self.0 = (self.0 & !(0x07 << 0usize)) | (((val.to_bits() as u32) & 0x07) << 0usize);
     }
 }
@@ -5017,13 +5017,13 @@ impl Syspllclksel {
     #[doc = "System PLL clock source selection."]
     #[must_use]
     #[inline(always)]
-    pub const fn sel(&self) -> super::vals::SyspllclkselSel {
+    pub const fn sel(&self) -> super::vals::Syspllclksel {
         let val = (self.0 >> 0usize) & 0x07;
-        super::vals::SyspllclkselSel::from_bits(val as u8)
+        super::vals::Syspllclksel::from_bits(val as u8)
     }
     #[doc = "System PLL clock source selection."]
     #[inline(always)]
-    pub const fn set_sel(&mut self, val: super::vals::SyspllclkselSel) {
+    pub const fn set_sel(&mut self, val: super::vals::Syspllclksel) {
         self.0 = (self.0 & !(0x07 << 0usize)) | (((val.to_bits() as u32) & 0x07) << 0usize);
     }
 }
@@ -5626,13 +5626,13 @@ impl Usb0clksel {
     #[doc = "USB0 device clock source selection."]
     #[must_use]
     #[inline(always)]
-    pub const fn sel(&self) -> super::vals::Usb0clkselSel {
+    pub const fn sel(&self) -> super::vals::Usb0clksel {
         let val = (self.0 >> 0usize) & 0x07;
-        super::vals::Usb0clkselSel::from_bits(val as u8)
+        super::vals::Usb0clksel::from_bits(val as u8)
     }
     #[doc = "USB0 device clock source selection."]
     #[inline(always)]
-    pub const fn set_sel(&mut self, val: super::vals::Usb0clkselSel) {
+    pub const fn set_sel(&mut self, val: super::vals::Usb0clksel) {
         self.0 = (self.0 & !(0x07 << 0usize)) | (((val.to_bits() as u32) & 0x07) << 0usize);
     }
 }
@@ -5807,13 +5807,13 @@ impl Usb1clksel {
     #[doc = "USB1 PHY clock source selection."]
     #[must_use]
     #[inline(always)]
-    pub const fn sel(&self) -> super::vals::Usb1clkselSel {
+    pub const fn sel(&self) -> super::vals::Usb1clksel {
         let val = (self.0 >> 0usize) & 0x07;
-        super::vals::Usb1clkselSel::from_bits(val as u8)
+        super::vals::Usb1clksel::from_bits(val as u8)
     }
     #[doc = "USB1 PHY clock source selection."]
     #[inline(always)]
-    pub const fn set_sel(&mut self, val: super::vals::Usb1clkselSel) {
+    pub const fn set_sel(&mut self, val: super::vals::Usb1clksel) {
         self.0 = (self.0 & !(0x07 << 0usize)) | (((val.to_bits() as u32) & 0x07) << 0usize);
     }
 }

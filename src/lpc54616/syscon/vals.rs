@@ -32,24 +32,24 @@ impl From<Accel> for u8 {
 #[repr(u8)]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum AdcclkselSel {
+pub enum Adcclksel {
     #[doc = "FRO 96 or 48 MHz (fro_hf)."]
     FroHf = 0x0,
     #[doc = "System PLL output (pll_clk)."]
     SystemPllOutput = 0x01,
     #[doc = "USB PLL clock (usb_pll_clk)."]
-    UsbPllClock = 0x02,
+    UsbPllOutput = 0x02,
     #[doc = "Audio PLL clock (audio_pll_clk)."]
-    AudioPllClock = 0x03,
+    AudioPllOutput = 0x03,
     _RESERVED_4 = 0x04,
     _RESERVED_5 = 0x05,
     _RESERVED_6 = 0x06,
     #[doc = "None, this may be selected in order to reduce power when no output is needed."]
     None = 0x07,
 }
-impl AdcclkselSel {
+impl Adcclksel {
     #[inline(always)]
-    pub const fn from_bits(val: u8) -> AdcclkselSel {
+    pub const fn from_bits(val: u8) -> Adcclksel {
         unsafe { core::mem::transmute(val & 0x07) }
     }
     #[inline(always)]
@@ -57,22 +57,22 @@ impl AdcclkselSel {
         unsafe { core::mem::transmute(self) }
     }
 }
-impl From<u8> for AdcclkselSel {
+impl From<u8> for Adcclksel {
     #[inline(always)]
-    fn from(val: u8) -> AdcclkselSel {
-        AdcclkselSel::from_bits(val)
+    fn from(val: u8) -> Adcclksel {
+        Adcclksel::from_bits(val)
     }
 }
-impl From<AdcclkselSel> for u8 {
+impl From<Adcclksel> for u8 {
     #[inline(always)]
-    fn from(val: AdcclkselSel) -> u8 {
-        AdcclkselSel::to_bits(val)
+    fn from(val: Adcclksel) -> u8 {
+        Adcclksel::to_bits(val)
     }
 }
 #[repr(u8)]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum AudpllclkselSel {
+pub enum Audpllclksel {
     #[doc = "FRO 12 MHz (fro_12m)."]
     Fro12Mhz = 0x0,
     #[doc = "CLKIN (clk_in)."]
@@ -85,9 +85,9 @@ pub enum AudpllclkselSel {
     #[doc = "None, this may be selected in order to reduce power when no output is needed."]
     None = 0x07,
 }
-impl AudpllclkselSel {
+impl Audpllclksel {
     #[inline(always)]
-    pub const fn from_bits(val: u8) -> AudpllclkselSel {
+    pub const fn from_bits(val: u8) -> Audpllclksel {
         unsafe { core::mem::transmute(val & 0x07) }
     }
     #[inline(always)]
@@ -95,16 +95,16 @@ impl AudpllclkselSel {
         unsafe { core::mem::transmute(self) }
     }
 }
-impl From<u8> for AudpllclkselSel {
+impl From<u8> for Audpllclksel {
     #[inline(always)]
-    fn from(val: u8) -> AudpllclkselSel {
-        AudpllclkselSel::from_bits(val)
+    fn from(val: u8) -> Audpllclksel {
+        Audpllclksel::from_bits(val)
     }
 }
-impl From<AudpllclkselSel> for u8 {
+impl From<Audpllclksel> for u8 {
     #[inline(always)]
-    fn from(val: AudpllclkselSel) -> u8 {
-        AudpllclkselSel::to_bits(val)
+    fn from(val: Audpllclksel) -> u8 {
+        Audpllclksel::to_bits(val)
     }
 }
 #[repr(u8)]
@@ -335,7 +335,7 @@ impl From<Bodrstlev> for u8 {
 #[repr(u8)]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum ClkoutselaSel {
+pub enum Clkoutsela {
     #[doc = "Main clock (main_clk)."]
     MainClock = 0x0,
     #[doc = "CLKIN (clk_in)."]
@@ -347,15 +347,15 @@ pub enum ClkoutselaSel {
     #[doc = "PLL output (pll_clk)."]
     SystemPllOutput = 0x04,
     #[doc = "USB PLL clock (usb_pll_clk)."]
-    UsbPllClock = 0x05,
+    UsbPllOutput = 0x05,
     #[doc = "Audio PLL clock (audio_pll_clk)."]
     AudioPllOutput = 0x06,
     #[doc = "RTC oscillator 32 kHz output (32k_clk)."]
     RtcOscOutput = 0x07,
 }
-impl ClkoutselaSel {
+impl Clkoutsela {
     #[inline(always)]
-    pub const fn from_bits(val: u8) -> ClkoutselaSel {
+    pub const fn from_bits(val: u8) -> Clkoutsela {
         unsafe { core::mem::transmute(val & 0x07) }
     }
     #[inline(always)]
@@ -363,16 +363,16 @@ impl ClkoutselaSel {
         unsafe { core::mem::transmute(self) }
     }
 }
-impl From<u8> for ClkoutselaSel {
+impl From<u8> for Clkoutsela {
     #[inline(always)]
-    fn from(val: u8) -> ClkoutselaSel {
-        ClkoutselaSel::from_bits(val)
+    fn from(val: u8) -> Clkoutsela {
+        Clkoutsela::from_bits(val)
     }
 }
-impl From<ClkoutselaSel> for u8 {
+impl From<Clkoutsela> for u8 {
     #[inline(always)]
-    fn from(val: ClkoutselaSel) -> u8 {
-        ClkoutselaSel::to_bits(val)
+    fn from(val: Clkoutsela) -> u8 {
+        Clkoutsela::to_bits(val)
     }
 }
 #[repr(u8)]
@@ -443,7 +443,7 @@ impl From<Direct> for u8 {
 #[repr(u8)]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum DmicclkselSel {
+pub enum Dmicclksel {
     #[doc = "FRO 12 MHz (fro_12m)."]
     Fro12Mhz = 0x0,
     #[doc = "FRO HF DIV (fro_hf_div)."]
@@ -458,9 +458,9 @@ pub enum DmicclkselSel {
     #[doc = "None, this may be selected in order to reduce power when no output is needed."]
     None = 0x07,
 }
-impl DmicclkselSel {
+impl Dmicclksel {
     #[inline(always)]
-    pub const fn from_bits(val: u8) -> DmicclkselSel {
+    pub const fn from_bits(val: u8) -> Dmicclksel {
         unsafe { core::mem::transmute(val & 0x07) }
     }
     #[inline(always)]
@@ -468,16 +468,16 @@ impl DmicclkselSel {
         unsafe { core::mem::transmute(self) }
     }
 }
-impl From<u8> for DmicclkselSel {
+impl From<u8> for Dmicclksel {
     #[inline(always)]
-    fn from(val: u8) -> DmicclkselSel {
-        DmicclkselSel::from_bits(val)
+    fn from(val: u8) -> Dmicclksel {
+        Dmicclksel::from_bits(val)
     }
 }
-impl From<DmicclkselSel> for u8 {
+impl From<Dmicclksel> for u8 {
     #[inline(always)]
-    fn from(val: DmicclkselSel) -> u8 {
-        DmicclkselSel::to_bits(val)
+    fn from(val: Dmicclksel) -> u8 {
+        Dmicclksel::to_bits(val)
     }
 }
 #[repr(u8)]
@@ -545,7 +545,7 @@ impl From<Extrst> for u8 {
 #[repr(u8)]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum FclkselSel {
+pub enum Fclksel {
     #[doc = "FRO 12 MHz (fro_12m)."]
     Fro12Mhz = 0x0,
     #[doc = "FRO HF DIV (fro_hf_div)."]
@@ -561,9 +561,9 @@ pub enum FclkselSel {
     #[doc = "None, this may be selected in order to reduce power when no output is needed."]
     None = 0x07,
 }
-impl FclkselSel {
+impl Fclksel {
     #[inline(always)]
-    pub const fn from_bits(val: u8) -> FclkselSel {
+    pub const fn from_bits(val: u8) -> Fclksel {
         unsafe { core::mem::transmute(val & 0x07) }
     }
     #[inline(always)]
@@ -571,16 +571,16 @@ impl FclkselSel {
         unsafe { core::mem::transmute(self) }
     }
 }
-impl From<u8> for FclkselSel {
+impl From<u8> for Fclksel {
     #[inline(always)]
-    fn from(val: u8) -> FclkselSel {
-        FclkselSel::from_bits(val)
+    fn from(val: u8) -> Fclksel {
+        Fclksel::from_bits(val)
     }
 }
-impl From<FclkselSel> for u8 {
+impl From<Fclksel> for u8 {
     #[inline(always)]
-    fn from(val: FclkselSel) -> u8 {
-        FclkselSel::to_bits(val)
+    fn from(val: Fclksel) -> u8 {
+        Fclksel::to_bits(val)
     }
 }
 #[repr(u8)]
@@ -668,7 +668,7 @@ impl From<Flashtim> for u8 {
 #[repr(u8)]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum FrgclkselSel {
+pub enum Frgclksel {
     #[doc = "Main clock (main_clk)."]
     MainClock = 0x0,
     #[doc = "System PLL output (pll_clk)."]
@@ -683,9 +683,9 @@ pub enum FrgclkselSel {
     #[doc = "None, this may be selected in order to reduce power when no output is needed."]
     None = 0x07,
 }
-impl FrgclkselSel {
+impl Frgclksel {
     #[inline(always)]
-    pub const fn from_bits(val: u8) -> FrgclkselSel {
+    pub const fn from_bits(val: u8) -> Frgclksel {
         unsafe { core::mem::transmute(val & 0x07) }
     }
     #[inline(always)]
@@ -693,22 +693,22 @@ impl FrgclkselSel {
         unsafe { core::mem::transmute(self) }
     }
 }
-impl From<u8> for FrgclkselSel {
+impl From<u8> for Frgclksel {
     #[inline(always)]
-    fn from(val: u8) -> FrgclkselSel {
-        FrgclkselSel::from_bits(val)
+    fn from(val: u8) -> Frgclksel {
+        Frgclksel::from_bits(val)
     }
 }
-impl From<FrgclkselSel> for u8 {
+impl From<Frgclksel> for u8 {
     #[inline(always)]
-    fn from(val: FrgclkselSel) -> u8 {
-        FrgclkselSel::to_bits(val)
+    fn from(val: Frgclksel) -> u8 {
+        Frgclksel::to_bits(val)
     }
 }
 #[repr(u8)]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum LcdclkselSel {
+pub enum Lcdclksel {
     #[doc = "Main clock (main_clk)."]
     MainClock = 0x0,
     #[doc = "LCDCLKIN (LCDCLK_EXT)."]
@@ -718,9 +718,9 @@ pub enum LcdclkselSel {
     #[doc = "None, this may be selected in order to reduce power when no output is needed."]
     None = 0x03,
 }
-impl LcdclkselSel {
+impl Lcdclksel {
     #[inline(always)]
-    pub const fn from_bits(val: u8) -> LcdclkselSel {
+    pub const fn from_bits(val: u8) -> Lcdclksel {
         unsafe { core::mem::transmute(val & 0x03) }
     }
     #[inline(always)]
@@ -728,22 +728,22 @@ impl LcdclkselSel {
         unsafe { core::mem::transmute(self) }
     }
 }
-impl From<u8> for LcdclkselSel {
+impl From<u8> for Lcdclksel {
     #[inline(always)]
-    fn from(val: u8) -> LcdclkselSel {
-        LcdclkselSel::from_bits(val)
+    fn from(val: u8) -> Lcdclksel {
+        Lcdclksel::from_bits(val)
     }
 }
-impl From<LcdclkselSel> for u8 {
+impl From<Lcdclksel> for u8 {
     #[inline(always)]
-    fn from(val: LcdclkselSel) -> u8 {
-        LcdclkselSel::to_bits(val)
+    fn from(val: Lcdclksel) -> u8 {
+        Lcdclksel::to_bits(val)
     }
 }
 #[repr(u8)]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum MainclkselaSel {
+pub enum Mainclksela {
     #[doc = "FRO 12 MHz (fro_12m)."]
     Fro12Mhz = 0x0,
     #[doc = "CLKIN (clk_in)."]
@@ -753,9 +753,9 @@ pub enum MainclkselaSel {
     #[doc = "FRO 96 or 48 MHz (fro_hf)."]
     FroHf = 0x03,
 }
-impl MainclkselaSel {
+impl Mainclksela {
     #[inline(always)]
-    pub const fn from_bits(val: u8) -> MainclkselaSel {
+    pub const fn from_bits(val: u8) -> Mainclksela {
         unsafe { core::mem::transmute(val & 0x03) }
     }
     #[inline(always)]
@@ -763,22 +763,22 @@ impl MainclkselaSel {
         unsafe { core::mem::transmute(self) }
     }
 }
-impl From<u8> for MainclkselaSel {
+impl From<u8> for Mainclksela {
     #[inline(always)]
-    fn from(val: u8) -> MainclkselaSel {
-        MainclkselaSel::from_bits(val)
+    fn from(val: u8) -> Mainclksela {
+        Mainclksela::from_bits(val)
     }
 }
-impl From<MainclkselaSel> for u8 {
+impl From<Mainclksela> for u8 {
     #[inline(always)]
-    fn from(val: MainclkselaSel) -> u8 {
-        MainclkselaSel::to_bits(val)
+    fn from(val: Mainclksela) -> u8 {
+        Mainclksela::to_bits(val)
     }
 }
 #[repr(u8)]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum MainclkselbSel {
+pub enum Mainclkselb {
     #[doc = "MAINCLKSELA. Use the clock source selected in MAINCLKSELA register."]
     Mainclksela = 0x0,
     _RESERVED_1 = 0x01,
@@ -787,9 +787,9 @@ pub enum MainclkselbSel {
     #[doc = "RTC oscillator 32 kHz output (32k_clk)."]
     RtcOscOutput = 0x03,
 }
-impl MainclkselbSel {
+impl Mainclkselb {
     #[inline(always)]
-    pub const fn from_bits(val: u8) -> MainclkselbSel {
+    pub const fn from_bits(val: u8) -> Mainclkselb {
         unsafe { core::mem::transmute(val & 0x03) }
     }
     #[inline(always)]
@@ -797,22 +797,22 @@ impl MainclkselbSel {
         unsafe { core::mem::transmute(self) }
     }
 }
-impl From<u8> for MainclkselbSel {
+impl From<u8> for Mainclkselb {
     #[inline(always)]
-    fn from(val: u8) -> MainclkselbSel {
-        MainclkselbSel::from_bits(val)
+    fn from(val: u8) -> Mainclkselb {
+        Mainclkselb::from_bits(val)
     }
 }
-impl From<MainclkselbSel> for u8 {
+impl From<Mainclkselb> for u8 {
     #[inline(always)]
-    fn from(val: MainclkselbSel) -> u8 {
-        MainclkselbSel::to_bits(val)
+    fn from(val: Mainclkselb) -> u8 {
+        Mainclkselb::to_bits(val)
     }
 }
 #[repr(u8)]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum MclkclkselSel {
+pub enum Mclkclksel {
     #[doc = "FRO HF DIV (fro_hf_div)."]
     FroHfDiv = 0x0,
     #[doc = "Audio PLL clock (audio_pll_clk)."]
@@ -825,9 +825,9 @@ pub enum MclkclkselSel {
     #[doc = "None, this may be selected in order to reduce power when no output is needed."]
     None = 0x07,
 }
-impl MclkclkselSel {
+impl Mclkclksel {
     #[inline(always)]
-    pub const fn from_bits(val: u8) -> MclkclkselSel {
+    pub const fn from_bits(val: u8) -> Mclkclksel {
         unsafe { core::mem::transmute(val & 0x07) }
     }
     #[inline(always)]
@@ -835,16 +835,16 @@ impl MclkclkselSel {
         unsafe { core::mem::transmute(self) }
     }
 }
-impl From<u8> for MclkclkselSel {
+impl From<u8> for Mclkclksel {
     #[inline(always)]
-    fn from(val: u8) -> MclkclkselSel {
-        MclkclkselSel::from_bits(val)
+    fn from(val: u8) -> Mclkclksel {
+        Mclkclksel::from_bits(val)
     }
 }
-impl From<MclkclkselSel> for u8 {
+impl From<Mclkclksel> for u8 {
     #[inline(always)]
-    fn from(val: MclkclkselSel) -> u8 {
-        MclkclkselSel::to_bits(val)
+    fn from(val: Mclkclksel) -> u8 {
+        Mclkclksel::to_bits(val)
     }
 }
 #[repr(u8)]
@@ -943,7 +943,7 @@ impl From<Prefovr> for u8 {
 #[repr(u8)]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum SctclkselSel {
+pub enum Sctclksel {
     #[doc = "Main clock (main_clk)."]
     MainClock = 0x0,
     #[doc = "System PLL output (pll_clk)."]
@@ -958,9 +958,9 @@ pub enum SctclkselSel {
     #[doc = "None, this may be selected in order to reduce power when no output is needed."]
     None = 0x07,
 }
-impl SctclkselSel {
+impl Sctclksel {
     #[inline(always)]
-    pub const fn from_bits(val: u8) -> SctclkselSel {
+    pub const fn from_bits(val: u8) -> Sctclksel {
         unsafe { core::mem::transmute(val & 0x07) }
     }
     #[inline(always)]
@@ -968,63 +968,22 @@ impl SctclkselSel {
         unsafe { core::mem::transmute(self) }
     }
 }
-impl From<u8> for SctclkselSel {
+impl From<u8> for Sctclksel {
     #[inline(always)]
-    fn from(val: u8) -> SctclkselSel {
-        SctclkselSel::from_bits(val)
+    fn from(val: u8) -> Sctclksel {
+        Sctclksel::from_bits(val)
     }
 }
-impl From<SctclkselSel> for u8 {
+impl From<Sctclksel> for u8 {
     #[inline(always)]
-    fn from(val: SctclkselSel) -> u8 {
-        SctclkselSel::to_bits(val)
-    }
-}
-#[repr(u8)]
-#[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
-#[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum SdioclkselSel {
-    #[doc = "Main clock (main_clk)."]
-    MainClock = 0x0,
-    #[doc = "System PLL output (pll_clk)."]
-    SystemPllOutput = 0x01,
-    #[doc = "USB PLL clock (usb_pll_clk)."]
-    UsbPllClock = 0x02,
-    #[doc = "FRO 96 or 48 MHz (fro_hf)."]
-    FroHf = 0x03,
-    #[doc = "Audio PLL clock (audio_pll_clk)."]
-    AudioPllOutput = 0x04,
-    _RESERVED_5 = 0x05,
-    _RESERVED_6 = 0x06,
-    #[doc = "None, this may be selected in order to reduce power when no output is needed."]
-    None = 0x07,
-}
-impl SdioclkselSel {
-    #[inline(always)]
-    pub const fn from_bits(val: u8) -> SdioclkselSel {
-        unsafe { core::mem::transmute(val & 0x07) }
-    }
-    #[inline(always)]
-    pub const fn to_bits(self) -> u8 {
-        unsafe { core::mem::transmute(self) }
-    }
-}
-impl From<u8> for SdioclkselSel {
-    #[inline(always)]
-    fn from(val: u8) -> SdioclkselSel {
-        SdioclkselSel::from_bits(val)
-    }
-}
-impl From<SdioclkselSel> for u8 {
-    #[inline(always)]
-    fn from(val: SdioclkselSel) -> u8 {
-        SdioclkselSel::to_bits(val)
+    fn from(val: Sctclksel) -> u8 {
+        Sctclksel::to_bits(val)
     }
 }
 #[repr(u8)]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum SpificlkselSel {
+pub enum Sdioclksel {
     #[doc = "Main clock (main_clk)."]
     MainClock = 0x0,
     #[doc = "System PLL output (pll_clk)."]
@@ -1040,9 +999,9 @@ pub enum SpificlkselSel {
     #[doc = "None, this may be selected in order to reduce power when no output is needed."]
     None = 0x07,
 }
-impl SpificlkselSel {
+impl Sdioclksel {
     #[inline(always)]
-    pub const fn from_bits(val: u8) -> SpificlkselSel {
+    pub const fn from_bits(val: u8) -> Sdioclksel {
         unsafe { core::mem::transmute(val & 0x07) }
     }
     #[inline(always)]
@@ -1050,22 +1009,63 @@ impl SpificlkselSel {
         unsafe { core::mem::transmute(self) }
     }
 }
-impl From<u8> for SpificlkselSel {
+impl From<u8> for Sdioclksel {
     #[inline(always)]
-    fn from(val: u8) -> SpificlkselSel {
-        SpificlkselSel::from_bits(val)
+    fn from(val: u8) -> Sdioclksel {
+        Sdioclksel::from_bits(val)
     }
 }
-impl From<SpificlkselSel> for u8 {
+impl From<Sdioclksel> for u8 {
     #[inline(always)]
-    fn from(val: SpificlkselSel) -> u8 {
-        SpificlkselSel::to_bits(val)
+    fn from(val: Sdioclksel) -> u8 {
+        Sdioclksel::to_bits(val)
     }
 }
 #[repr(u8)]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum SyspllclkselSel {
+pub enum Spificlksel {
+    #[doc = "Main clock (main_clk)."]
+    MainClock = 0x0,
+    #[doc = "System PLL output (pll_clk)."]
+    SystemPllOutput = 0x01,
+    #[doc = "USB PLL clock (usb_pll_clk)."]
+    UsbPllOutput = 0x02,
+    #[doc = "FRO 96 or 48 MHz (fro_hf)."]
+    FroHf = 0x03,
+    #[doc = "Audio PLL clock (audio_pll_clk)."]
+    AudioPllOutput = 0x04,
+    _RESERVED_5 = 0x05,
+    _RESERVED_6 = 0x06,
+    #[doc = "None, this may be selected in order to reduce power when no output is needed."]
+    None = 0x07,
+}
+impl Spificlksel {
+    #[inline(always)]
+    pub const fn from_bits(val: u8) -> Spificlksel {
+        unsafe { core::mem::transmute(val & 0x07) }
+    }
+    #[inline(always)]
+    pub const fn to_bits(self) -> u8 {
+        unsafe { core::mem::transmute(self) }
+    }
+}
+impl From<u8> for Spificlksel {
+    #[inline(always)]
+    fn from(val: u8) -> Spificlksel {
+        Spificlksel::from_bits(val)
+    }
+}
+impl From<Spificlksel> for u8 {
+    #[inline(always)]
+    fn from(val: Spificlksel) -> u8 {
+        Spificlksel::to_bits(val)
+    }
+}
+#[repr(u8)]
+#[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+#[cfg_attr(feature = "defmt", derive(defmt::Format))]
+pub enum Syspllclksel {
     #[doc = "FRO 12 MHz (fro_12m)."]
     Fro12Mhz = 0x0,
     #[doc = "CLKIN (clk_in)."]
@@ -1080,9 +1080,9 @@ pub enum SyspllclkselSel {
     #[doc = "None, this may be selected in order to reduce power when no output is needed."]
     None = 0x07,
 }
-impl SyspllclkselSel {
+impl Syspllclksel {
     #[inline(always)]
-    pub const fn from_bits(val: u8) -> SyspllclkselSel {
+    pub const fn from_bits(val: u8) -> Syspllclksel {
         unsafe { core::mem::transmute(val & 0x07) }
     }
     #[inline(always)]
@@ -1090,16 +1090,16 @@ impl SyspllclkselSel {
         unsafe { core::mem::transmute(self) }
     }
 }
-impl From<u8> for SyspllclkselSel {
+impl From<u8> for Syspllclksel {
     #[inline(always)]
-    fn from(val: u8) -> SyspllclkselSel {
-        SyspllclkselSel::from_bits(val)
+    fn from(val: u8) -> Syspllclksel {
+        Syspllclksel::from_bits(val)
     }
 }
-impl From<SyspllclkselSel> for u8 {
+impl From<Syspllclksel> for u8 {
     #[inline(always)]
-    fn from(val: SyspllclkselSel) -> u8 {
-        SyspllclkselSel::to_bits(val)
+    fn from(val: Syspllclksel) -> u8 {
+        Syspllclksel::to_bits(val)
     }
 }
 #[repr(u8)]
@@ -1198,13 +1198,13 @@ impl From<Sysrst> for u8 {
 #[repr(u8)]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum Usb0clkselSel {
+pub enum Usb0clksel {
     #[doc = "FRO 96 or 48 MHz (fro_hf)."]
     FroHf = 0x0,
     #[doc = "System PLL output (pll_clk)."]
     SystemPllOutput = 0x01,
     #[doc = "USB PLL clock (usb_pll_clk)."]
-    UsbPllClock = 0x02,
+    UsbPllOutput = 0x02,
     _RESERVED_3 = 0x03,
     _RESERVED_4 = 0x04,
     _RESERVED_5 = 0x05,
@@ -1212,9 +1212,9 @@ pub enum Usb0clkselSel {
     #[doc = "None, this may be selected in order to reduce power when no output is needed."]
     None = 0x07,
 }
-impl Usb0clkselSel {
+impl Usb0clksel {
     #[inline(always)]
-    pub const fn from_bits(val: u8) -> Usb0clkselSel {
+    pub const fn from_bits(val: u8) -> Usb0clksel {
         unsafe { core::mem::transmute(val & 0x07) }
     }
     #[inline(always)]
@@ -1222,28 +1222,28 @@ impl Usb0clkselSel {
         unsafe { core::mem::transmute(self) }
     }
 }
-impl From<u8> for Usb0clkselSel {
+impl From<u8> for Usb0clksel {
     #[inline(always)]
-    fn from(val: u8) -> Usb0clkselSel {
-        Usb0clkselSel::from_bits(val)
+    fn from(val: u8) -> Usb0clksel {
+        Usb0clksel::from_bits(val)
     }
 }
-impl From<Usb0clkselSel> for u8 {
+impl From<Usb0clksel> for u8 {
     #[inline(always)]
-    fn from(val: Usb0clkselSel) -> u8 {
-        Usb0clkselSel::to_bits(val)
+    fn from(val: Usb0clksel) -> u8 {
+        Usb0clksel::to_bits(val)
     }
 }
 #[repr(u8)]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum Usb1clkselSel {
+pub enum Usb1clksel {
     #[doc = "Main clock (main_clk)."]
     MainClock = 0x0,
     #[doc = "System PLL output (pll_clk)."]
     SystemPllOutput = 0x01,
     #[doc = "USB PLL clock (usb_pll_clk)."]
-    UsbPllClock = 0x02,
+    UsbPllOutput = 0x02,
     _RESERVED_3 = 0x03,
     _RESERVED_4 = 0x04,
     _RESERVED_5 = 0x05,
@@ -1251,9 +1251,9 @@ pub enum Usb1clkselSel {
     #[doc = "None, this may be selected in order to reduce power when no output is needed."]
     None = 0x07,
 }
-impl Usb1clkselSel {
+impl Usb1clksel {
     #[inline(always)]
-    pub const fn from_bits(val: u8) -> Usb1clkselSel {
+    pub const fn from_bits(val: u8) -> Usb1clksel {
         unsafe { core::mem::transmute(val & 0x07) }
     }
     #[inline(always)]
@@ -1261,16 +1261,16 @@ impl Usb1clkselSel {
         unsafe { core::mem::transmute(self) }
     }
 }
-impl From<u8> for Usb1clkselSel {
+impl From<u8> for Usb1clksel {
     #[inline(always)]
-    fn from(val: u8) -> Usb1clkselSel {
-        Usb1clkselSel::from_bits(val)
+    fn from(val: u8) -> Usb1clksel {
+        Usb1clksel::from_bits(val)
     }
 }
-impl From<Usb1clkselSel> for u8 {
+impl From<Usb1clksel> for u8 {
     #[inline(always)]
-    fn from(val: Usb1clkselSel) -> u8 {
-        Usb1clkselSel::to_bits(val)
+    fn from(val: Usb1clksel) -> u8 {
+        Usb1clksel::to_bits(val)
     }
 }
 #[repr(u8)]
