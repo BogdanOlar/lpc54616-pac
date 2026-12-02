@@ -174,6 +174,60 @@ transforms:
           bit_size: 2
           enum: can::vals::DebugMessageStatus
 
+  # One bit per Rx/Tx buffer: field arrays named as in the Bosch manual.
+  - !Add
+      ir:
+        fieldset/can::regs::Ndat:
+          description: New data flags, one bit per Rx buffer.
+          fields:
+            - { name: nd, description: New data., bit_offset: 0, bit_size: 1, array: { len: 32, stride: 1 } }
+        fieldset/can::regs::Txbrp:
+          description: Tx buffer request pending, one bit per Tx buffer.
+          fields:
+            - { name: trp, description: Transmission request pending., bit_offset: 0, bit_size: 1, array: { len: 32, stride: 1 } }
+        fieldset/can::regs::Txbar:
+          description: Tx buffer add request, one bit per Tx buffer.
+          fields:
+            - { name: ar, description: Add request., bit_offset: 0, bit_size: 1, array: { len: 32, stride: 1 } }
+        fieldset/can::regs::Txbcr:
+          description: Tx buffer cancellation request, one bit per Tx buffer.
+          fields:
+            - { name: cr, description: Cancellation request., bit_offset: 0, bit_size: 1, array: { len: 32, stride: 1 } }
+        fieldset/can::regs::Txbto:
+          description: Tx buffer transmission occurred, one bit per Tx buffer.
+          fields:
+            - { name: to, description: Transmission occurred., bit_offset: 0, bit_size: 1, array: { len: 32, stride: 1 } }
+        fieldset/can::regs::Txbcf:
+          description: Tx buffer cancellation finished, one bit per Tx buffer.
+          fields:
+            - { name: cf, description: Cancellation finished., bit_offset: 0, bit_size: 1, array: { len: 32, stride: 1 } }
+        fieldset/can::regs::Txbtie:
+          description: Tx buffer transmission interrupt enable, one bit per Tx buffer.
+          fields:
+            - { name: tie, description: Transmission interrupt enable., bit_offset: 0, bit_size: 1, array: { len: 32, stride: 1 } }
+        fieldset/can::regs::Txbcie:
+          description: Tx buffer cancellation finished interrupt enable, one bit per Tx buffer.
+          fields:
+            - { name: cfie, description: Cancellation finished interrupt enable., bit_offset: 0, bit_size: 1, array: { len: 32, stride: 1 } }
+  - !ModifyRegisters { blocks: can::Can, registers: txbrp, fieldset: can::regs::Txbrp }
+  - !ModifyRegisters { blocks: can::Can, registers: txbar, fieldset: can::regs::Txbar }
+  - !ModifyRegisters { blocks: can::Can, registers: txbcr, fieldset: can::regs::Txbcr }
+  - !ModifyRegisters { blocks: can::Can, registers: txbto, fieldset: can::regs::Txbto }
+  - !ModifyRegisters { blocks: can::Can, registers: txbcf, fieldset: can::regs::Txbcf }
+  - !ModifyRegisters { blocks: can::Can, registers: txbtie, fieldset: can::regs::Txbtie }
+  - !ModifyRegisters { blocks: can::Can, registers: txbcie, fieldset: can::regs::Txbcie }
+  # NDAT1/NDAT2 -> ndat[2]. Re-added rather than MakeRegisterArray, which would keep "New Data 1." as the
+  # description.
+  - !DeleteRegisters { block: can::Can, from: "ndat[12]" }
+  - !AddRegisters
+      block: can::Can
+      registers:
+        - name: ndat
+          description: New Data. ndat(0) covers Rx buffers 0..31, ndat(1) buffers 32..63.
+          byte_offset: 0x98
+          array: { len: 2, stride: 4 }
+          fieldset: can::regs::Ndat
+  - !MakeFieldArray { fieldsets: can::regs::Ile, from: "eint[01]", to: eint }
   - !Sort
 
   - !DeleteFieldsets

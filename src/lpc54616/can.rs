@@ -129,15 +129,11 @@ impl Can {
     pub const fn hpms(self) -> crate::common::Reg<regs::Hpms, crate::common::R> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x94usize) as _) }
     }
-    #[doc = "New Data 1."]
+    #[doc = "New Data. ndat(0) covers Rx buffers 0..31, ndat(1) buffers 32..63."]
     #[inline(always)]
-    pub const fn ndat1(self) -> crate::common::Reg<u32, crate::common::RW> {
-        unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x98usize) as _) }
-    }
-    #[doc = "New Data 2."]
-    #[inline(always)]
-    pub const fn ndat2(self) -> crate::common::Reg<u32, crate::common::RW> {
-        unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x9cusize) as _) }
+    pub const fn ndat(self, n: usize) -> crate::common::Reg<regs::Ndat, crate::common::RW> {
+        assert!(n < 2usize);
+        unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x98usize + n * 4usize) as _) }
     }
     #[doc = "Rx FIFO 0 Configuration."]
     #[inline(always)]
@@ -196,37 +192,37 @@ impl Can {
     }
     #[doc = "Tx Buffer Request Pending."]
     #[inline(always)]
-    pub const fn txbrp(self) -> crate::common::Reg<u32, crate::common::RW> {
+    pub const fn txbrp(self) -> crate::common::Reg<regs::Txbrp, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xccusize) as _) }
     }
     #[doc = "Tx Buffer Add Request."]
     #[inline(always)]
-    pub const fn txbar(self) -> crate::common::Reg<u32, crate::common::RW> {
+    pub const fn txbar(self) -> crate::common::Reg<regs::Txbar, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xd0usize) as _) }
     }
     #[doc = "Tx Buffer Cancellation Request."]
     #[inline(always)]
-    pub const fn txbcr(self) -> crate::common::Reg<u32, crate::common::RW> {
+    pub const fn txbcr(self) -> crate::common::Reg<regs::Txbcr, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xd4usize) as _) }
     }
     #[doc = "Tx Buffer Transmission Occurred."]
     #[inline(always)]
-    pub const fn txbto(self) -> crate::common::Reg<u32, crate::common::RW> {
+    pub const fn txbto(self) -> crate::common::Reg<regs::Txbto, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xd8usize) as _) }
     }
     #[doc = "Tx Buffer Cancellation Finished."]
     #[inline(always)]
-    pub const fn txbcf(self) -> crate::common::Reg<u32, crate::common::RW> {
+    pub const fn txbcf(self) -> crate::common::Reg<regs::Txbcf, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xdcusize) as _) }
     }
     #[doc = "Tx Buffer Transmission Interrupt Enable."]
     #[inline(always)]
-    pub const fn txbtie(self) -> crate::common::Reg<u32, crate::common::RW> {
+    pub const fn txbtie(self) -> crate::common::Reg<regs::Txbtie, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xe0usize) as _) }
     }
     #[doc = "Tx Buffer Cancellation Finished Interrupt Enable."]
     #[inline(always)]
-    pub const fn txbcie(self) -> crate::common::Reg<u32, crate::common::RW> {
+    pub const fn txbcie(self) -> crate::common::Reg<regs::Txbcie, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xe4usize) as _) }
     }
     #[doc = "Tx Event FIFO Configuration."]

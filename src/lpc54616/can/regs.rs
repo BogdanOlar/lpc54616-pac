@@ -1156,26 +1156,18 @@ impl Ile {
     #[doc = "Enable interrupt line 0."]
     #[must_use]
     #[inline(always)]
-    pub const fn eint0(&self) -> bool {
-        let val = (self.0 >> 0usize) & 0x01;
+    pub const fn eint(&self, n: usize) -> bool {
+        assert!(n < 2usize);
+        let offs = 0usize + n * 1usize;
+        let val = (self.0 >> offs) & 0x01;
         val != 0
     }
     #[doc = "Enable interrupt line 0."]
     #[inline(always)]
-    pub const fn set_eint0(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
-    }
-    #[doc = "Enable interrupt line 1."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn eint1(&self) -> bool {
-        let val = (self.0 >> 1usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Enable interrupt line 1."]
-    #[inline(always)]
-    pub const fn set_eint1(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+    pub const fn set_eint(&mut self, n: usize, val: bool) {
+        assert!(n < 2usize);
+        let offs = 0usize + n * 1usize;
+        self.0 = (self.0 & !(0x01 << offs)) | (((val as u32) & 0x01) << offs);
     }
 }
 impl Default for Ile {
@@ -1187,8 +1179,8 @@ impl Default for Ile {
 impl core::fmt::Debug for Ile {
     fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
         f.debug_struct("Ile")
-            .field("eint0", &self.eint0())
-            .field("eint1", &self.eint1())
+            .field("eint[0]", &self.eint(0usize))
+            .field("eint[1]", &self.eint(1usize))
             .finish()
     }
 }
@@ -1197,9 +1189,9 @@ impl defmt::Format for Ile {
     fn format(&self, f: defmt::Formatter) {
         defmt::write!(
             f,
-            "Ile {{ eint0: {=bool:?}, eint1: {=bool:?} }}",
-            self.eint0(),
-            self.eint1()
+            "Ile {{ eint[0]: {=bool:?}, eint[1]: {=bool:?} }}",
+            self.eint(0usize),
+            self.eint(1usize)
         )
     }
 }
@@ -2147,6 +2139,78 @@ impl defmt::Format for Nbtp {
             self.nbrp(),
             self.nsjw()
         )
+    }
+}
+#[doc = "New data flags, one bit per Rx buffer."]
+#[repr(transparent)]
+#[derive(Copy, Clone, Eq, PartialEq)]
+pub struct Ndat(pub u32);
+impl Ndat {
+    #[doc = "New data."]
+    #[must_use]
+    #[inline(always)]
+    pub const fn nd(&self, n: usize) -> bool {
+        assert!(n < 32usize);
+        let offs = 0usize + n * 1usize;
+        let val = (self.0 >> offs) & 0x01;
+        val != 0
+    }
+    #[doc = "New data."]
+    #[inline(always)]
+    pub const fn set_nd(&mut self, n: usize, val: bool) {
+        assert!(n < 32usize);
+        let offs = 0usize + n * 1usize;
+        self.0 = (self.0 & !(0x01 << offs)) | (((val as u32) & 0x01) << offs);
+    }
+}
+impl Default for Ndat {
+    #[inline(always)]
+    fn default() -> Ndat {
+        Ndat(0)
+    }
+}
+impl core::fmt::Debug for Ndat {
+    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+        f.debug_struct("Ndat")
+            .field("nd[0]", &self.nd(0usize))
+            .field("nd[1]", &self.nd(1usize))
+            .field("nd[2]", &self.nd(2usize))
+            .field("nd[3]", &self.nd(3usize))
+            .field("nd[4]", &self.nd(4usize))
+            .field("nd[5]", &self.nd(5usize))
+            .field("nd[6]", &self.nd(6usize))
+            .field("nd[7]", &self.nd(7usize))
+            .field("nd[8]", &self.nd(8usize))
+            .field("nd[9]", &self.nd(9usize))
+            .field("nd[10]", &self.nd(10usize))
+            .field("nd[11]", &self.nd(11usize))
+            .field("nd[12]", &self.nd(12usize))
+            .field("nd[13]", &self.nd(13usize))
+            .field("nd[14]", &self.nd(14usize))
+            .field("nd[15]", &self.nd(15usize))
+            .field("nd[16]", &self.nd(16usize))
+            .field("nd[17]", &self.nd(17usize))
+            .field("nd[18]", &self.nd(18usize))
+            .field("nd[19]", &self.nd(19usize))
+            .field("nd[20]", &self.nd(20usize))
+            .field("nd[21]", &self.nd(21usize))
+            .field("nd[22]", &self.nd(22usize))
+            .field("nd[23]", &self.nd(23usize))
+            .field("nd[24]", &self.nd(24usize))
+            .field("nd[25]", &self.nd(25usize))
+            .field("nd[26]", &self.nd(26usize))
+            .field("nd[27]", &self.nd(27usize))
+            .field("nd[28]", &self.nd(28usize))
+            .field("nd[29]", &self.nd(29usize))
+            .field("nd[30]", &self.nd(30usize))
+            .field("nd[31]", &self.nd(31usize))
+            .finish()
+    }
+}
+#[cfg(feature = "defmt")]
+impl defmt::Format for Ndat {
+    fn format(&self, f: defmt::Formatter) {
+        defmt :: write ! (f , "Ndat {{ nd[0]: {=bool:?}, nd[1]: {=bool:?}, nd[2]: {=bool:?}, nd[3]: {=bool:?}, nd[4]: {=bool:?}, nd[5]: {=bool:?}, nd[6]: {=bool:?}, nd[7]: {=bool:?}, nd[8]: {=bool:?}, nd[9]: {=bool:?}, nd[10]: {=bool:?}, nd[11]: {=bool:?}, nd[12]: {=bool:?}, nd[13]: {=bool:?}, nd[14]: {=bool:?}, nd[15]: {=bool:?}, nd[16]: {=bool:?}, nd[17]: {=bool:?}, nd[18]: {=bool:?}, nd[19]: {=bool:?}, nd[20]: {=bool:?}, nd[21]: {=bool:?}, nd[22]: {=bool:?}, nd[23]: {=bool:?}, nd[24]: {=bool:?}, nd[25]: {=bool:?}, nd[26]: {=bool:?}, nd[27]: {=bool:?}, nd[28]: {=bool:?}, nd[29]: {=bool:?}, nd[30]: {=bool:?}, nd[31]: {=bool:?} }}" , self . nd (0usize) , self . nd (1usize) , self . nd (2usize) , self . nd (3usize) , self . nd (4usize) , self . nd (5usize) , self . nd (6usize) , self . nd (7usize) , self . nd (8usize) , self . nd (9usize) , self . nd (10usize) , self . nd (11usize) , self . nd (12usize) , self . nd (13usize) , self . nd (14usize) , self . nd (15usize) , self . nd (16usize) , self . nd (17usize) , self . nd (18usize) , self . nd (19usize) , self . nd (20usize) , self . nd (21usize) , self . nd (22usize) , self . nd (23usize) , self . nd (24usize) , self . nd (25usize) , self . nd (26usize) , self . nd (27usize) , self . nd (28usize) , self . nd (29usize) , self . nd (30usize) , self . nd (31usize))
     }
 }
 #[doc = "Protocol Status Register."]
@@ -3220,6 +3284,78 @@ impl defmt::Format for Tscv {
         defmt::write!(f, "Tscv {{ tsc: {=u16:?} }}", self.tsc())
     }
 }
+#[doc = "Tx buffer add request, one bit per Tx buffer."]
+#[repr(transparent)]
+#[derive(Copy, Clone, Eq, PartialEq)]
+pub struct Txbar(pub u32);
+impl Txbar {
+    #[doc = "Add request."]
+    #[must_use]
+    #[inline(always)]
+    pub const fn ar(&self, n: usize) -> bool {
+        assert!(n < 32usize);
+        let offs = 0usize + n * 1usize;
+        let val = (self.0 >> offs) & 0x01;
+        val != 0
+    }
+    #[doc = "Add request."]
+    #[inline(always)]
+    pub const fn set_ar(&mut self, n: usize, val: bool) {
+        assert!(n < 32usize);
+        let offs = 0usize + n * 1usize;
+        self.0 = (self.0 & !(0x01 << offs)) | (((val as u32) & 0x01) << offs);
+    }
+}
+impl Default for Txbar {
+    #[inline(always)]
+    fn default() -> Txbar {
+        Txbar(0)
+    }
+}
+impl core::fmt::Debug for Txbar {
+    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+        f.debug_struct("Txbar")
+            .field("ar[0]", &self.ar(0usize))
+            .field("ar[1]", &self.ar(1usize))
+            .field("ar[2]", &self.ar(2usize))
+            .field("ar[3]", &self.ar(3usize))
+            .field("ar[4]", &self.ar(4usize))
+            .field("ar[5]", &self.ar(5usize))
+            .field("ar[6]", &self.ar(6usize))
+            .field("ar[7]", &self.ar(7usize))
+            .field("ar[8]", &self.ar(8usize))
+            .field("ar[9]", &self.ar(9usize))
+            .field("ar[10]", &self.ar(10usize))
+            .field("ar[11]", &self.ar(11usize))
+            .field("ar[12]", &self.ar(12usize))
+            .field("ar[13]", &self.ar(13usize))
+            .field("ar[14]", &self.ar(14usize))
+            .field("ar[15]", &self.ar(15usize))
+            .field("ar[16]", &self.ar(16usize))
+            .field("ar[17]", &self.ar(17usize))
+            .field("ar[18]", &self.ar(18usize))
+            .field("ar[19]", &self.ar(19usize))
+            .field("ar[20]", &self.ar(20usize))
+            .field("ar[21]", &self.ar(21usize))
+            .field("ar[22]", &self.ar(22usize))
+            .field("ar[23]", &self.ar(23usize))
+            .field("ar[24]", &self.ar(24usize))
+            .field("ar[25]", &self.ar(25usize))
+            .field("ar[26]", &self.ar(26usize))
+            .field("ar[27]", &self.ar(27usize))
+            .field("ar[28]", &self.ar(28usize))
+            .field("ar[29]", &self.ar(29usize))
+            .field("ar[30]", &self.ar(30usize))
+            .field("ar[31]", &self.ar(31usize))
+            .finish()
+    }
+}
+#[cfg(feature = "defmt")]
+impl defmt::Format for Txbar {
+    fn format(&self, f: defmt::Formatter) {
+        defmt :: write ! (f , "Txbar {{ ar[0]: {=bool:?}, ar[1]: {=bool:?}, ar[2]: {=bool:?}, ar[3]: {=bool:?}, ar[4]: {=bool:?}, ar[5]: {=bool:?}, ar[6]: {=bool:?}, ar[7]: {=bool:?}, ar[8]: {=bool:?}, ar[9]: {=bool:?}, ar[10]: {=bool:?}, ar[11]: {=bool:?}, ar[12]: {=bool:?}, ar[13]: {=bool:?}, ar[14]: {=bool:?}, ar[15]: {=bool:?}, ar[16]: {=bool:?}, ar[17]: {=bool:?}, ar[18]: {=bool:?}, ar[19]: {=bool:?}, ar[20]: {=bool:?}, ar[21]: {=bool:?}, ar[22]: {=bool:?}, ar[23]: {=bool:?}, ar[24]: {=bool:?}, ar[25]: {=bool:?}, ar[26]: {=bool:?}, ar[27]: {=bool:?}, ar[28]: {=bool:?}, ar[29]: {=bool:?}, ar[30]: {=bool:?}, ar[31]: {=bool:?} }}" , self . ar (0usize) , self . ar (1usize) , self . ar (2usize) , self . ar (3usize) , self . ar (4usize) , self . ar (5usize) , self . ar (6usize) , self . ar (7usize) , self . ar (8usize) , self . ar (9usize) , self . ar (10usize) , self . ar (11usize) , self . ar (12usize) , self . ar (13usize) , self . ar (14usize) , self . ar (15usize) , self . ar (16usize) , self . ar (17usize) , self . ar (18usize) , self . ar (19usize) , self . ar (20usize) , self . ar (21usize) , self . ar (22usize) , self . ar (23usize) , self . ar (24usize) , self . ar (25usize) , self . ar (26usize) , self . ar (27usize) , self . ar (28usize) , self . ar (29usize) , self . ar (30usize) , self . ar (31usize))
+    }
+}
 #[doc = "Tx Buffer Configuration."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
@@ -3301,6 +3437,438 @@ impl defmt::Format for Txbc {
             self.tfqs(),
             self.tfqm()
         )
+    }
+}
+#[doc = "Tx buffer cancellation finished, one bit per Tx buffer."]
+#[repr(transparent)]
+#[derive(Copy, Clone, Eq, PartialEq)]
+pub struct Txbcf(pub u32);
+impl Txbcf {
+    #[doc = "Cancellation finished."]
+    #[must_use]
+    #[inline(always)]
+    pub const fn cf(&self, n: usize) -> bool {
+        assert!(n < 32usize);
+        let offs = 0usize + n * 1usize;
+        let val = (self.0 >> offs) & 0x01;
+        val != 0
+    }
+    #[doc = "Cancellation finished."]
+    #[inline(always)]
+    pub const fn set_cf(&mut self, n: usize, val: bool) {
+        assert!(n < 32usize);
+        let offs = 0usize + n * 1usize;
+        self.0 = (self.0 & !(0x01 << offs)) | (((val as u32) & 0x01) << offs);
+    }
+}
+impl Default for Txbcf {
+    #[inline(always)]
+    fn default() -> Txbcf {
+        Txbcf(0)
+    }
+}
+impl core::fmt::Debug for Txbcf {
+    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+        f.debug_struct("Txbcf")
+            .field("cf[0]", &self.cf(0usize))
+            .field("cf[1]", &self.cf(1usize))
+            .field("cf[2]", &self.cf(2usize))
+            .field("cf[3]", &self.cf(3usize))
+            .field("cf[4]", &self.cf(4usize))
+            .field("cf[5]", &self.cf(5usize))
+            .field("cf[6]", &self.cf(6usize))
+            .field("cf[7]", &self.cf(7usize))
+            .field("cf[8]", &self.cf(8usize))
+            .field("cf[9]", &self.cf(9usize))
+            .field("cf[10]", &self.cf(10usize))
+            .field("cf[11]", &self.cf(11usize))
+            .field("cf[12]", &self.cf(12usize))
+            .field("cf[13]", &self.cf(13usize))
+            .field("cf[14]", &self.cf(14usize))
+            .field("cf[15]", &self.cf(15usize))
+            .field("cf[16]", &self.cf(16usize))
+            .field("cf[17]", &self.cf(17usize))
+            .field("cf[18]", &self.cf(18usize))
+            .field("cf[19]", &self.cf(19usize))
+            .field("cf[20]", &self.cf(20usize))
+            .field("cf[21]", &self.cf(21usize))
+            .field("cf[22]", &self.cf(22usize))
+            .field("cf[23]", &self.cf(23usize))
+            .field("cf[24]", &self.cf(24usize))
+            .field("cf[25]", &self.cf(25usize))
+            .field("cf[26]", &self.cf(26usize))
+            .field("cf[27]", &self.cf(27usize))
+            .field("cf[28]", &self.cf(28usize))
+            .field("cf[29]", &self.cf(29usize))
+            .field("cf[30]", &self.cf(30usize))
+            .field("cf[31]", &self.cf(31usize))
+            .finish()
+    }
+}
+#[cfg(feature = "defmt")]
+impl defmt::Format for Txbcf {
+    fn format(&self, f: defmt::Formatter) {
+        defmt :: write ! (f , "Txbcf {{ cf[0]: {=bool:?}, cf[1]: {=bool:?}, cf[2]: {=bool:?}, cf[3]: {=bool:?}, cf[4]: {=bool:?}, cf[5]: {=bool:?}, cf[6]: {=bool:?}, cf[7]: {=bool:?}, cf[8]: {=bool:?}, cf[9]: {=bool:?}, cf[10]: {=bool:?}, cf[11]: {=bool:?}, cf[12]: {=bool:?}, cf[13]: {=bool:?}, cf[14]: {=bool:?}, cf[15]: {=bool:?}, cf[16]: {=bool:?}, cf[17]: {=bool:?}, cf[18]: {=bool:?}, cf[19]: {=bool:?}, cf[20]: {=bool:?}, cf[21]: {=bool:?}, cf[22]: {=bool:?}, cf[23]: {=bool:?}, cf[24]: {=bool:?}, cf[25]: {=bool:?}, cf[26]: {=bool:?}, cf[27]: {=bool:?}, cf[28]: {=bool:?}, cf[29]: {=bool:?}, cf[30]: {=bool:?}, cf[31]: {=bool:?} }}" , self . cf (0usize) , self . cf (1usize) , self . cf (2usize) , self . cf (3usize) , self . cf (4usize) , self . cf (5usize) , self . cf (6usize) , self . cf (7usize) , self . cf (8usize) , self . cf (9usize) , self . cf (10usize) , self . cf (11usize) , self . cf (12usize) , self . cf (13usize) , self . cf (14usize) , self . cf (15usize) , self . cf (16usize) , self . cf (17usize) , self . cf (18usize) , self . cf (19usize) , self . cf (20usize) , self . cf (21usize) , self . cf (22usize) , self . cf (23usize) , self . cf (24usize) , self . cf (25usize) , self . cf (26usize) , self . cf (27usize) , self . cf (28usize) , self . cf (29usize) , self . cf (30usize) , self . cf (31usize))
+    }
+}
+#[doc = "Tx buffer cancellation finished interrupt enable, one bit per Tx buffer."]
+#[repr(transparent)]
+#[derive(Copy, Clone, Eq, PartialEq)]
+pub struct Txbcie(pub u32);
+impl Txbcie {
+    #[doc = "Cancellation finished interrupt enable."]
+    #[must_use]
+    #[inline(always)]
+    pub const fn cfie(&self, n: usize) -> bool {
+        assert!(n < 32usize);
+        let offs = 0usize + n * 1usize;
+        let val = (self.0 >> offs) & 0x01;
+        val != 0
+    }
+    #[doc = "Cancellation finished interrupt enable."]
+    #[inline(always)]
+    pub const fn set_cfie(&mut self, n: usize, val: bool) {
+        assert!(n < 32usize);
+        let offs = 0usize + n * 1usize;
+        self.0 = (self.0 & !(0x01 << offs)) | (((val as u32) & 0x01) << offs);
+    }
+}
+impl Default for Txbcie {
+    #[inline(always)]
+    fn default() -> Txbcie {
+        Txbcie(0)
+    }
+}
+impl core::fmt::Debug for Txbcie {
+    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+        f.debug_struct("Txbcie")
+            .field("cfie[0]", &self.cfie(0usize))
+            .field("cfie[1]", &self.cfie(1usize))
+            .field("cfie[2]", &self.cfie(2usize))
+            .field("cfie[3]", &self.cfie(3usize))
+            .field("cfie[4]", &self.cfie(4usize))
+            .field("cfie[5]", &self.cfie(5usize))
+            .field("cfie[6]", &self.cfie(6usize))
+            .field("cfie[7]", &self.cfie(7usize))
+            .field("cfie[8]", &self.cfie(8usize))
+            .field("cfie[9]", &self.cfie(9usize))
+            .field("cfie[10]", &self.cfie(10usize))
+            .field("cfie[11]", &self.cfie(11usize))
+            .field("cfie[12]", &self.cfie(12usize))
+            .field("cfie[13]", &self.cfie(13usize))
+            .field("cfie[14]", &self.cfie(14usize))
+            .field("cfie[15]", &self.cfie(15usize))
+            .field("cfie[16]", &self.cfie(16usize))
+            .field("cfie[17]", &self.cfie(17usize))
+            .field("cfie[18]", &self.cfie(18usize))
+            .field("cfie[19]", &self.cfie(19usize))
+            .field("cfie[20]", &self.cfie(20usize))
+            .field("cfie[21]", &self.cfie(21usize))
+            .field("cfie[22]", &self.cfie(22usize))
+            .field("cfie[23]", &self.cfie(23usize))
+            .field("cfie[24]", &self.cfie(24usize))
+            .field("cfie[25]", &self.cfie(25usize))
+            .field("cfie[26]", &self.cfie(26usize))
+            .field("cfie[27]", &self.cfie(27usize))
+            .field("cfie[28]", &self.cfie(28usize))
+            .field("cfie[29]", &self.cfie(29usize))
+            .field("cfie[30]", &self.cfie(30usize))
+            .field("cfie[31]", &self.cfie(31usize))
+            .finish()
+    }
+}
+#[cfg(feature = "defmt")]
+impl defmt::Format for Txbcie {
+    fn format(&self, f: defmt::Formatter) {
+        defmt :: write ! (f , "Txbcie {{ cfie[0]: {=bool:?}, cfie[1]: {=bool:?}, cfie[2]: {=bool:?}, cfie[3]: {=bool:?}, cfie[4]: {=bool:?}, cfie[5]: {=bool:?}, cfie[6]: {=bool:?}, cfie[7]: {=bool:?}, cfie[8]: {=bool:?}, cfie[9]: {=bool:?}, cfie[10]: {=bool:?}, cfie[11]: {=bool:?}, cfie[12]: {=bool:?}, cfie[13]: {=bool:?}, cfie[14]: {=bool:?}, cfie[15]: {=bool:?}, cfie[16]: {=bool:?}, cfie[17]: {=bool:?}, cfie[18]: {=bool:?}, cfie[19]: {=bool:?}, cfie[20]: {=bool:?}, cfie[21]: {=bool:?}, cfie[22]: {=bool:?}, cfie[23]: {=bool:?}, cfie[24]: {=bool:?}, cfie[25]: {=bool:?}, cfie[26]: {=bool:?}, cfie[27]: {=bool:?}, cfie[28]: {=bool:?}, cfie[29]: {=bool:?}, cfie[30]: {=bool:?}, cfie[31]: {=bool:?} }}" , self . cfie (0usize) , self . cfie (1usize) , self . cfie (2usize) , self . cfie (3usize) , self . cfie (4usize) , self . cfie (5usize) , self . cfie (6usize) , self . cfie (7usize) , self . cfie (8usize) , self . cfie (9usize) , self . cfie (10usize) , self . cfie (11usize) , self . cfie (12usize) , self . cfie (13usize) , self . cfie (14usize) , self . cfie (15usize) , self . cfie (16usize) , self . cfie (17usize) , self . cfie (18usize) , self . cfie (19usize) , self . cfie (20usize) , self . cfie (21usize) , self . cfie (22usize) , self . cfie (23usize) , self . cfie (24usize) , self . cfie (25usize) , self . cfie (26usize) , self . cfie (27usize) , self . cfie (28usize) , self . cfie (29usize) , self . cfie (30usize) , self . cfie (31usize))
+    }
+}
+#[doc = "Tx buffer cancellation request, one bit per Tx buffer."]
+#[repr(transparent)]
+#[derive(Copy, Clone, Eq, PartialEq)]
+pub struct Txbcr(pub u32);
+impl Txbcr {
+    #[doc = "Cancellation request."]
+    #[must_use]
+    #[inline(always)]
+    pub const fn cr(&self, n: usize) -> bool {
+        assert!(n < 32usize);
+        let offs = 0usize + n * 1usize;
+        let val = (self.0 >> offs) & 0x01;
+        val != 0
+    }
+    #[doc = "Cancellation request."]
+    #[inline(always)]
+    pub const fn set_cr(&mut self, n: usize, val: bool) {
+        assert!(n < 32usize);
+        let offs = 0usize + n * 1usize;
+        self.0 = (self.0 & !(0x01 << offs)) | (((val as u32) & 0x01) << offs);
+    }
+}
+impl Default for Txbcr {
+    #[inline(always)]
+    fn default() -> Txbcr {
+        Txbcr(0)
+    }
+}
+impl core::fmt::Debug for Txbcr {
+    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+        f.debug_struct("Txbcr")
+            .field("cr[0]", &self.cr(0usize))
+            .field("cr[1]", &self.cr(1usize))
+            .field("cr[2]", &self.cr(2usize))
+            .field("cr[3]", &self.cr(3usize))
+            .field("cr[4]", &self.cr(4usize))
+            .field("cr[5]", &self.cr(5usize))
+            .field("cr[6]", &self.cr(6usize))
+            .field("cr[7]", &self.cr(7usize))
+            .field("cr[8]", &self.cr(8usize))
+            .field("cr[9]", &self.cr(9usize))
+            .field("cr[10]", &self.cr(10usize))
+            .field("cr[11]", &self.cr(11usize))
+            .field("cr[12]", &self.cr(12usize))
+            .field("cr[13]", &self.cr(13usize))
+            .field("cr[14]", &self.cr(14usize))
+            .field("cr[15]", &self.cr(15usize))
+            .field("cr[16]", &self.cr(16usize))
+            .field("cr[17]", &self.cr(17usize))
+            .field("cr[18]", &self.cr(18usize))
+            .field("cr[19]", &self.cr(19usize))
+            .field("cr[20]", &self.cr(20usize))
+            .field("cr[21]", &self.cr(21usize))
+            .field("cr[22]", &self.cr(22usize))
+            .field("cr[23]", &self.cr(23usize))
+            .field("cr[24]", &self.cr(24usize))
+            .field("cr[25]", &self.cr(25usize))
+            .field("cr[26]", &self.cr(26usize))
+            .field("cr[27]", &self.cr(27usize))
+            .field("cr[28]", &self.cr(28usize))
+            .field("cr[29]", &self.cr(29usize))
+            .field("cr[30]", &self.cr(30usize))
+            .field("cr[31]", &self.cr(31usize))
+            .finish()
+    }
+}
+#[cfg(feature = "defmt")]
+impl defmt::Format for Txbcr {
+    fn format(&self, f: defmt::Formatter) {
+        defmt :: write ! (f , "Txbcr {{ cr[0]: {=bool:?}, cr[1]: {=bool:?}, cr[2]: {=bool:?}, cr[3]: {=bool:?}, cr[4]: {=bool:?}, cr[5]: {=bool:?}, cr[6]: {=bool:?}, cr[7]: {=bool:?}, cr[8]: {=bool:?}, cr[9]: {=bool:?}, cr[10]: {=bool:?}, cr[11]: {=bool:?}, cr[12]: {=bool:?}, cr[13]: {=bool:?}, cr[14]: {=bool:?}, cr[15]: {=bool:?}, cr[16]: {=bool:?}, cr[17]: {=bool:?}, cr[18]: {=bool:?}, cr[19]: {=bool:?}, cr[20]: {=bool:?}, cr[21]: {=bool:?}, cr[22]: {=bool:?}, cr[23]: {=bool:?}, cr[24]: {=bool:?}, cr[25]: {=bool:?}, cr[26]: {=bool:?}, cr[27]: {=bool:?}, cr[28]: {=bool:?}, cr[29]: {=bool:?}, cr[30]: {=bool:?}, cr[31]: {=bool:?} }}" , self . cr (0usize) , self . cr (1usize) , self . cr (2usize) , self . cr (3usize) , self . cr (4usize) , self . cr (5usize) , self . cr (6usize) , self . cr (7usize) , self . cr (8usize) , self . cr (9usize) , self . cr (10usize) , self . cr (11usize) , self . cr (12usize) , self . cr (13usize) , self . cr (14usize) , self . cr (15usize) , self . cr (16usize) , self . cr (17usize) , self . cr (18usize) , self . cr (19usize) , self . cr (20usize) , self . cr (21usize) , self . cr (22usize) , self . cr (23usize) , self . cr (24usize) , self . cr (25usize) , self . cr (26usize) , self . cr (27usize) , self . cr (28usize) , self . cr (29usize) , self . cr (30usize) , self . cr (31usize))
+    }
+}
+#[doc = "Tx buffer request pending, one bit per Tx buffer."]
+#[repr(transparent)]
+#[derive(Copy, Clone, Eq, PartialEq)]
+pub struct Txbrp(pub u32);
+impl Txbrp {
+    #[doc = "Transmission request pending."]
+    #[must_use]
+    #[inline(always)]
+    pub const fn trp(&self, n: usize) -> bool {
+        assert!(n < 32usize);
+        let offs = 0usize + n * 1usize;
+        let val = (self.0 >> offs) & 0x01;
+        val != 0
+    }
+    #[doc = "Transmission request pending."]
+    #[inline(always)]
+    pub const fn set_trp(&mut self, n: usize, val: bool) {
+        assert!(n < 32usize);
+        let offs = 0usize + n * 1usize;
+        self.0 = (self.0 & !(0x01 << offs)) | (((val as u32) & 0x01) << offs);
+    }
+}
+impl Default for Txbrp {
+    #[inline(always)]
+    fn default() -> Txbrp {
+        Txbrp(0)
+    }
+}
+impl core::fmt::Debug for Txbrp {
+    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+        f.debug_struct("Txbrp")
+            .field("trp[0]", &self.trp(0usize))
+            .field("trp[1]", &self.trp(1usize))
+            .field("trp[2]", &self.trp(2usize))
+            .field("trp[3]", &self.trp(3usize))
+            .field("trp[4]", &self.trp(4usize))
+            .field("trp[5]", &self.trp(5usize))
+            .field("trp[6]", &self.trp(6usize))
+            .field("trp[7]", &self.trp(7usize))
+            .field("trp[8]", &self.trp(8usize))
+            .field("trp[9]", &self.trp(9usize))
+            .field("trp[10]", &self.trp(10usize))
+            .field("trp[11]", &self.trp(11usize))
+            .field("trp[12]", &self.trp(12usize))
+            .field("trp[13]", &self.trp(13usize))
+            .field("trp[14]", &self.trp(14usize))
+            .field("trp[15]", &self.trp(15usize))
+            .field("trp[16]", &self.trp(16usize))
+            .field("trp[17]", &self.trp(17usize))
+            .field("trp[18]", &self.trp(18usize))
+            .field("trp[19]", &self.trp(19usize))
+            .field("trp[20]", &self.trp(20usize))
+            .field("trp[21]", &self.trp(21usize))
+            .field("trp[22]", &self.trp(22usize))
+            .field("trp[23]", &self.trp(23usize))
+            .field("trp[24]", &self.trp(24usize))
+            .field("trp[25]", &self.trp(25usize))
+            .field("trp[26]", &self.trp(26usize))
+            .field("trp[27]", &self.trp(27usize))
+            .field("trp[28]", &self.trp(28usize))
+            .field("trp[29]", &self.trp(29usize))
+            .field("trp[30]", &self.trp(30usize))
+            .field("trp[31]", &self.trp(31usize))
+            .finish()
+    }
+}
+#[cfg(feature = "defmt")]
+impl defmt::Format for Txbrp {
+    fn format(&self, f: defmt::Formatter) {
+        defmt :: write ! (f , "Txbrp {{ trp[0]: {=bool:?}, trp[1]: {=bool:?}, trp[2]: {=bool:?}, trp[3]: {=bool:?}, trp[4]: {=bool:?}, trp[5]: {=bool:?}, trp[6]: {=bool:?}, trp[7]: {=bool:?}, trp[8]: {=bool:?}, trp[9]: {=bool:?}, trp[10]: {=bool:?}, trp[11]: {=bool:?}, trp[12]: {=bool:?}, trp[13]: {=bool:?}, trp[14]: {=bool:?}, trp[15]: {=bool:?}, trp[16]: {=bool:?}, trp[17]: {=bool:?}, trp[18]: {=bool:?}, trp[19]: {=bool:?}, trp[20]: {=bool:?}, trp[21]: {=bool:?}, trp[22]: {=bool:?}, trp[23]: {=bool:?}, trp[24]: {=bool:?}, trp[25]: {=bool:?}, trp[26]: {=bool:?}, trp[27]: {=bool:?}, trp[28]: {=bool:?}, trp[29]: {=bool:?}, trp[30]: {=bool:?}, trp[31]: {=bool:?} }}" , self . trp (0usize) , self . trp (1usize) , self . trp (2usize) , self . trp (3usize) , self . trp (4usize) , self . trp (5usize) , self . trp (6usize) , self . trp (7usize) , self . trp (8usize) , self . trp (9usize) , self . trp (10usize) , self . trp (11usize) , self . trp (12usize) , self . trp (13usize) , self . trp (14usize) , self . trp (15usize) , self . trp (16usize) , self . trp (17usize) , self . trp (18usize) , self . trp (19usize) , self . trp (20usize) , self . trp (21usize) , self . trp (22usize) , self . trp (23usize) , self . trp (24usize) , self . trp (25usize) , self . trp (26usize) , self . trp (27usize) , self . trp (28usize) , self . trp (29usize) , self . trp (30usize) , self . trp (31usize))
+    }
+}
+#[doc = "Tx buffer transmission interrupt enable, one bit per Tx buffer."]
+#[repr(transparent)]
+#[derive(Copy, Clone, Eq, PartialEq)]
+pub struct Txbtie(pub u32);
+impl Txbtie {
+    #[doc = "Transmission interrupt enable."]
+    #[must_use]
+    #[inline(always)]
+    pub const fn tie(&self, n: usize) -> bool {
+        assert!(n < 32usize);
+        let offs = 0usize + n * 1usize;
+        let val = (self.0 >> offs) & 0x01;
+        val != 0
+    }
+    #[doc = "Transmission interrupt enable."]
+    #[inline(always)]
+    pub const fn set_tie(&mut self, n: usize, val: bool) {
+        assert!(n < 32usize);
+        let offs = 0usize + n * 1usize;
+        self.0 = (self.0 & !(0x01 << offs)) | (((val as u32) & 0x01) << offs);
+    }
+}
+impl Default for Txbtie {
+    #[inline(always)]
+    fn default() -> Txbtie {
+        Txbtie(0)
+    }
+}
+impl core::fmt::Debug for Txbtie {
+    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+        f.debug_struct("Txbtie")
+            .field("tie[0]", &self.tie(0usize))
+            .field("tie[1]", &self.tie(1usize))
+            .field("tie[2]", &self.tie(2usize))
+            .field("tie[3]", &self.tie(3usize))
+            .field("tie[4]", &self.tie(4usize))
+            .field("tie[5]", &self.tie(5usize))
+            .field("tie[6]", &self.tie(6usize))
+            .field("tie[7]", &self.tie(7usize))
+            .field("tie[8]", &self.tie(8usize))
+            .field("tie[9]", &self.tie(9usize))
+            .field("tie[10]", &self.tie(10usize))
+            .field("tie[11]", &self.tie(11usize))
+            .field("tie[12]", &self.tie(12usize))
+            .field("tie[13]", &self.tie(13usize))
+            .field("tie[14]", &self.tie(14usize))
+            .field("tie[15]", &self.tie(15usize))
+            .field("tie[16]", &self.tie(16usize))
+            .field("tie[17]", &self.tie(17usize))
+            .field("tie[18]", &self.tie(18usize))
+            .field("tie[19]", &self.tie(19usize))
+            .field("tie[20]", &self.tie(20usize))
+            .field("tie[21]", &self.tie(21usize))
+            .field("tie[22]", &self.tie(22usize))
+            .field("tie[23]", &self.tie(23usize))
+            .field("tie[24]", &self.tie(24usize))
+            .field("tie[25]", &self.tie(25usize))
+            .field("tie[26]", &self.tie(26usize))
+            .field("tie[27]", &self.tie(27usize))
+            .field("tie[28]", &self.tie(28usize))
+            .field("tie[29]", &self.tie(29usize))
+            .field("tie[30]", &self.tie(30usize))
+            .field("tie[31]", &self.tie(31usize))
+            .finish()
+    }
+}
+#[cfg(feature = "defmt")]
+impl defmt::Format for Txbtie {
+    fn format(&self, f: defmt::Formatter) {
+        defmt :: write ! (f , "Txbtie {{ tie[0]: {=bool:?}, tie[1]: {=bool:?}, tie[2]: {=bool:?}, tie[3]: {=bool:?}, tie[4]: {=bool:?}, tie[5]: {=bool:?}, tie[6]: {=bool:?}, tie[7]: {=bool:?}, tie[8]: {=bool:?}, tie[9]: {=bool:?}, tie[10]: {=bool:?}, tie[11]: {=bool:?}, tie[12]: {=bool:?}, tie[13]: {=bool:?}, tie[14]: {=bool:?}, tie[15]: {=bool:?}, tie[16]: {=bool:?}, tie[17]: {=bool:?}, tie[18]: {=bool:?}, tie[19]: {=bool:?}, tie[20]: {=bool:?}, tie[21]: {=bool:?}, tie[22]: {=bool:?}, tie[23]: {=bool:?}, tie[24]: {=bool:?}, tie[25]: {=bool:?}, tie[26]: {=bool:?}, tie[27]: {=bool:?}, tie[28]: {=bool:?}, tie[29]: {=bool:?}, tie[30]: {=bool:?}, tie[31]: {=bool:?} }}" , self . tie (0usize) , self . tie (1usize) , self . tie (2usize) , self . tie (3usize) , self . tie (4usize) , self . tie (5usize) , self . tie (6usize) , self . tie (7usize) , self . tie (8usize) , self . tie (9usize) , self . tie (10usize) , self . tie (11usize) , self . tie (12usize) , self . tie (13usize) , self . tie (14usize) , self . tie (15usize) , self . tie (16usize) , self . tie (17usize) , self . tie (18usize) , self . tie (19usize) , self . tie (20usize) , self . tie (21usize) , self . tie (22usize) , self . tie (23usize) , self . tie (24usize) , self . tie (25usize) , self . tie (26usize) , self . tie (27usize) , self . tie (28usize) , self . tie (29usize) , self . tie (30usize) , self . tie (31usize))
+    }
+}
+#[doc = "Tx buffer transmission occurred, one bit per Tx buffer."]
+#[repr(transparent)]
+#[derive(Copy, Clone, Eq, PartialEq)]
+pub struct Txbto(pub u32);
+impl Txbto {
+    #[doc = "Transmission occurred."]
+    #[must_use]
+    #[inline(always)]
+    pub const fn to(&self, n: usize) -> bool {
+        assert!(n < 32usize);
+        let offs = 0usize + n * 1usize;
+        let val = (self.0 >> offs) & 0x01;
+        val != 0
+    }
+    #[doc = "Transmission occurred."]
+    #[inline(always)]
+    pub const fn set_to(&mut self, n: usize, val: bool) {
+        assert!(n < 32usize);
+        let offs = 0usize + n * 1usize;
+        self.0 = (self.0 & !(0x01 << offs)) | (((val as u32) & 0x01) << offs);
+    }
+}
+impl Default for Txbto {
+    #[inline(always)]
+    fn default() -> Txbto {
+        Txbto(0)
+    }
+}
+impl core::fmt::Debug for Txbto {
+    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+        f.debug_struct("Txbto")
+            .field("to[0]", &self.to(0usize))
+            .field("to[1]", &self.to(1usize))
+            .field("to[2]", &self.to(2usize))
+            .field("to[3]", &self.to(3usize))
+            .field("to[4]", &self.to(4usize))
+            .field("to[5]", &self.to(5usize))
+            .field("to[6]", &self.to(6usize))
+            .field("to[7]", &self.to(7usize))
+            .field("to[8]", &self.to(8usize))
+            .field("to[9]", &self.to(9usize))
+            .field("to[10]", &self.to(10usize))
+            .field("to[11]", &self.to(11usize))
+            .field("to[12]", &self.to(12usize))
+            .field("to[13]", &self.to(13usize))
+            .field("to[14]", &self.to(14usize))
+            .field("to[15]", &self.to(15usize))
+            .field("to[16]", &self.to(16usize))
+            .field("to[17]", &self.to(17usize))
+            .field("to[18]", &self.to(18usize))
+            .field("to[19]", &self.to(19usize))
+            .field("to[20]", &self.to(20usize))
+            .field("to[21]", &self.to(21usize))
+            .field("to[22]", &self.to(22usize))
+            .field("to[23]", &self.to(23usize))
+            .field("to[24]", &self.to(24usize))
+            .field("to[25]", &self.to(25usize))
+            .field("to[26]", &self.to(26usize))
+            .field("to[27]", &self.to(27usize))
+            .field("to[28]", &self.to(28usize))
+            .field("to[29]", &self.to(29usize))
+            .field("to[30]", &self.to(30usize))
+            .field("to[31]", &self.to(31usize))
+            .finish()
+    }
+}
+#[cfg(feature = "defmt")]
+impl defmt::Format for Txbto {
+    fn format(&self, f: defmt::Formatter) {
+        defmt :: write ! (f , "Txbto {{ to[0]: {=bool:?}, to[1]: {=bool:?}, to[2]: {=bool:?}, to[3]: {=bool:?}, to[4]: {=bool:?}, to[5]: {=bool:?}, to[6]: {=bool:?}, to[7]: {=bool:?}, to[8]: {=bool:?}, to[9]: {=bool:?}, to[10]: {=bool:?}, to[11]: {=bool:?}, to[12]: {=bool:?}, to[13]: {=bool:?}, to[14]: {=bool:?}, to[15]: {=bool:?}, to[16]: {=bool:?}, to[17]: {=bool:?}, to[18]: {=bool:?}, to[19]: {=bool:?}, to[20]: {=bool:?}, to[21]: {=bool:?}, to[22]: {=bool:?}, to[23]: {=bool:?}, to[24]: {=bool:?}, to[25]: {=bool:?}, to[26]: {=bool:?}, to[27]: {=bool:?}, to[28]: {=bool:?}, to[29]: {=bool:?}, to[30]: {=bool:?}, to[31]: {=bool:?} }}" , self . to (0usize) , self . to (1usize) , self . to (2usize) , self . to (3usize) , self . to (4usize) , self . to (5usize) , self . to (6usize) , self . to (7usize) , self . to (8usize) , self . to (9usize) , self . to (10usize) , self . to (11usize) , self . to (12usize) , self . to (13usize) , self . to (14usize) , self . to (15usize) , self . to (16usize) , self . to (17usize) , self . to (18usize) , self . to (19usize) , self . to (20usize) , self . to (21usize) , self . to (22usize) , self . to (23usize) , self . to (24usize) , self . to (25usize) , self . to (26usize) , self . to (27usize) , self . to (28usize) , self . to (29usize) , self . to (30usize) , self . to (31usize))
     }
 }
 #[doc = "Tx Event FIFO Acknowledge."]

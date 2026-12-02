@@ -55,6 +55,8 @@ style; `~/Workspace/Projects/sf32lb52-pac/transform/SF32LB52x.yaml` is another e
   YAML tags.
 - `!Add` takes IR keys in `kind/name` form (`fieldset/can::regs::Crel:`), not nested `fieldsets:` maps.
   `!AddRegisters` appends, so follow it with `!Sort` (it changed nothing else in this IR).
+- Regexes in transforms are anchored by chiptool (`^…$` added), so don't write anchors. In a YAML flow map
+  (`{ … }`), quote any value with `[`, `]` or `,`, including descriptions.
 - `update.sh` deletes `src/lpc54616/` before `chiptool generate`: a transform error leaves the tree without it
   until the next good run.
 - `form` 0.13 splits the generated `lib.rs` into modules.
@@ -111,8 +113,12 @@ ETM, which `cortex-m` provides); `DeleteFieldsets useless`; and `CleanDescriptio
      `!AddRegisters`, then `!Sort`; ENDN/CUST are plain `u32`). They're missing in
      both the SVD and UM10912. On the board: CREL = `0x32150320` = **M_CAN 3.2.1 (2015-03-20)**, ENDN =
      `0x87654321`.
-   - Check field names against the Bosch M_CAN 3.2.1 spec and the `mcan` crate's register names (NISO, PSR LEC/ACT,
-     TXEFS…); `mcan` 0.7 may end up being used on top, through its own register access.
+   - ~~Check field names against Bosch~~ (done: all SVD names already match Bosch M_CAN 3.3.1). Also done:
+     enums (`Lec` for PSR.LEC/DLEC, `Activity`, `NonMatchingFrames`, `TimestampSelect`, `TimeoutSelect`,
+     `MessageStorageIndicator`, `TxPinControl`, `DataFieldSize`, `DebugMessageStatus`); the Bosch fields NXP omits,
+     `TXFQS.TFFL` and `RXF1S.DMS`; one-bit-per-buffer field arrays (`ndat[2].nd(n)`, `txbrp.trp(n)`, `ar`, `cr`, `to`,
+     `cf`, `tie`, `cfie`), and `ile.eint(n)`. Kept on purpose: NXP's wider `XIDFC.LSE`/`TXEFS.EFPI`; separate
+     IR/IE/ILS fieldsets and RXF0x/RXF1x registers (Bosch names). Not checked against the `mcan` crate.
    - Message RAM element layouts are not registers: they belong in the HAL, not here.
 2. **SYSCON:** merge the SET/CLR register arrays with their base fieldsets (`AHBCLKCTRLSET[n]`/`CLR[n]` vs
    `AHBCLKCTRL0..2`, `PDRUNCFGSET/CLR0..1`, `PRESETCTRLSET/CLR`), and the duplicate `*CLKSEL` / `*CLKDIV` fieldsets
