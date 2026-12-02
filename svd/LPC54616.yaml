@@ -635,6 +635,75 @@ transforms:
   # SYSPLLCLKSEL: UM10912 Rev 1.1 removed the watchdog oscillator (value 2) as a PLL source; Rev 2.4 lists
   # only 0, 1, 3 and 7. The SVD and the SDK (kWDT_OSC_to_SYS_PLL) still offer it.
   - !DeleteEnumVariants { enum: syscon::vals::Syspllclksel, from: WatchdogOscillator }
+  # ===========================================================================
+  # IOCON
+  # ===========================================================================
+  # 192 registers pio00..pio531 (port*0x80 + pin*4) -> one flat pin(n), n = port*32 + pin (the SDK has
+  # PIO[port][pin]; a flat index is what a HAL's AnyPin stores anyway).
+  # One fieldset for all three pin types (UM10912 10.5): all type D fields, then type A fields that don't
+  # overlap them (none), then type I fields that don't overlap either (only i2cslew, bit 6). I2CDRIVE (bit 10)
+  # and I2CFILTEROFF (bit 11) are documented on slew and od instead.
+  #   D: func, mode, invert, digimode, filteroff, slew, od
+  #   A: like D without slew (P0_10..12, P0_15..16, P0_23, P0_31, P1_0, P2_0..1, P3_21..22). The SVD has
+  #      P0_11/P0_12 as type D; UM10912 table 255 and the data sheet (ADC0_1/ADC0_2, pad type [4]) say A.
+  #   I: func, i2cslew, invert, digimode, filteroff, i2cdrive, i2cfilteroff (P0_13..14, P3_23..24).
+  # Port 5 has only PIO5_0..10 (UM10912 table 251); the array still has 32 entries.
+  - !Add
+      ir:
+        fieldset/iocon::regs::Pio:
+          description: "Pin configuration. Fields depend on the pin type (UM10912 10.5): D (digital), A (analog: no slew), I (I2C: P0_13, P0_14, P3_23, P3_24; slew and od have other meanings there)."
+          fields:
+            - { name: func, description: "Pin function (UM10912 tables 256 to 258). All types.", bit_offset: 0, bit_size: 4, enum: iocon::vals::Func }
+            - { name: mode, description: "Pull-up/pull-down resistor control. Types D and A.", bit_offset: 4, bit_size: 2, enum: iocon::vals::Mode }
+            - { name: invert, description: "Invert the input. All types.", bit_offset: 7, bit_size: 1 }
+            - { name: digimode, description: "Analog or digital mode. Select Analog (and GPIO in func) to use the pin as an ADC input. All types.", bit_offset: 8, bit_size: 1, enum: iocon::vals::Digimode }
+            - { name: filteroff, description: "Disable the input glitch filter (about 10 ns). All types.", bit_offset: 9, bit_size: 1 }
+            - { name: slew, description: "Output slew rate. Type D. Reserved on type A.<br><br>**WARNING:** On type I pins this bit is I2CDRIVE, the current sink: Standard = 4 mA (Standard and Fast mode), Fast = 20 mA (Fast mode Plus).", bit_offset: 10, bit_size: 1, enum: iocon::vals::Slew }
+            - { name: od, description: "Simulated open-drain output (high drive disabled). Types D and A.<br><br>**WARNING:** On type I pins this bit is I2CFILTEROFF (UM10912 table 253; I2CFILTER in the SVD and SDK): true disables the 50 ns I2C glitch filter (Standard mode), false enables it (Fast mode and Fast mode Plus).", bit_offset: 11, bit_size: 1 }
+            - { name: i2cslew, description: "Slew rate of the I2C pad: false = I2C mode, true = GPIO mode. Type I only (reserved on types D and A).", bit_offset: 6, bit_size: 1 }
+        enum/iocon::vals::Func:
+          description: Pin function. Values 8 to 15 are reserved.
+          bit_size: 4
+          variants:
+            - { name: Alt0, value: 0, description: Function 0 (GPIO on most pins). }
+            - { name: Alt1, value: 1, description: Function 1. }
+            - { name: Alt2, value: 2, description: Function 2. }
+            - { name: Alt3, value: 3, description: Function 3. }
+            - { name: Alt4, value: 4, description: Function 4. }
+            - { name: Alt5, value: 5, description: Function 5. }
+            - { name: Alt6, value: 6, description: Function 6. }
+            - { name: Alt7, value: 7, description: Function 7. }
+        enum/iocon::vals::Mode:
+          description: Pull-up/pull-down resistor control.
+          bit_size: 2
+          variants:
+            - { name: Inactive, value: 0, description: No pull-down or pull-up resistor. }
+            - { name: PullDown, value: 1, description: Pull-down resistor enabled. }
+            - { name: PullUp, value: 2, description: Pull-up resistor enabled. }
+            - { name: Repeater, value: 3, description: Repeater mode (bus keeper). }
+        enum/iocon::vals::Digimode:
+          description: Analog or digital mode.
+          bit_size: 1
+          variants:
+            - { name: Analog, value: 0, description: Analog mode. }
+            - { name: Digital, value: 1, description: Digital mode. }
+        enum/iocon::vals::Slew:
+          description: Output slew rate.
+          bit_size: 1
+          variants:
+            - { name: Standard, value: 0, description: "Standard: slower, more outputs can switch at the same time." }
+            - { name: Fast, value: 1, description: Fast. }
+  - !DeleteRegisters { block: iocon::Iocon, from: "pio[0-5][0-9]+" }
+  - !AddRegisters
+      block: iocon::Iocon
+      registers:
+        - name: pin
+          description: "Pin n = port*32 + pin (PIOp_q is pin(p*32 + q)). Pins that don't exist on the package (and PIO5_11..31 on every package) are reserved."
+          byte_offset: 0
+          array: { len: 192, stride: 4 }
+          fieldset: iocon::regs::Pio
+  - !DeleteFieldsets { from: "iocon::regs::Pio[0-5][0-9]+" }
+  - !DeleteEnums { from: "iocon::vals::Pio[0-5][0-9]+.+" }
   - !Sort
 
   - !DeleteFieldsets

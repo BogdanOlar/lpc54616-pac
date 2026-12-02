@@ -92,7 +92,8 @@ style; `~/Workspace/Projects/sf32lb52-pac/transform/SF32LB52x.yaml` is another e
 The starting transforms are `Sanitize`; deleting the Cortex-M core peripherals (ITM, SystemControl, SysTick, NVIC,
 ETM, which `cortex-m` provides); `DeleteFieldsets useless`; and `CleanDescriptions`. Builds clean.
 
-**IR counts:** 48 blocks, 766 fieldsets, 1694 enums. About 132k lines of Rust.
+**IR counts:** 48 blocks, 766 fieldsets, 1694 enums. About 132k lines of Rust. After CAN/SYSCON/IOCON (3 Dec):
+49 blocks, 561 fieldsets, 373 enums, about 62k lines.
 
 **Where the bulk is:**
 - **IOCON:** 192 registers (`pio00` … `pio531`), 192 fieldsets, **1334 enums**. That's 79 % of all enums and the
@@ -142,12 +143,10 @@ ETM, which `cortex-m` provides); `DeleteFieldsets useless`; and `CleanDescriptio
      removed (dropped in UM Rev 1.1). Erratum PLL.1 (P = 4) is for the HAL.
    - Open: bool-like enums
      (`Enabled`/`Disabled`, sysrststat `Por`…) wait for the generic pass (7).
-3. **IOCON:**
-   - Merge the 192 `pioXY` registers into arrays. The pins have **different types** (D, A, I: digital, analog,
-     I2C) with different fields. Group by fieldset shape as `sf32lb52-pac` did (`PadPa0_38` vs `PadPa39_42`), or one
-     array per port with per-type fieldsets.
-   - Merge the per-pin enums (FUNC, MODE, SLEW, INVERT, DIGIMODE, FILTEROFF, OD…), which make up the 1334.
-   - Check the pin type table in UM10912 (IOCON chapter) before deciding.
+3. **IOCON:** done: `iocon.pin(n)`, flat with n = port*32 + pin (user's choice over `port(p).pin(n)`: the HAL's AnyPin keeps a u8 index) with one superset
+   fieldset `Pio` for pin types D/A/I (user's rule: all D fields, then A fields that don't overlap (none), then I fields that don't overlap (only `i2cslew`); I2CDRIVE/I2CFILTEROFF are WARNINGs on `slew`/`od`) and enums `Func`,
+   `Mode`, `Digimode`, `Slew`; other one-bit fields are bools. Removed 192 fieldsets and 1334 enums. The SVD has
+   P0_11/12 as type D; UM10912 and the data sheet say A (noted in the YAML comment).
 4. **USBHSD:** check DEVCMDSTAT / INTSTAT / EPSKIP / EPINUSE / EPBUFCFG / EPTOGGLE fields against UM10912 and
    `lpc55-hal`'s driver. Bit-per-endpoint fields → field arrays.
 5. **GPIO** (`B`/`W` byte/word pin blocks, DIR/MASK/PIN/MPIN/SET/CLR/NOT per port), **CTIMER** (MR/CCR arrays),
