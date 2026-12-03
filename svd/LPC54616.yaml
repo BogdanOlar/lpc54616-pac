@@ -865,6 +865,90 @@ transforms:
         - { name: Channel3Falling, value: 7, description: "Channel 3 Falling Edge. Falling edge of the signal on capture channel 3 clears the timer (if bit 4 is set)." }
   - !DeleteEnums { from: "ctimer::vals::(Cen|Crst|Emc[0-3]|Pwmen[0-3])" }
   # ===========================================================================
+  # MRT (UM10912 chapter 20)
+  # ===========================================================================
+  # Module mrt0 -> mrt (as ctimer; the peripheral stays MRT0). Blocks and fieldsets rewritten from UM10912: one-bit
+  # enums become bools, irq_flag.gflag(n) is a field array, Mode variants lose the "...Mode" suffix.
+  # STAT.INUSE is released by writing 1 (SDK MRT_ReleaseChannel; UM10912 doesn't say). Board: MODCFG = 0x184 (NOC 4,
+  # NOB 24), not UM10912's reset values 3 and 0x17; all channels idle (TIMER = 0xFF_FFFF).
+  - !Rename { from: "mrt0::(.+)", to: "mrt::$1" }
+  - !Rename { from: "mrt::Mrt0", to: "mrt::Mrt", type: Block }
+  - !Add
+      ir:
+        block/mrt::Mrt:
+          description: Multi-Rate Timer.
+          items:
+            - name: channel
+              description: "Timer channel n (0 to 3)."
+              byte_offset: 0x00
+              array: { len: 4, stride: 0x10 }
+              block: mrt::Channel
+            - { name: modcfg, description: "Module configuration: channel count, timer width, idle-channel mode.", byte_offset: 0xf0, fieldset: mrt::regs::Modcfg }
+            - name: idle_ch
+              description: "Lowest idle channel.<br><br>**WARNING:** With modcfg.multitask set, a read reserves the channel it returns (sets its stat.inuse): read it only to allocate a channel, not to inspect."
+              byte_offset: 0xf4
+              access: Read
+              fieldset: mrt::regs::IdleCh
+            - name: irq_flag
+              description: "Interrupt flags of all channels (the same flags as channel(n).stat.intflag).<br><br>**WARNING:** Write 1 to clear, 0 has no effect: use `write()`, never `modify()`, which would also clear every other pending flag."
+              byte_offset: 0xf8
+              fieldset: mrt::regs::IrqFlag
+        block/mrt::Channel:
+          description: MRT channel.
+          items:
+            - name: intval
+              description: "Interval. Writing a non-zero ivalue to an idle channel starts it, counting down from ivalue - 1.<br><br>**WARNING:** Every write acts (load is write-only and reads 0): `modify()` writes the old ivalue back and restarts an idle channel. Use `write()`."
+              byte_offset: 0x0
+              fieldset: mrt::regs::Intval
+            - { name: timer, description: "Current value of the down-counter.", byte_offset: 0x4, access: Read, fieldset: mrt::regs::Timer }
+            - { name: ctrl, description: Control., byte_offset: 0x8, fieldset: mrt::regs::Ctrl }
+            - name: stat
+              description: "Status.<br><br>**WARNING:** intflag and inuse are write-1-to-clear: use `write()` with only the flag to clear."
+              byte_offset: 0xc
+              fieldset: mrt::regs::Stat
+        fieldset/mrt::regs::Intval:
+          description: Interval.
+          fields:
+            - { name: ivalue, description: "Interval: the channel counts down from ivalue - 1. Writing it to an idle channel starts it. Writing 0 to a running channel stops it (at once with load, otherwise at the end of the interval).", bit_offset: 0, bit_size: 24 }
+            - { name: load, description: "Force load: load ivalue - 1 into the timer at once, also while running. Otherwise a running channel takes the new value at the end of the interval (repeat mode). Write-only, reads 0.", bit_offset: 31, bit_size: 1 }
+        fieldset/mrt::regs::Timer:
+          description: Timer value.
+          fields:
+            - { name: value, description: "Current down-counter value. 0xFF_FFFF while idle.", bit_offset: 0, bit_size: 24 }
+        fieldset/mrt::regs::Ctrl:
+          description: Control.
+          fields:
+            - { name: inten, description: Enable the channel interrupt., bit_offset: 0, bit_size: 1 }
+            - { name: mode, description: Timer mode., bit_offset: 1, bit_size: 2, enum: mrt::vals::Mode }
+        enum/mrt::vals::Mode:
+          description: Timer mode. 3 is reserved.
+          bit_size: 2
+          variants:
+            - { name: Repeat, value: 0, description: "Repeat interrupt: interrupt at the end of each interval, then reload ivalue - 1." }
+            - { name: OneShot, value: 1, description: "One-shot interrupt: interrupt at the end of the interval, then go idle." }
+            - { name: OneShotStall, value: 2, description: "One-shot bus stall: the write to intval doesn't complete until the interval has elapsed (short delays without an interrupt)." }
+        fieldset/mrt::regs::Stat:
+          description: Status.
+          fields:
+            - { name: intflag, description: "Interrupt pending: the interval ended. Write 1 to clear.", bit_offset: 0, bit_size: 1 }
+            - { name: run, description: "Running. Read-only.", bit_offset: 1, bit_size: 1 }
+            - { name: inuse, description: "In use (only with modcfg.multitask): set when idle_ch returns this channel. Write 1 to release the channel.", bit_offset: 2, bit_size: 1 }
+        fieldset/mrt::regs::Modcfg:
+          description: Module configuration.
+          fields:
+            - { name: noc, description: "Number of channels: 4. Read-only. (UM10912 gives reset value 3; the board reads 4.)", bit_offset: 0, bit_size: 4 }
+            - { name: nob, description: "Timer width in bits: 24. Read-only. (UM10912 gives reset value 0x17; the board reads 24.)", bit_offset: 4, bit_size: 5 }
+            - { name: multitask, description: "Multi-task mode: reading idle_ch reserves the channel (stat.inuse), and a channel is idle only when not running, no interrupt pending and not in use. false: hardware status mode, inuse flags held at 0.", bit_offset: 31, bit_size: 1 }
+        fieldset/mrt::regs::IdleCh:
+          description: Idle channel.
+          fields:
+            - { name: chan, description: "Lowest idle channel, 0xF if none. Shifted by 4, so the raw register value is the channel's offset from the MRT base.", bit_offset: 4, bit_size: 4 }
+        fieldset/mrt::regs::IrqFlag:
+          description: Global interrupt flags.
+          fields:
+            - { name: gflag, description: "Channel n interrupt pending. Write 1 to clear.", bit_offset: 0, bit_size: 1, array: { len: 4, stride: 1 } }
+  - !DeleteEnums { from: "mrt::vals::(Gflag0|Inten|Intflag|Inuse|Load|Multitask|Run)" }
+  # ===========================================================================
   # USBHSD (USB1 high-speed device, UM10912 chapter 39)
   # ===========================================================================
   # Endpoint bits use the physical endpoint index n = 2 * endpoint + (1 for IN): EP0 OUT = 0, EP0 IN = 1 ...

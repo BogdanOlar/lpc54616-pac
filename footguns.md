@@ -28,6 +28,8 @@ Safe pattern: `write()` with only the bits to clear.
 | `usbhsd::devcmdstat` | Mixed: configuration plus four W1C flags, `setup`, `dcon_c`, `dsus_c` and `dres_c`. A `modify()` that sets `dcon` clears a pending bus reset or SETUP flag unless the closure sets all four to `false` (the SDK masks them the same way). lpc55-hal gets this wrong: its svd2rust `modify()` writes them back, so `set_address` or clearing `dres_c` also clears a pending `setup`. | warned |
 | `usbhsd::intstat` | Lost endpoint, frame or device interrupts. | warned |
 | `ctimer::ir` | Lost match or capture interrupts (and, for MR0/MR1, their DMA requests). | warned |
+| `mrt::irq_flag` | Lost interrupts of other channels. | warned |
+| `mrt::channel(n).stat` | `intflag` and `inuse` are both W1C; `modify()` clears a pending interrupt or releases the channel. (The SDK's `MRT_ReleaseChannel` writes `~INTFLAG` instead of masking: harmless, but don't copy it.) | warned |
 
 ## 2. Write-1-to-request: `modify()` repeats pending requests
 
@@ -49,6 +51,7 @@ Safe pattern: read once per event into a local, take the fields from there.
 |---|---|---|
 | `can::psr` | `lec` and `dlec` become `NoChange`; `pxe`, `rfdf`, `rbrs` and `resi` are cleared. `psr().read().bo()` also throws away the last error code. | warned |
 | `can::ecr` | `cel` is cleared. | warned |
+| `mrt::idle_ch` | With `modcfg.multitask` set, a read reserves the returned channel (sets its `inuse`). A debugger view of the register does the same. | warned |
 
 ## 4. `write()` destroys bits that must keep their value
 
@@ -57,6 +60,7 @@ Safe pattern: `modify()`, or the SET/CLR registers.
 | Register | Notes | PAC |
 |---|---|---|
 | `syscon::froctrl` | Boot code loads the factory trim into `trim[13:0]` (undocumented since UM10912 Rev 1.1; the board reads `0x1764`) and `freqtrim`. A `write()` zeroes both and the FRO runs off frequency. | warned |
+| `mrt::channel(n).intval` | Every write acts: a non-zero `ivalue` starts an idle channel, `load` (write-only, reads 0) reloads at once. `modify()` writes the old interval back and restarts an idle channel; use `write()`. | warned |
 | `syscon::pdruncfg0/1` | UM10912: never write them, because reserved bits must keep their reset values. Use `pdruncfgsetN` (power down) and `pdruncfgclrN` (power up). | enforced (read-only in the PAC, although the hardware accepts writes) |
 | `usbhsd::devcmdstat` | Writing `dsus = 0` while suspended signals remote wake-up (`lpm_sus = 0` likewise in LPM suspend), so a `write()` wakes the host, even one it didn't allow to. | warned |
 

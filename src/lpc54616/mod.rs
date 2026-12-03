@@ -140,7 +140,7 @@ pub const CTIMER1: ctimer::Ctimer = unsafe { ctimer::Ctimer::from_ptr(0x4000_900
 #[doc = "LPC5411x Windowed Watchdog Timer (WWDT)"]
 pub const WWDT: wwdt::Wwdt = unsafe { wwdt::Wwdt::from_ptr(0x4000_c000usize as _) };
 #[doc = "LPC5411x Multi-Rate Timer (MRT)"]
-pub const MRT0: mrt0::Mrt0 = unsafe { mrt0::Mrt0::from_ptr(0x4000_d000usize as _) };
+pub const MRT0: mrt::Mrt = unsafe { mrt::Mrt::from_ptr(0x4000_d000usize as _) };
 #[doc = "LPC5411x Micro-tick Timer (UTICK)"]
 pub const UTICK0: utick0::Utick0 = unsafe { utick0::Utick0::from_ptr(0x4000_e000usize as _) };
 #[doc = "LPC5460x EEPROM controller"]
@@ -320,7 +320,7 @@ pub mod i2c;
 pub mod i2s;
 pub mod inputmux;
 pub mod iocon;
-pub mod mrt0;
+pub mod mrt;
 pub mod otpc;
 pub mod pint;
 pub mod rit;
