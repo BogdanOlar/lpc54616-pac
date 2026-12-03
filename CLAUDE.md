@@ -145,6 +145,8 @@ ETM, which `cortex-m` provides); `DeleteFieldsets useless`; and `CleanDescriptio
    - FROCTRL `trim`/`wrtrim`: "reserved" since UM10912 Rev 1.1 (2.4 is the latest), but the board has a factory
      trim there, so they stay, documented, and `froctrl` warns against `write()`. `Syspllclksel::WatchdogOscillator`
      removed (dropped in UM Rev 1.1). Erratum PLL.1 (P = 4) is for the HAL.
+   - `Flashtim` gained `N6ClockCycles`..`N9ClockCycles` (values 5..8, UM10912 table 184; the SVD stops at 4). The
+     HAL's 180 MHz needs 8 (9 clocks); board reads `0x801A` at 180 MHz under Zephyr and the HAL (3 Dec 2026).
    - Bool-like enums (`Enabled`/`Disabled`, sysrststat `Por`…) became bools in the generic pass (7).
 3. **IOCON:** done: `iocon.pin(n)`, flat with n = port*32 + pin (user's choice over `port(p).pin(n)`: the HAL's AnyPin keeps a u8 index) with one superset
    fieldset `Pio` for pin types D/A/I (user's rule: all D fields, then A fields that don't overlap (none), then I fields that don't overlap (only `i2cslew`); I2CDRIVE/I2CFILTEROFF are WARNINGs on `slew`/`od`) and enums `Func`,
