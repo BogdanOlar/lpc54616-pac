@@ -1,19 +1,19 @@
-#[doc = "EEPROM auto programming register."]
+#[doc = "Automatic erase/program."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
 pub struct Autoprog(pub u32);
 impl Autoprog {
-    #[doc = "Auto programming mode: 00 = auto programming off 01 = erase/program cycle is triggered after 1 word is written 10 = erase/program cycle is triggered after a write to AHB address ending with."]
+    #[doc = "Automatic erase/program mode."]
     #[must_use]
     #[inline(always)]
-    pub const fn autoprog(&self) -> u8 {
+    pub const fn autoprog(&self) -> super::vals::Autoprog {
         let val = (self.0 >> 0usize) & 0x03;
-        val as u8
+        super::vals::Autoprog::from_bits(val as u8)
     }
-    #[doc = "Auto programming mode: 00 = auto programming off 01 = erase/program cycle is triggered after 1 word is written 10 = erase/program cycle is triggered after a write to AHB address ending with."]
+    #[doc = "Automatic erase/program mode."]
     #[inline(always)]
-    pub const fn set_autoprog(&mut self, val: u8) {
-        self.0 = (self.0 & !(0x03 << 0usize)) | (((val as u32) & 0x03) << 0usize);
+    pub const fn set_autoprog(&mut self, val: super::vals::Autoprog) {
+        self.0 = (self.0 & !(0x03 << 0usize)) | (((val.to_bits() as u32) & 0x03) << 0usize);
     }
 }
 impl Default for Autoprog {
@@ -32,22 +32,22 @@ impl core::fmt::Debug for Autoprog {
 #[cfg(feature = "defmt")]
 impl defmt::Format for Autoprog {
     fn format(&self, f: defmt::Formatter) {
-        defmt::write!(f, "Autoprog {{ autoprog: {=u8:?} }}", self.autoprog())
+        defmt::write!(f, "Autoprog {{ autoprog: {:?} }}", self.autoprog())
     }
 }
-#[doc = "EEPROM clock divider register."]
+#[doc = "Clock divider."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
 pub struct Clkdiv(pub u32);
 impl Clkdiv {
-    #[doc = "Division factor (minus 1 encoded)."]
+    #[doc = "Divider minus 1: the EEPROM clock is the system clock / (clkdiv + 1)."]
     #[must_use]
     #[inline(always)]
     pub const fn clkdiv(&self) -> u16 {
         let val = (self.0 >> 0usize) & 0xffff;
         val as u16
     }
-    #[doc = "Division factor (minus 1 encoded)."]
+    #[doc = "Divider minus 1: the EEPROM clock is the system clock / (clkdiv + 1)."]
     #[inline(always)]
     pub const fn set_clkdiv(&mut self, val: u16) {
         self.0 = (self.0 & !(0xffff << 0usize)) | (((val as u32) & 0xffff) << 0usize);
@@ -72,7 +72,7 @@ impl defmt::Format for Clkdiv {
         defmt::write!(f, "Clkdiv {{ clkdiv: {=u16:?} }}", self.clkdiv())
     }
 }
-#[doc = "EEPROM command register."]
+#[doc = "Command."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
 pub struct Cmd(pub u32);
@@ -80,14 +80,14 @@ impl Cmd {
     #[doc = "Command."]
     #[must_use]
     #[inline(always)]
-    pub const fn cmd(&self) -> u8 {
+    pub const fn cmd(&self) -> super::vals::Cmd {
         let val = (self.0 >> 0usize) & 0x07;
-        val as u8
+        super::vals::Cmd::from_bits(val as u8)
     }
     #[doc = "Command."]
     #[inline(always)]
-    pub const fn set_cmd(&mut self, val: u8) {
-        self.0 = (self.0 & !(0x07 << 0usize)) | (((val as u32) & 0x07) << 0usize);
+    pub const fn set_cmd(&mut self, val: super::vals::Cmd) {
+        self.0 = (self.0 & !(0x07 << 0usize)) | (((val.to_bits() as u32) & 0x07) << 0usize);
     }
 }
 impl Default for Cmd {
@@ -104,268 +104,59 @@ impl core::fmt::Debug for Cmd {
 #[cfg(feature = "defmt")]
 impl defmt::Format for Cmd {
     fn format(&self, f: defmt::Formatter) {
-        defmt::write!(f, "Cmd {{ cmd: {=u8:?} }}", self.cmd())
+        defmt::write!(f, "Cmd {{ cmd: {:?} }}", self.cmd())
     }
 }
-#[doc = "EEPROM interrupt enable."]
+#[doc = "EEPROM interrupts."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
-pub struct Inten(pub u32);
-impl Inten {
-    #[doc = "EEPROM program operation finished interrupt enable bit."]
+pub struct Int(pub u32);
+impl Int {
+    #[doc = "Erase/program operation finished."]
     #[must_use]
     #[inline(always)]
-    pub const fn ee_prog_done(&self) -> bool {
+    pub const fn prog_done(&self) -> bool {
         let val = (self.0 >> 2usize) & 0x01;
         val != 0
     }
-    #[doc = "EEPROM program operation finished interrupt enable bit."]
+    #[doc = "Erase/program operation finished."]
     #[inline(always)]
-    pub const fn set_ee_prog_done(&mut self, val: bool) {
+    pub const fn set_prog_done(&mut self, val: bool) {
         self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
     }
 }
-impl Default for Inten {
+impl Default for Int {
     #[inline(always)]
-    fn default() -> Inten {
-        Inten(0)
+    fn default() -> Int {
+        Int(0)
     }
 }
-impl core::fmt::Debug for Inten {
+impl core::fmt::Debug for Int {
     fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("Inten")
-            .field("ee_prog_done", &self.ee_prog_done())
+        f.debug_struct("Int")
+            .field("prog_done", &self.prog_done())
             .finish()
     }
 }
 #[cfg(feature = "defmt")]
-impl defmt::Format for Inten {
+impl defmt::Format for Int {
     fn format(&self, f: defmt::Formatter) {
-        defmt::write!(
-            f,
-            "Inten {{ ee_prog_done: {=bool:?} }}",
-            self.ee_prog_done()
-        )
+        defmt::write!(f, "Int {{ prog_done: {=bool:?} }}", self.prog_done())
     }
 }
-#[doc = "EEPROM interrupt enable clear."]
-#[repr(transparent)]
-#[derive(Copy, Clone, Eq, PartialEq)]
-pub struct Intenclr(pub u32);
-impl Intenclr {
-    #[doc = "Clear program operation finished interrupt enable bit for EEPROM."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn prog_clr_en(&self) -> bool {
-        let val = (self.0 >> 2usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Clear program operation finished interrupt enable bit for EEPROM."]
-    #[inline(always)]
-    pub const fn set_prog_clr_en(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
-    }
-}
-impl Default for Intenclr {
-    #[inline(always)]
-    fn default() -> Intenclr {
-        Intenclr(0)
-    }
-}
-impl core::fmt::Debug for Intenclr {
-    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("Intenclr")
-            .field("prog_clr_en", &self.prog_clr_en())
-            .finish()
-    }
-}
-#[cfg(feature = "defmt")]
-impl defmt::Format for Intenclr {
-    fn format(&self, f: defmt::Formatter) {
-        defmt::write!(
-            f,
-            "Intenclr {{ prog_clr_en: {=bool:?} }}",
-            self.prog_clr_en()
-        )
-    }
-}
-#[doc = "EEPROM interrupt enable set."]
-#[repr(transparent)]
-#[derive(Copy, Clone, Eq, PartialEq)]
-pub struct Intenset(pub u32);
-impl Intenset {
-    #[doc = "Set program operation finished interrupt enable bit for EEPROM device 1."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn prog_set_en(&self) -> bool {
-        let val = (self.0 >> 2usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Set program operation finished interrupt enable bit for EEPROM device 1."]
-    #[inline(always)]
-    pub const fn set_prog_set_en(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
-    }
-}
-impl Default for Intenset {
-    #[inline(always)]
-    fn default() -> Intenset {
-        Intenset(0)
-    }
-}
-impl core::fmt::Debug for Intenset {
-    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("Intenset")
-            .field("prog_set_en", &self.prog_set_en())
-            .finish()
-    }
-}
-#[cfg(feature = "defmt")]
-impl defmt::Format for Intenset {
-    fn format(&self, f: defmt::Formatter) {
-        defmt::write!(
-            f,
-            "Intenset {{ prog_set_en: {=bool:?} }}",
-            self.prog_set_en()
-        )
-    }
-}
-#[doc = "EEPROM interrupt status."]
-#[repr(transparent)]
-#[derive(Copy, Clone, Eq, PartialEq)]
-pub struct Intstat(pub u32);
-impl Intstat {
-    #[doc = "EEPROM program operation finished interrupt status bit."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn end_of_prog(&self) -> bool {
-        let val = (self.0 >> 2usize) & 0x01;
-        val != 0
-    }
-    #[doc = "EEPROM program operation finished interrupt status bit."]
-    #[inline(always)]
-    pub const fn set_end_of_prog(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
-    }
-}
-impl Default for Intstat {
-    #[inline(always)]
-    fn default() -> Intstat {
-        Intstat(0)
-    }
-}
-impl core::fmt::Debug for Intstat {
-    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("Intstat")
-            .field("end_of_prog", &self.end_of_prog())
-            .finish()
-    }
-}
-#[cfg(feature = "defmt")]
-impl defmt::Format for Intstat {
-    fn format(&self, f: defmt::Formatter) {
-        defmt::write!(
-            f,
-            "Intstat {{ end_of_prog: {=bool:?} }}",
-            self.end_of_prog()
-        )
-    }
-}
-#[doc = "EEPROM interrupt status clear."]
-#[repr(transparent)]
-#[derive(Copy, Clone, Eq, PartialEq)]
-pub struct Intstatclr(pub u32);
-impl Intstatclr {
-    #[doc = "Clear program operation finished interrupt status bit for EEPROM device."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn prog_clr_st(&self) -> bool {
-        let val = (self.0 >> 2usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Clear program operation finished interrupt status bit for EEPROM device."]
-    #[inline(always)]
-    pub const fn set_prog_clr_st(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
-    }
-}
-impl Default for Intstatclr {
-    #[inline(always)]
-    fn default() -> Intstatclr {
-        Intstatclr(0)
-    }
-}
-impl core::fmt::Debug for Intstatclr {
-    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("Intstatclr")
-            .field("prog_clr_st", &self.prog_clr_st())
-            .finish()
-    }
-}
-#[cfg(feature = "defmt")]
-impl defmt::Format for Intstatclr {
-    fn format(&self, f: defmt::Formatter) {
-        defmt::write!(
-            f,
-            "Intstatclr {{ prog_clr_st: {=bool:?} }}",
-            self.prog_clr_st()
-        )
-    }
-}
-#[doc = "EEPROM interrupt status set."]
-#[repr(transparent)]
-#[derive(Copy, Clone, Eq, PartialEq)]
-pub struct Intstatset(pub u32);
-impl Intstatset {
-    #[doc = "Set program operation finished interrupt status bit for EEPROM device."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn prog_set_st(&self) -> bool {
-        let val = (self.0 >> 2usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Set program operation finished interrupt status bit for EEPROM device."]
-    #[inline(always)]
-    pub const fn set_prog_set_st(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
-    }
-}
-impl Default for Intstatset {
-    #[inline(always)]
-    fn default() -> Intstatset {
-        Intstatset(0)
-    }
-}
-impl core::fmt::Debug for Intstatset {
-    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("Intstatset")
-            .field("prog_set_st", &self.prog_set_st())
-            .finish()
-    }
-}
-#[cfg(feature = "defmt")]
-impl defmt::Format for Intstatset {
-    fn format(&self, f: defmt::Formatter) {
-        defmt::write!(
-            f,
-            "Intstatset {{ prog_set_st: {=bool:?} }}",
-            self.prog_set_st()
-        )
-    }
-}
-#[doc = "EEPROM power-down register."]
+#[doc = "Power-down."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
 pub struct Pwrdwn(pub u32);
 impl Pwrdwn {
-    #[doc = "Power down mode bit."]
+    #[doc = "Power down the EEPROM."]
     #[must_use]
     #[inline(always)]
     pub const fn pwrdwn(&self) -> bool {
         let val = (self.0 >> 0usize) & 0x01;
         val != 0
     }
-    #[doc = "Power down mode bit."]
+    #[doc = "Power down the EEPROM."]
     #[inline(always)]
     pub const fn set_pwrdwn(&mut self, val: bool) {
         self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);

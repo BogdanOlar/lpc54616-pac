@@ -1192,6 +1192,66 @@ transforms:
             - { name: sig_start, description: "Write 1 to start signature generation; cleared by the hardware when done.", bit_offset: 17, bit_size: 1 }
   - !DeleteFieldsets { from: fmc::regs::Fmstatclr }
   # ===========================================================================
+  # EEPROM controller (UM10912 chapter 47). The data array is at 0x4010_8000; its last page holds the trim data.
+  # ===========================================================================
+  # The six interrupt registers share one fieldset (Int, field prog_done), as SET/CLR registers elsewhere.
+  - !Add
+      ir:
+        block/eeprom::Eeprom:
+          description: "EEPROM controller (16 KB, 128 pages of 128 bytes at 0x4010_8000)."
+          items:
+            - name: cmd
+              description: "Command: write EraseProgram to program the page last written into the page register. Reads the last command executed.<br><br>**WARNING:** The page is the one of the last AHB transfer to the EEPROM: no AHB reads of the EEPROM between the page writes and this command."
+              byte_offset: 0x000
+              fieldset: eeprom::regs::Cmd
+            - { name: rwstate, description: "Read wait states.", byte_offset: 0x008, fieldset: eeprom::regs::Rwstate }
+            - { name: autoprog, description: "Automatic erase/program after page writes.", byte_offset: 0x00c, fieldset: eeprom::regs::Autoprog }
+            - name: wstate
+              description: "Write and erase/program wait states.<br><br>**WARNING:** Setting lck_parwep makes WSTATE and CLKDIV read-only, including lck_parwep itself."
+              byte_offset: 0x010
+              fieldset: eeprom::regs::Wstate
+            - { name: clkdiv, description: "EEPROM clock divider: system clock / (clkdiv + 1) must be 800 to 1600 kHz (1500 kHz nominal). 0 stops the clock.", byte_offset: 0x014, fieldset: eeprom::regs::Clkdiv }
+            - { name: pwrdwn, description: "Power-down. Never during an EEPROM operation; after clearing it, wait 100 us before any EEPROM operation.", byte_offset: 0x018, fieldset: eeprom::regs::Pwrdwn }
+            - { name: intenclr, description: "Write 1 to clear the matching interrupt enable.", byte_offset: 0xfd8, access: Write, fieldset: eeprom::regs::Int }
+            - { name: intenset, description: "Write 1 to set the matching interrupt enable.", byte_offset: 0xfdc, access: Write, fieldset: eeprom::regs::Int }
+            - { name: intstat, description: "Interrupt status.", byte_offset: 0xfe0, access: Read, fieldset: eeprom::regs::Int }
+            - { name: inten, description: "Interrupt enables.", byte_offset: 0xfe4, access: Read, fieldset: eeprom::regs::Int }
+            - { name: intstatclr, description: "Write 1 to clear the matching interrupt status flag.", byte_offset: 0xfe8, access: Write, fieldset: eeprom::regs::Int }
+            - { name: intstatset, description: "Write 1 to set the matching interrupt status flag.", byte_offset: 0xfec, access: Write, fieldset: eeprom::regs::Int }
+        fieldset/eeprom::regs::Int:
+          description: EEPROM interrupts.
+          fields:
+            - { name: prog_done, description: "Erase/program operation finished.", bit_offset: 2, bit_size: 1 }
+        fieldset/eeprom::regs::Cmd:
+          description: Command.
+          fields:
+            - { name: cmd, description: Command., bit_offset: 0, bit_size: 3, enum: eeprom::vals::Cmd }
+        enum/eeprom::vals::Cmd:
+          description: EEPROM command. All other values are reserved.
+          bit_size: 3
+          variants:
+            - { name: EraseProgram, value: 6, description: Erase/program the page. }
+        fieldset/eeprom::regs::Autoprog:
+          description: Automatic erase/program.
+          fields:
+            - { name: autoprog, description: Automatic erase/program mode., bit_offset: 0, bit_size: 2, enum: eeprom::vals::Autoprog }
+        enum/eeprom::vals::Autoprog:
+          description: Automatic erase/program mode. 3 is reserved.
+          bit_size: 2
+          variants:
+            - { name: Off, value: 0, description: "Off: program with cmd." }
+            - { name: Word, value: 1, description: "Program after every word written." }
+            - { name: LastWord, value: 2, description: "Program after a write to the last word of a page." }
+        fieldset/eeprom::regs::Clkdiv:
+          description: Clock divider.
+          fields:
+            - { name: clkdiv, description: "Divider minus 1: the EEPROM clock is the system clock / (clkdiv + 1).", bit_offset: 0, bit_size: 16 }
+        fieldset/eeprom::regs::Pwrdwn:
+          description: Power-down.
+          fields:
+            - { name: pwrdwn, description: Power down the EEPROM., bit_offset: 0, bit_size: 1 }
+  - !DeleteFieldsets { from: "eeprom::regs::(Inten|Intenclr|Intenset|Intstat|Intstatclr|Intstatset)" }
+  # ===========================================================================
   # USBHSD (USB1 high-speed device, UM10912 chapter 39)
   # ===========================================================================
   # Endpoint bits use the physical endpoint index n = 2 * endpoint + (1 for IN): EP0 OUT = 0, EP0 IN = 1 ...

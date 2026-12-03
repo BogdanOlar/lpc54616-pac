@@ -174,8 +174,9 @@ ETM, which `cortex-m` provides); `DeleteFieldsets useless`; and `CleanDescriptio
    **WWDT:** done: rewritten from UM10912 ch. 18, MOD enums → bools, `feed` write-only; WARNINGs on `mod_` (set-once bits,
    W0C `wdtof` vs W1C `wdint`), `tc` (wdprotect) and `feed` (no WWDT access between 0xAA and 0x55).
    **FMC:** done: signature generator only (wait states are SYSCON FLASHCFG); `fmstatclr` shares `Fmstat`, WARNINGs on
-   `fctr`/`fbwst` (reserved bits non-zero).
-   Next: **EEPROM**.
+   `fctr`/`fbwst` (reserved bits non-zero). **EEPROM:** done: controller block rewritten from UM10912 ch. 47, the six
+   interrupt registers share `Int` (`prog_done`), enums `Cmd::EraseProgram` and `Autoprog`; WARNINGs on `cmd` and
+   `wstate`. EEPROM controller registers weren't read on the board (CLAUDE.md rule).
 6. Everything else (ENET, EMC, SDIF, SCT0, DMIC, SPIFI, SMARTCARD, USB0/USBFSH/USBHSH, ADC): generic duplicate
    merging (`FindDuplicateEnums` / `FindDuplicateFieldsets` help find candidates), then field arrays where obvious.
 7. Generic passes: enums with only `Enable`/`Disable` (or similar) variants → bool fields (`DeleteEnums` with a

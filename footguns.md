@@ -92,6 +92,7 @@ Another context's change between the read and the write is lost. Safe pattern: t
 | `can::cccr` | NISO, TXP, EFBI, PXHD, BRSE, FDOE and DAR are writable, and TEST, MON and ASM only settable, while CCE = INIT = 1; CCE only while INIT = 1. INIT takes effect after clock-domain synchronisation: read it back before writing it again. | noted |
 | `wwdt::mod_` | Changes take effect only after a feed. `wden`, `wdreset`, `wdprotect`, `lock` are set-once: writing 0 does nothing. | warned |
 | `wwdt::tc` | Values below 0xFF load 0xFF. | noted |
+| `eeprom::wstate`, `eeprom::clkdiv` | `wstate.lck_parwep` = 1 makes both read-only, including the lock bit itself (until reset). | warned |
 
 ## 7. Read-only, but RW in the SVD
 
@@ -135,6 +136,9 @@ Writes do nothing, so a "clear" or "set" silently has no effect.
 | `usart::ctl.txbrken` | Set `txdis` and wait for `stat.txdisstat` first, or the character being sent is corrupted. |
 | `wwdt::feed` | 0xAA then 0x55 with **no other WWDT access in between** (an interrupt handler or a debugger view touching WWDT registers counts): otherwise an immediate watchdog event. Feed in a critical section. Setting `wden` alone doesn't start the watchdog: the first feed does. Feeding while TV > `window`, or writing TC early with `wdprotect`, is also a watchdog event. |
 | `wwdt::tv` | Lags the counter by up to 6 WDCLK + 6 APB clocks. |
+| EEPROM programming | Write 1..32 words of one page at `0x4010_8000 + 128 * page`, then `cmd` = `EraseProgram` (or use `autoprog`). The page programmed is the one of the **last AHB transfer**: no EEPROM reads between the page writes and the command. Each word may be written once per page cycle; written data can't be read back until programmed. While programming (< 3 ms) any AHB access to the EEPROM and any APB write to the controller returns a **bus error** (HardFault): wait for `intstat.prog_done` (polling `intstat` is fine: only APB *writes* fault), or enable `intenset.prog_done` and IRQ 52 (`EEPROM`). The last page (trim data) isn't writable. This crate's firmware only reads the EEPROM. |
+| `eeprom::pwrdwn` | Never set during an operation; after clearing it, wait 100 µs. |
+| `eeprom::clkdiv` | EEPROM clock must be 0.8 to 1.6 MHz: recompute when the system clock changes. |
 | `ctimer::tcr.crst` | Holds TC and PC at 0 until written back to 0: a reset is two writes. It also reloads `mr(n)` from `msr(n)` where `mcr.mrrl(n)` is set. |
 | `ctimer::mr(n)` (time driver) | A match fires only when TC *equals* `mr(n)`: an alarm written after TC has passed it fires one wrap (2^32 ticks) later. Write `mr(n)`, then re-read `tc` and handle the alarm yourself if it is already due. TC wraps silently: catch the wrap (or half-wraps) with another match channel. |
 | CTIMER clocks and resets | CTIMER0/1/2 are in AHBCLKCTRL1/PRESETCTRL1 (bits 26, 27, 22); CTIMER3/4 in ASYNCAPBCLKCTRL/ASYNCPRESETCTRL (bits 13, 14), behind the async APB bridge. UM10912 17.3 gets the reset registers wrong (it puts CTIMER0/1 in ASYNCPRESETCTRL); the SDK has them as above. |
