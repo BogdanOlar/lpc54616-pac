@@ -20,7 +20,7 @@ impl Otpc {
         assert!(n < 8usize);
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize + n * 4usize) as _) }
     }
-    #[doc = "Bank 3 word 0: customer ECRP settings (combined by the ROM with the ECRP word in flash)."]
+    #[doc = "Bank 3 word 0: customer ECRP settings (combined by the ROM with the ECRP word in flash). Undocumented bits 0 and 31 read 1 on the test board (factory-set; SWD works)."]
     #[inline(always)]
     pub const fn ecrp(self) -> crate::common::Reg<regs::Ecrp, crate::common::R> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x30usize) as _) }

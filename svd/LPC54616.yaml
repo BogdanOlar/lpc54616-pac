@@ -2402,14 +2402,16 @@ transforms:
   # ===========================================================================
   # Read-only view of OTP bank 3 (program it through the ROM API). ECRP rewritten from UM10912 table 1048 and the SDK:
   # the SVD's JTAG_DISABLE (bit 31) doesn't exist; SWD_DISABLE_L/H (bits 3 and 10) were missing. AESKEY (0x10..0x2C)
-  # is in the SVD and SDK but not in UM10912 (kept).
+  # is in the SVD and SDK but not in UM10912 (kept). Board (OTP clock on briefly, read only): AESKEY all 0, ECRP =
+  # 0x8000_0001, USER0/1 = 0. Bit 31 is set while SWD works, so the SVD's JTAG_DISABLE ("1 => Disable SWD/JTAG") is
+  # wrong; bits 0 and 31 are undocumented (factory-set) and left out.
   - !Add
       ir:
         block/otpc::Otpc:
           description: "OTP controller: read-only view of the OTP fuses (bank 3; programmed through the ROM OTP API). Clock: SYSCON AHBCLKCTRL2.OTP."
           items:
             - { name: aeskey, description: "AES key word n. Not documented in UM10912 (SVD and SDK only).", byte_offset: 0x10, array: { len: 8, stride: 4 }, access: Read }
-            - { name: ecrp, description: "Bank 3 word 0: customer ECRP settings (combined by the ROM with the ECRP word in flash).", byte_offset: 0x30, access: Read, fieldset: otpc::regs::Ecrp }
+            - { name: ecrp, description: "Bank 3 word 0: customer ECRP settings (combined by the ROM with the ECRP word in flash). Undocumented bits 0 and 31 read 1 on the test board (factory-set; SWD works).", byte_offset: 0x30, access: Read, fieldset: otpc::regs::Ecrp }
             - { name: user0, description: "Bank 3 word 2: general purpose OTP data.", byte_offset: 0x38, access: Read }
             - { name: user1, description: "Bank 3 word 3: general purpose OTP data.", byte_offset: 0x3c, access: Read }
         fieldset/otpc::regs::Ecrp:

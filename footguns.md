@@ -133,7 +133,7 @@ Writes do nothing, so a "clear" or "set" silently has no effect.
 | Field | Notes | PAC |
 |---|---|---|
 | `syscon::syspllclksel.sel` = 2, watchdog oscillator | Removed as a PLL source in UM10912 Rev 1.1. The SDK still has `kWDT_OSC_to_SYS_PLL`. | enforced (variant removed) |
-| `otpc::ecrp.jtag_disable` (bit 31, SVD) | Not in UM10912 or the SDK; the real SWD disable bits are `swd_disable_l` (3, no effect alone) and `swd_disable_h` (10), missing from the SVD. | enforced (field removed, bits added) |
+| `otpc::ecrp.jtag_disable` (bit 31, SVD: "1 => Disable SWD/JTAG") | Not in UM10912 or the SDK, and wrong: the board's ECRP reads `0x8000_0001` (bits 0 and 31 factory-set, undocumented) with SWD working. The real SWD disable bits are `swd_disable_l` (3, no effect alone) and `swd_disable_h` (10), missing from the SVD. | enforced (field removed, bits added) |
 
 ## 9. Meaning depends on the pin or the access, or is inverted
 

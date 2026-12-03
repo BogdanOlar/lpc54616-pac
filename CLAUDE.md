@@ -192,7 +192,10 @@ ETM, which `cortex-m` provides); `DeleteFieldsets useless`; and `CleanDescriptio
    `Sel` → `Asyncapbclksela`; OTPC ECRP from UM table 1048 + SDK (SVD's `jtag_disable` removed, `swd_disable_l/h`
    added), all OTPC registers read-only. WARNINGs: `rtc::ctrl`/`rit::ctrl` (W1C), `utick::stat` (any write clears),
    `utick::ctrl` (any write restarts), `rtc::count`/`rit::counter` (torn reads), `crc_engine::wr_data` (access size),
-   ASYNC CTRL registers (use SET/CLR). Not read on the board: all six are clock-gated there.
+   ASYNC CTRL registers (use SET/CLR). Board: OTPC read with its clock on briefly (AHBCLKCTRL2 bit 12, restored):
+   AESKEY 0, ECRP = 0x8000_0001 (undocumented bits 0/31 set, SWD works: the SVD's bit-31 JTAG_DISABLE is wrong), USER0/1 0.
+   OTP fuses are programmed only through the ROM API (12 MHz system clock, VDD 2.7-3.6 V): never call it from here.
+   The other five weren't read (clock-gated).
    **WWDT:** done: rewritten from UM10912 ch. 18, MOD enums → bools, `feed` write-only; WARNINGs on `mod_` (set-once bits,
    W0C `wdtof` vs W1C `wdint`), `tc` (wdprotect) and `feed` (no WWDT access between 0xAA and 0x55).
    **FMC:** done: signature generator only (wait states are SYSCON FLASHCFG); `fmstatclr` shares `Fmstat`, WARNINGs on
