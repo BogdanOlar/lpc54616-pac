@@ -2211,6 +2211,218 @@ transforms:
   - !DeleteFieldsets { from: "sct::regs::(Cap|Match|Matchrel|Capctrl)[0-9]|sct::regs::Dmareq[01]" }
   - !DeleteEnums { from: "sct::vals::(BidirL|BidirH|O[0-9]+res|Setclr[0-9]+)" }
   # ===========================================================================
+  # RTC (UM10912 chapter 19)
+  # ===========================================================================
+  # CTRL mixes configuration with the W1C flags alarm1hz/wake1khz (WAKE1KHZ's Run/Timeout enum -> bool). The RTC is
+  # reset only at power-up or by CTRL.SWRESET, not by a system reset.
+  - !Add
+      ir:
+        block/rtc::Rtc:
+          description: "Real-time clock: a 1 Hz 32-bit counter with alarm, a 1 kHz 16-bit wake-up timer and 8 general purpose registers, all in the always-on domain (kept through deep power-down and, with VBAT, loss of main power). Not reset by a system reset."
+          items:
+            - name: ctrl
+              description: "Control.<br><br>**WARNING:** Write-1-to-clear flags (alarm1hz, wake1khz) share the register with the configuration: a `modify()` clears a pending alarm or wake-up; set both to false in the closure. After power-up, first clear swreset alone (no other bit in the same write), then configure."
+              byte_offset: 0x0
+              fieldset: rtc::regs::Ctrl
+            - { name: match_, description: "Alarm value for the 1 Hz counter (reset 0xFFFF_FFFF).", byte_offset: 0x4 }
+            - name: count
+              description: "1 Hz counter. Write it only while ctrl.rtc_en = 0; it first increments 1 s after rtc_en is set.<br><br>**WARNING:** Reads aren't synchronized with the count: read until two consecutive reads agree."
+              byte_offset: 0x8
+            - name: wake
+              description: "1 kHz one-shot wake-up timer: writing a non-zero value starts a count down to 0 (then ctrl.wake1khz). Needs ctrl.rtc1khz_en. Don't write it while it is counting."
+              byte_offset: 0xc
+              fieldset: rtc::regs::Wake
+            - { name: gpreg, description: "General purpose register n, kept while VBAT is supplied; cleared by ctrl.swreset.", byte_offset: 0x40, array: { len: 8, stride: 4 } }
+        fieldset/rtc::regs::Ctrl:
+          description: RTC control.
+          fields:
+            - { name: swreset, description: "Hold the RTC in reset (reset value 1): all RTC registers but rtc_osc_pd at their reset values. Clear it, alone, before any other RTC write.", bit_offset: 0, bit_size: 1 }
+            - { name: alarm1hz, description: "The 1 Hz counter matched match_ (RTC_ALARM interrupt and wake-up). Write 1 to clear.", bit_offset: 2, bit_size: 1 }
+            - { name: wake1khz, description: "The 1 kHz wake-up timer reached 0 (RTC_WAKE interrupt and wake-up). Write 1 to clear; clearing rtc1khz_en clears it too.", bit_offset: 3, bit_size: 1 }
+            - { name: alarmdpd_en, description: "An alarm wakes the part from deep power-down.", bit_offset: 4, bit_size: 1 }
+            - { name: wakedpd_en, description: "A wake-up timer time-out wakes the part from deep power-down.", bit_offset: 5, bit_size: 1 }
+            - { name: rtc1khz_en, description: "Enable the 1 kHz clock of the wake-up timer (no effect while rtc_en = 0).", bit_offset: 6, bit_size: 1 }
+            - { name: rtc_en, description: "Enable the RTC (1 Hz clock and operation).", bit_offset: 7, bit_size: 1 }
+            - { name: rtc_osc_pd, description: "Power down the 32 kHz RTC oscillator.", bit_offset: 8, bit_size: 1 }
+        fieldset/rtc::regs::Wake:
+          description: Wake-up timer.
+          fields:
+            - { name: val, description: "Remaining milliseconds (read), start value (write).", bit_offset: 0, bit_size: 16 }
+  - !DeleteEnums { from: "rtc::vals::Wake1khz" }
+  # ===========================================================================
+  # RIT (UM10912 chapter 21)
+  # ===========================================================================
+  # A 48-bit up-counter on the main clock with a masked compare: COMPVAL/MASK/COUNTER hold bits 31:0, the _H
+  # registers bits 47:32.
+  - !Add
+      ir:
+        block/rit::Rit:
+          description: "Repetitive interrupt timer: a 48-bit counter (system clock) with a masked 48-bit compare. Clock: SYSCON AHBCLKCTRL1.RIT."
+          items:
+            - { name: compval, description: "Compare value, bits 31:0 (reset 0xFFFF_FFFF).", byte_offset: 0x0 }
+            - { name: mask, description: "Compare mask, bits 31:0: a 1 makes that bit always compare equal.", byte_offset: 0x4 }
+            - name: ctrl
+              description: "Control.<br><br>**WARNING:** ritint is write-1-to-clear and shares the register with the configuration: a `modify()` clears a pending interrupt unless the closure sets it to false."
+              byte_offset: 0x8
+              fieldset: rit::regs::Ctrl
+            - name: counter
+              description: "Counter, bits 31:0. Stop the counter (ctrl.riten = 0) before writing it.<br><br>**WARNING:** The two halves aren't latched together: read counter_h, counter, counter_h again and retry if counter_h changed."
+              byte_offset: 0xc
+            - { name: compval_h, description: "Compare value, bits 47:32 (reset 0xFFFF).", byte_offset: 0x10, fieldset: rit::regs::CompvalH }
+            - { name: mask_h, description: "Compare mask, bits 47:32.", byte_offset: 0x14, fieldset: rit::regs::MaskH }
+            - { name: counter_h, description: "Counter, bits 47:32.", byte_offset: 0x1c, fieldset: rit::regs::CounterH }
+        fieldset/rit::regs::Ctrl:
+          description: Control.
+          fields:
+            - { name: ritint, description: "The counter equalled the masked compare value. Write 1 to clear.", bit_offset: 0, bit_size: 1 }
+            - { name: ritenclr, description: "Clear the counter to 0 on a compare match (in the clock that sets ritint).", bit_offset: 1, bit_size: 1 }
+            - { name: ritenbr, description: "Halt the counter while the CPU is halted by the debugger (reset value 1).", bit_offset: 2, bit_size: 1 }
+            - { name: riten, description: "Counter enabled (reset value 1).", bit_offset: 3, bit_size: 1 }
+  # ===========================================================================
+  # UTICK (UM10912 chapter 23)
+  # ===========================================================================
+  # Module utick0 -> utick (as dma/mrt/sct; the peripheral stays UTICK0). Per-capture bits become field arrays:
+  # cfg.capen(n)/cappol(n), capclr.capclr(n). CAPCLR is write-only, CAPn read-only (cap(n)).
+  - !Rename { from: "utick0::(.+)", to: "utick::$1" }
+  - !Rename { from: "utick::Utick0", to: "utick::Utick", type: Block }
+  - !Add
+      ir:
+        block/utick::Utick:
+          description: "Micro-tick timer: a 31-bit down-counter on the watchdog oscillator (fro_1m), usable for wake-up from deep-sleep, with 4 capture inputs. Accesses are synchronized to its slow clock."
+          items:
+            - name: ctrl
+              description: "Delay and mode.<br><br>**WARNING:** Any write restarts the timer (a new interval starts); delayval = 0 stops it."
+              byte_offset: 0x0
+              fieldset: utick::regs::Ctrl
+            - name: stat
+              description: "Status.<br><br>**WARNING:** A write of any value clears intr; a `modify()` does too."
+              byte_offset: 0x4
+              fieldset: utick::regs::Stat
+            - { name: cfg, description: Capture configuration., byte_offset: 0x8, fieldset: utick::regs::Cfg }
+            - { name: capclr, description: "Capture clear: 1 clears cap(n) and its valid flag so it can capture again.", byte_offset: 0xc, access: Write, fieldset: utick::regs::Capclr }
+            - { name: cap, description: "Capture n.", byte_offset: 0x10, array: { len: 4, stride: 4 }, access: Read, fieldset: utick::regs::Cap }
+        fieldset/utick::regs::Ctrl:
+          description: Control.
+          fields:
+            - { name: delayval, description: "Delay of delayval + 1 timer clocks; 1 is the minimum (2 clocks), 0 stops the timer.", bit_offset: 0, bit_size: 31 }
+            - { name: repeat, description: "Repeat the delay continuously (false: one-shot).", bit_offset: 31, bit_size: 1 }
+        fieldset/utick::regs::Stat:
+          description: Status.
+          fields:
+            - { name: intr, description: "Interrupt pending. Any write to STAT clears it.", bit_offset: 0, bit_size: 1 }
+            - { name: active, description: "The timer is running. Read-only.", bit_offset: 1, bit_size: 1 }
+        fieldset/utick::regs::Cfg:
+          description: Capture configuration.
+          fields:
+            - { name: capen, description: "Enable capture n.", bit_offset: 0, bit_size: 1, array: { len: 4, stride: 1 } }
+            - { name: cappol, description: "Edge that captures on input n.", bit_offset: 8, bit_size: 1, array: { len: 4, stride: 1 }, enum: utick::vals::Cappol }
+        enum/utick::vals::Cappol:
+          description: Capture edge.
+          bit_size: 1
+          variants:
+            - { name: Rising, value: 0, description: Rising edge. }
+            - { name: Falling, value: 1, description: Falling edge. }
+        fieldset/utick::regs::Capclr:
+          description: Capture clear.
+          fields:
+            - { name: capclr, description: "Write 1 to clear capture n.", bit_offset: 0, bit_size: 1, array: { len: 4, stride: 1 } }
+        fieldset/utick::regs::Cap:
+          description: Capture value.
+          fields:
+            - { name: cap_value, description: "Timer value at the capture, minus 1.", bit_offset: 0, bit_size: 31 }
+            - { name: valid, description: "A value was captured (cleared by capclr).", bit_offset: 31, bit_size: 1 }
+  # ===========================================================================
+  # CRC engine (UM10912 chapter 48)
+  # ===========================================================================
+  - !Add
+      ir:
+        block/crc_engine::CrcEngine:
+          description: "CRC engine: CRC-CCITT, CRC-16 and CRC-32 with optional bit reversal and complement of the data and the sum. Settings for the standard CRCs in UM10912 48.7 (CRC-32: mode 0x36, seed 0xFFFF_FFFF)."
+          items:
+            - { name: mode, description: "Polynomial and pre/post-processing.", byte_offset: 0x0, fieldset: crc_engine::regs::Mode }
+            - { name: seed, description: "Seed: a write loads it (pre-processed) into the sum and aborts a computation in progress (reset 0xFFFF).", byte_offset: 0x4 }
+            - { name: sum, description: "Checksum (post-processed). Reads wait until the computation is done.", byte_offset: 0x8, access: Read }
+            - name: wr_data
+              description: "Data input. 8-, 16- and 32-bit writes are accepted back to back; each size feeds that many bits.<br><br>**WARNING:** The PAC always writes 32 bits. Feed single bytes or halfwords with a pointer write of that size (`ptr.cast::<u8>()`), otherwise every byte goes in as a 32-bit word with three extra zero bytes."
+              byte_offset: 0x8
+              access: Write
+        fieldset/crc_engine::regs::Mode:
+          description: CRC mode.
+          fields:
+            - { name: crc_poly, description: Polynomial., bit_offset: 0, bit_size: 2, enum: crc_engine::vals::CrcPoly }
+            - { name: bit_rvs_wr, description: "Reverse the bit order of each data byte.", bit_offset: 2, bit_size: 1 }
+            - { name: cmpl_wr, description: "Complement the data.", bit_offset: 3, bit_size: 1 }
+            - { name: bit_rvs_sum, description: "Reverse the bit order of the sum.", bit_offset: 4, bit_size: 1 }
+            - { name: cmpl_sum, description: "Complement the sum.", bit_offset: 5, bit_size: 1 }
+        enum/crc_engine::vals::CrcPoly:
+          description: CRC polynomial. 3 is also CRC-32.
+          bit_size: 2
+          variants:
+            - { name: CrcCcitt, value: 0, description: "CRC-CCITT: x^16 + x^12 + x^5 + 1." }
+            - { name: Crc16, value: 1, description: "CRC-16: x^16 + x^15 + x^2 + 1." }
+            - { name: Crc32, value: 2, description: "CRC-32 (Ethernet polynomial 0x04C1_1DB7)." }
+  # ===========================================================================
+  # ASYNC_SYSCON (UM10912 7.5.101 to 7.5.107)
+  # ===========================================================================
+  # SET/CLR registers share the fieldset of their target and are write-only, as in SYSCON. The async APB bridge itself
+  # is enabled in SYSCON ASYNCAPBCTRL.
+  - !Add
+      ir:
+        block/async_syscon::AsyncSyscon:
+          description: "Asynchronous system configuration: resets, clocks and clock source of the peripherals on the async APB bridge (CTIMER3, CTIMER4). Enable the bridge first (SYSCON ASYNCAPBCTRL)."
+          items:
+            - name: asyncpresetctrl
+              description: "Async peripheral resets.<br><br>**WARNING:** Prefer asyncpresetctrlset/clr: a `modify()` races with other contexts."
+              byte_offset: 0x0
+              fieldset: async_syscon::regs::Asyncpresetctrl
+            - { name: asyncpresetctrlset, description: "Write 1 to assert the reset.", byte_offset: 0x4, access: Write, fieldset: async_syscon::regs::Asyncpresetctrl }
+            - { name: asyncpresetctrlclr, description: "Write 1 to release the reset.", byte_offset: 0x8, access: Write, fieldset: async_syscon::regs::Asyncpresetctrl }
+            - name: asyncapbclkctrl
+              description: "Async peripheral clocks.<br><br>**WARNING:** Prefer asyncapbclkctrlset/clr: a `modify()` races with other contexts."
+              byte_offset: 0x10
+              fieldset: async_syscon::regs::Asyncapbclkctrl
+            - { name: asyncapbclkctrlset, description: "Write 1 to enable the clock.", byte_offset: 0x14, access: Write, fieldset: async_syscon::regs::Asyncapbclkctrl }
+            - { name: asyncapbclkctrlclr, description: "Write 1 to disable the clock.", byte_offset: 0x18, access: Write, fieldset: async_syscon::regs::Asyncapbclkctrl }
+            - { name: asyncapbclksela, description: "Clock source of the async APB peripherals. Both the old and the new clock must be running for the switch to happen.", byte_offset: 0x20, fieldset: async_syscon::regs::Asyncapbclksela }
+        fieldset/async_syscon::regs::Asyncapbclksela:
+          description: Async APB clock source select A.
+          fields:
+            - { name: sel, description: Clock source., bit_offset: 0, bit_size: 2, enum: async_syscon::vals::Asyncapbclksela }
+        enum/async_syscon::vals::Asyncapbclksela:
+          description: Async APB clock source.
+          bit_size: 2
+          variants:
+            - { name: MainClock, value: 0, description: Main clock. }
+            - { name: Fro12Mhz, value: 1, description: FRO 12 MHz. }
+            - { name: AudioPllOutput, value: 2, description: Audio PLL output (audio_pll_clk). }
+            - { name: Fc6Fclk, value: 3, description: "Flexcomm 6 function clock (i2c_clk_fc6 in UM10912)." }
+  - !DeleteEnums { from: "async_syscon::vals::Sel" }
+  # ===========================================================================
+  # OTPC (UM10912 chapter 46)
+  # ===========================================================================
+  # Read-only view of OTP bank 3 (program it through the ROM API). ECRP rewritten from UM10912 table 1048 and the SDK:
+  # the SVD's JTAG_DISABLE (bit 31) doesn't exist; SWD_DISABLE_L/H (bits 3 and 10) were missing. AESKEY (0x10..0x2C)
+  # is in the SVD and SDK but not in UM10912 (kept).
+  - !Add
+      ir:
+        block/otpc::Otpc:
+          description: "OTP controller: read-only view of the OTP fuses (bank 3; programmed through the ROM OTP API). Clock: SYSCON AHBCLKCTRL2.OTP."
+          items:
+            - { name: aeskey, description: "AES key word n. Not documented in UM10912 (SVD and SDK only).", byte_offset: 0x10, array: { len: 8, stride: 4 }, access: Read }
+            - { name: ecrp, description: "Bank 3 word 0: customer ECRP settings (combined by the ROM with the ECRP word in flash).", byte_offset: 0x30, access: Read, fieldset: otpc::regs::Ecrp }
+            - { name: user0, description: "Bank 3 word 2: general purpose OTP data.", byte_offset: 0x38, access: Read }
+            - { name: user1, description: "Bank 3 word 3: general purpose OTP data.", byte_offset: 0x3c, access: Read }
+        fieldset/otpc::regs::Ecrp:
+          description: ECRP options (fuses start at 0; a 1 is permanent).
+          fields:
+            - { name: swd_disable_l, description: "SWD disable, low bit; it has no effect: SWD is disabled when swd_disable_h is set (UM10912 table 1049).", bit_offset: 3, bit_size: 1 }
+            - { name: crp_mass_erase_disable, description: "Disable mass erase from ISP and the debug mailbox.", bit_offset: 4, bit_size: 1 }
+            - { name: iap_protection_enable, description: "Check ECRP in the IAP functions.", bit_offset: 5, bit_size: 1 }
+            - { name: crp_isp_disable_pin, description: "Disable ISP entry with the ISP pin.", bit_offset: 6, bit_size: 1 }
+            - { name: crp_isp_disable_iap, description: "Disable re-invoking ISP through IAP.", bit_offset: 7, bit_size: 1 }
+            - { name: crp_allow_zero, description: "How a flash ECRP field of 0 is read: false = lowest protection (everything allowed), true = highest (SWD, ISP, IAP, write and erase restricted).", bit_offset: 9, bit_size: 1 }
+            - { name: swd_disable_h, description: "Disable SWD.", bit_offset: 10, bit_size: 1 }
+  # ===========================================================================
   # PINT (UM10912 chapter 12), GINT (chapter 14), INPUTMUX (chapter 11)
   # ===========================================================================
   # PINT: every pin interrupt register has one bit per interrupt n = 0..7 (the pin chosen by inputmux.pintsel(n)):

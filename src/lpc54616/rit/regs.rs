@@ -72,55 +72,55 @@ impl defmt::Format for CounterH {
         defmt::write!(f, "CounterH {{ ricounter: {=u16:?} }}", self.ricounter())
     }
 }
-#[doc = "Control register."]
+#[doc = "Control."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
 pub struct Ctrl(pub u32);
 impl Ctrl {
-    #[doc = "Interrupt flag."]
+    #[doc = "The counter equalled the masked compare value. Write 1 to clear."]
     #[must_use]
     #[inline(always)]
     pub const fn ritint(&self) -> bool {
         let val = (self.0 >> 0usize) & 0x01;
         val != 0
     }
-    #[doc = "Interrupt flag."]
+    #[doc = "The counter equalled the masked compare value. Write 1 to clear."]
     #[inline(always)]
     pub const fn set_ritint(&mut self, val: bool) {
         self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
     }
-    #[doc = "Timer enable clear."]
+    #[doc = "Clear the counter to 0 on a compare match (in the clock that sets ritint)."]
     #[must_use]
     #[inline(always)]
     pub const fn ritenclr(&self) -> bool {
         let val = (self.0 >> 1usize) & 0x01;
         val != 0
     }
-    #[doc = "Timer enable clear."]
+    #[doc = "Clear the counter to 0 on a compare match (in the clock that sets ritint)."]
     #[inline(always)]
     pub const fn set_ritenclr(&mut self, val: bool) {
         self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
     }
-    #[doc = "Timer enable for debug."]
+    #[doc = "Halt the counter while the CPU is halted by the debugger (reset value 1)."]
     #[must_use]
     #[inline(always)]
     pub const fn ritenbr(&self) -> bool {
         let val = (self.0 >> 2usize) & 0x01;
         val != 0
     }
-    #[doc = "Timer enable for debug."]
+    #[doc = "Halt the counter while the CPU is halted by the debugger (reset value 1)."]
     #[inline(always)]
     pub const fn set_ritenbr(&mut self, val: bool) {
         self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
     }
-    #[doc = "Timer enable."]
+    #[doc = "Counter enabled (reset value 1)."]
     #[must_use]
     #[inline(always)]
     pub const fn riten(&self) -> bool {
         let val = (self.0 >> 3usize) & 0x01;
         val != 0
     }
-    #[doc = "Timer enable."]
+    #[doc = "Counter enabled (reset value 1)."]
     #[inline(always)]
     pub const fn set_riten(&mut self, val: bool) {
         self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);

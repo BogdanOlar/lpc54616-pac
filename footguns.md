@@ -41,6 +41,9 @@ Safe pattern: `write()` with only the bits to clear.
 | `dma::errint`, `dma::inta`, `dma::intb` | Lost completion or error interrupts of other channels. | warned |
 | `sct::evflag` | Lost event interrupts of other events. | warned |
 | `sct::conflag` | `ncflag(n)` W1C (lost conflict flags); `buserrl`/`buserrh` record the last bus error. | warned |
+| `rtc::ctrl` | Mixed: configuration plus the W1C `alarm1hz` and `wake1khz`. A `modify()` of the configuration clears a pending alarm or wake-up unless the closure sets both to `false`. | warned |
+| `rit::ctrl` | Mixed: configuration plus the W1C `ritint`. | warned |
+| `utick::stat` | **Any** write clears `intr`, whatever the value; a `modify()` does too. | warned |
 
 ## 2. Write-1-to-request: `modify()` repeats pending requests
 
@@ -83,6 +86,7 @@ Safe pattern: `modify()`, or the SET/CLR registers.
 | `fmc::fctr`, `fmc::fbwst` | Reserved bits are non-zero and must keep their value (board: FCTR `0x0002_0005`, FBWST `0x0000_C005`, the reset values). `write()` zeroes them. | warned |
 | `usbhsd::devcmdstat`, `usb0::devcmdstat` | Writing `dsus = 0` while suspended signals remote wake-up (`lpm_sus = 0` likewise in LPM suspend), so a `write()` wakes the host, even one it didn't allow to. | warned |
 | `dma::channel(n).xfercfg` | `xfercount` counts down live and reads `0x3FF` when done: a `modify()` (e.g. to set `cfgvalid`, as the SDK's `DMA_SetChannelConfigValid` does) writes the live count back; after completion that is `0x3FF` = 1024 transfers. Write the whole configuration while the channel isn't active. | warned |
+| `utick::ctrl` | Every write restarts the interval, `modify()` included. | warned |
 
 ## 5. Shared registers: `modify()` races
 
@@ -96,6 +100,7 @@ Another context's change between the read and the write is lost. Safe pattern: t
 | `usbhsd::epinuse`, `usb0::epinuse` (the hardware toggles the bits of double-buffered endpoints) | noted |
 | `gpio::dir(p)` (use `dirset`/`dirclr`; they work for all 32 bits despite UM10912, see below) | warned |
 | `pint::ienr`, `pint::ienf` (use `sienr`/`cienr`, `sienf`/`cienf`) | warned |
+| `async_syscon::asyncpresetctrl`, `asyncapbclkctrl` (use the SET/CLR registers) | warned |
 
 ## 6. Writes silently ignored
 
@@ -128,6 +133,7 @@ Writes do nothing, so a "clear" or "set" silently has no effect.
 | Field | Notes | PAC |
 |---|---|---|
 | `syscon::syspllclksel.sel` = 2, watchdog oscillator | Removed as a PLL source in UM10912 Rev 1.1. The SDK still has `kWDT_OSC_to_SYS_PLL`. | enforced (variant removed) |
+| `otpc::ecrp.jtag_disable` (bit 31, SVD) | Not in UM10912 or the SDK; the real SWD disable bits are `swd_disable_l` (3, no effect alone) and `swd_disable_h` (10), missing from the SVD. | enforced (field removed, bits added) |
 
 ## 9. Meaning depends on the pin or the access, or is inverted
 
@@ -142,6 +148,7 @@ Writes do nothing, so a "clear" or "set" silently has no effect.
 | `pint::ienf` | Falling-edge enable in edge mode, active level (`true` = HIGH) in level mode, per `isel.pmode(n)`. `ienr` likewise: rising-edge enable or level enable. | noted |
 | `sct::out(n).set/clr` | With `outputdirctrl.setclr(n)` = `LReversed`/`HReversed`, set and clear swap while that counter counts down. | documented |
 | `sct::config.insync` | 8 bits (inputs 0..7), as UM10912's bit table and reset value 0x0001_FE00 say; the SVD and SDK (mask 0x1E00) have only 4, and UM10912's text says "bit 12 = input 3, all other bits reserved". Board: CONFIG resets to 0x0001_FE00 and bits 13..16 are writable (all of 18:1 read back). | enforced (8 bits) |
+| `crc_engine::wr_data` | 8-, 16- and 32-bit writes feed 8, 16 or 32 bits. The PAC always writes 32 bits, so `write_value(b as u32)` feeds a byte plus three zero bytes. Feed bytes through a `u8` pointer. | warned |
 | `spi::cfg.cpha` | UM10912/SVD/SDK call 0 "Change" and 1 "Capture", but 0 **captures on the first edge** (modes 0/2). The PAC renames them `CaptureOnFirst` = 0 / `CaptureOnSecond` = 1. embassy-nxp's LPC55 driver maps `CaptureOnFirstTransition` to `Cpha::Capture` (1), apparently inverted. | enforced (renamed) |
 | `spi::fifowr.txssel_n(n)`, `spi::fiford.rxssel_n(n)` | `Asserted` = 0, whatever the pin polarity (`cfg.spol(n)`); "_N" is not the pin level. | enforced (enum) |
 | `i2c::slvadr(n).sadisable` | `true` = address **disabled**; resets to 1, so a `write()` of only `slvadr` enables the address, a `modify()` that sets only `slvadr` leaves it disabled. | documented |
@@ -190,3 +197,7 @@ Writes do nothing, so a "clear" or "set" silently has no effect.
 | `sct::ctrl.pre_l/h` | Clear the counter (`clrctr`) whenever the prescaler changes. With `config.clkmode` = Asynchronous, wait 12 system clocks between two CTRL writes. |
 | `sct::ev(n).ctrl` | Only the highest-numbered event of a counter changes its state in a given clock; the other actions of simultaneous events all happen. In dual-counter mode, events change outputs only while **neither** counter is halted. |
 | SCT clock | At most 100 MHz (UM10912 16.3); `config.insync(n)` may only be cleared for synchronous inputs at ≤ 100 MHz. |
+| `rtc::ctrl.swreset` | Set at power-up. Clear it in a write of its own before any other RTC write (other bits in the same write are lost). A system reset doesn't reset the RTC. |
+| `rtc::count` | Write only while `ctrl.rtc_en` = 0. Reads aren't synchronized to the 1 Hz tick: read until two reads agree. |
+| `rtc::wake` | Don't write while counting; needs `ctrl.rtc1khz_en` (and `rtc_en`). |
+| `rit::counter`, `rit::counter_h` | 48 bits in two registers, not latched together: read H, L, H and retry if H changed. Stop the counter (`ctrl.riten` = 0) before writing it. `riten` and `ritenbr` are 1 at reset: the counter runs as soon as the clock is on, and stops while the debugger halts the CPU. |

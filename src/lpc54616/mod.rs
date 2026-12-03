@@ -142,7 +142,7 @@ pub const WWDT: wwdt::Wwdt = unsafe { wwdt::Wwdt::from_ptr(0x4000_c000usize as _
 #[doc = "LPC5411x Multi-Rate Timer (MRT)"]
 pub const MRT0: mrt::Mrt = unsafe { mrt::Mrt::from_ptr(0x4000_d000usize as _) };
 #[doc = "LPC5411x Micro-tick Timer (UTICK)"]
-pub const UTICK0: utick0::Utick0 = unsafe { utick0::Utick0::from_ptr(0x4000_e000usize as _) };
+pub const UTICK0: utick::Utick = unsafe { utick::Utick::from_ptr(0x4000_e000usize as _) };
 #[doc = "LPC5460x EEPROM controller"]
 pub const EEPROM: eeprom::Eeprom = unsafe { eeprom::Eeprom::from_ptr(0x4001_4000usize as _) };
 #[doc = "This is the description of component otpc It is an eFUSE OTP (One Time Programmable memory) controller with APB bus interface. More details will follow."]
@@ -336,5 +336,5 @@ pub mod usb0;
 pub mod usbfsh;
 pub mod usbhsd;
 pub mod usbhsh;
-pub mod utick0;
+pub mod utick;
 pub mod wwdt;

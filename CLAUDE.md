@@ -94,7 +94,7 @@ ETM, which `cortex-m` provides); `DeleteFieldsets useless`; and `CleanDescriptio
 
 **IR counts:** 48 blocks, 766 fieldsets, 1694 enums. About 132k lines of Rust. After CAN/SYSCON/IOCON (3 Dec):
 49 blocks, 561 fieldsets, 373 enums, about 62k lines. After PINT/GINT/INPUTMUX (3 Dec): 46 blocks, 544 fieldsets,
-160 enums. After DMA/USB0: 553 fieldsets, 158 enums. After SPI/I2C: 549 fieldsets, 150 enums. After SCT: 512 fieldsets, 120 enums.
+160 enums. After DMA/USB0: 553 fieldsets, 158 enums. After SPI/I2C: 549 fieldsets, 150 enums. After SCT: 512 fieldsets, 120 enums. After RTC/RIT/UTICK/CRC/ASYNC_SYSCON/OTPC: 512 fieldsets, 121 enums.
 
 **Where the bulk is:**
 - **IOCON:** 192 registers (`pio00` … `pio531`), 192 fieldsets, **1334 enums**. That's 79 % of all enums and the
@@ -186,6 +186,13 @@ ETM, which `cortex-m` provides); `DeleteFieldsets useless`; and `CleanDescriptio
    `output`, `match_` (bus error unless halted), `evflag`/`conflag` (W1C). INSYNC is 8 bits per UM table/reset value
    (SVD/SDK: 4). Board test (SCT clock on briefly, restored): CONFIG resets to 0x0001_FE00, bits 18:1 all writable
    (INSYNC 8 bits confirmed); CTRL resets to 0x0004_0004.
+   **RTC, RIT, UTICK, CRC, ASYNC_SYSCON, OTPC:** done (UM10912 ch. 19, 21, 23, 48, 7.5.101+, 46). Module `utick0` →
+   `utick` (peripheral still `UTICK0`), `cfg.capen/cappol(n)` (`Cappol::{Rising, Falling}`), `capclr.capclr(n)`, `cap(n)`
+   read-only. RTC `wake1khz` enum → bool; `CrcPoly` enum; ASYNC SET/CLR share their targets' fieldsets, write-only,
+   `Sel` → `Asyncapbclksela`; OTPC ECRP from UM table 1048 + SDK (SVD's `jtag_disable` removed, `swd_disable_l/h`
+   added), all OTPC registers read-only. WARNINGs: `rtc::ctrl`/`rit::ctrl` (W1C), `utick::stat` (any write clears),
+   `utick::ctrl` (any write restarts), `rtc::count`/`rit::counter` (torn reads), `crc_engine::wr_data` (access size),
+   ASYNC CTRL registers (use SET/CLR). Not read on the board: all six are clock-gated there.
    **WWDT:** done: rewritten from UM10912 ch. 18, MOD enums → bools, `feed` write-only; WARNINGs on `mod_` (set-once bits,
    W0C `wdtof` vs W1C `wdint`), `tc` (wdprotect) and `feed` (no WWDT access between 0xAA and 0x55).
    **FMC:** done: signature generator only (wait states are SYSCON FLASHCFG); `fmstatclr` shares `Fmstat`, WARNINGs on

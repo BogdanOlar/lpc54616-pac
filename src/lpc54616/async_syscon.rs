@@ -1,4 +1,4 @@
-#[doc = "LPC5411x Asynchronous system configuration (ASYNC_SYSCON)."]
+#[doc = "Asynchronous system configuration: resets, clocks and clock source of the peripherals on the async APB bridge (CTIMER3, CTIMER4). Enable the bridge first (SYSCON ASYNCAPBCTRL)."]
 #[derive(Copy, Clone, Eq, PartialEq)]
 pub struct AsyncSyscon {
     ptr: *mut u8,
@@ -14,41 +14,49 @@ impl AsyncSyscon {
     pub const fn as_ptr(&self) -> *mut () {
         self.ptr as _
     }
-    #[doc = "Async peripheral reset control."]
+    #[doc = "Async peripheral resets.<br><br>**WARNING:** Prefer asyncpresetctrlset/clr: a `modify()` races with other contexts."]
     #[inline(always)]
     pub const fn asyncpresetctrl(
         self,
     ) -> crate::common::Reg<regs::Asyncpresetctrl, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
     }
-    #[doc = "Set bits in ASYNCPRESETCTRL."]
+    #[doc = "Write 1 to assert the reset."]
     #[inline(always)]
-    pub const fn asyncpresetctrlset(self) -> crate::common::Reg<u32, crate::common::W> {
+    pub const fn asyncpresetctrlset(
+        self,
+    ) -> crate::common::Reg<regs::Asyncpresetctrl, crate::common::W> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _) }
     }
-    #[doc = "Clear bits in ASYNCPRESETCTRL."]
+    #[doc = "Write 1 to release the reset."]
     #[inline(always)]
-    pub const fn asyncpresetctrlclr(self) -> crate::common::Reg<u32, crate::common::W> {
+    pub const fn asyncpresetctrlclr(
+        self,
+    ) -> crate::common::Reg<regs::Asyncpresetctrl, crate::common::W> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _) }
     }
-    #[doc = "Async peripheral clock control."]
+    #[doc = "Async peripheral clocks.<br><br>**WARNING:** Prefer asyncapbclkctrlset/clr: a `modify()` races with other contexts."]
     #[inline(always)]
     pub const fn asyncapbclkctrl(
         self,
     ) -> crate::common::Reg<regs::Asyncapbclkctrl, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _) }
     }
-    #[doc = "Set bits in ASYNCAPBCLKCTRL."]
+    #[doc = "Write 1 to enable the clock."]
     #[inline(always)]
-    pub const fn asyncapbclkctrlset(self) -> crate::common::Reg<u32, crate::common::W> {
+    pub const fn asyncapbclkctrlset(
+        self,
+    ) -> crate::common::Reg<regs::Asyncapbclkctrl, crate::common::W> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _) }
     }
-    #[doc = "Clear bits in ASYNCAPBCLKCTRL."]
+    #[doc = "Write 1 to disable the clock."]
     #[inline(always)]
-    pub const fn asyncapbclkctrlclr(self) -> crate::common::Reg<u32, crate::common::W> {
+    pub const fn asyncapbclkctrlclr(
+        self,
+    ) -> crate::common::Reg<regs::Asyncapbclkctrl, crate::common::W> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _) }
     }
-    #[doc = "Async APB clock source select A."]
+    #[doc = "Clock source of the async APB peripherals. Both the old and the new clock must be running for the switch to happen."]
     #[inline(always)]
     pub const fn asyncapbclksela(
         self,

@@ -1,100 +1,100 @@
-#[doc = "RTC control register."]
+#[doc = "RTC control."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
 pub struct Ctrl(pub u32);
 impl Ctrl {
-    #[doc = "Software reset control."]
+    #[doc = "Hold the RTC in reset (reset value 1): all RTC registers but rtc_osc_pd at their reset values. Clear it, alone, before any other RTC write."]
     #[must_use]
     #[inline(always)]
     pub const fn swreset(&self) -> bool {
         let val = (self.0 >> 0usize) & 0x01;
         val != 0
     }
-    #[doc = "Software reset control."]
+    #[doc = "Hold the RTC in reset (reset value 1): all RTC registers but rtc_osc_pd at their reset values. Clear it, alone, before any other RTC write."]
     #[inline(always)]
     pub const fn set_swreset(&mut self, val: bool) {
         self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
     }
-    #[doc = "RTC 1 Hz timer alarm flag status."]
+    #[doc = "The 1 Hz counter matched match_ (RTC_ALARM interrupt and wake-up). Write 1 to clear."]
     #[must_use]
     #[inline(always)]
     pub const fn alarm1hz(&self) -> bool {
         let val = (self.0 >> 2usize) & 0x01;
         val != 0
     }
-    #[doc = "RTC 1 Hz timer alarm flag status."]
+    #[doc = "The 1 Hz counter matched match_ (RTC_ALARM interrupt and wake-up). Write 1 to clear."]
     #[inline(always)]
     pub const fn set_alarm1hz(&mut self, val: bool) {
         self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
     }
-    #[doc = "RTC 1 kHz timer wake-up flag status."]
+    #[doc = "The 1 kHz wake-up timer reached 0 (RTC_WAKE interrupt and wake-up). Write 1 to clear; clearing rtc1khz_en clears it too."]
     #[must_use]
     #[inline(always)]
-    pub const fn wake1khz(&self) -> super::vals::Wake1khz {
+    pub const fn wake1khz(&self) -> bool {
         let val = (self.0 >> 3usize) & 0x01;
-        super::vals::Wake1khz::from_bits(val as u8)
+        val != 0
     }
-    #[doc = "RTC 1 kHz timer wake-up flag status."]
+    #[doc = "The 1 kHz wake-up timer reached 0 (RTC_WAKE interrupt and wake-up). Write 1 to clear; clearing rtc1khz_en clears it too."]
     #[inline(always)]
-    pub const fn set_wake1khz(&mut self, val: super::vals::Wake1khz) {
-        self.0 = (self.0 & !(0x01 << 3usize)) | (((val.to_bits() as u32) & 0x01) << 3usize);
+    pub const fn set_wake1khz(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
     }
-    #[doc = "RTC 1 Hz timer alarm enable for Deep power-down."]
+    #[doc = "An alarm wakes the part from deep power-down."]
     #[must_use]
     #[inline(always)]
     pub const fn alarmdpd_en(&self) -> bool {
         let val = (self.0 >> 4usize) & 0x01;
         val != 0
     }
-    #[doc = "RTC 1 Hz timer alarm enable for Deep power-down."]
+    #[doc = "An alarm wakes the part from deep power-down."]
     #[inline(always)]
     pub const fn set_alarmdpd_en(&mut self, val: bool) {
         self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
     }
-    #[doc = "RTC 1 kHz timer wake-up enable for Deep power-down."]
+    #[doc = "A wake-up timer time-out wakes the part from deep power-down."]
     #[must_use]
     #[inline(always)]
     pub const fn wakedpd_en(&self) -> bool {
         let val = (self.0 >> 5usize) & 0x01;
         val != 0
     }
-    #[doc = "RTC 1 kHz timer wake-up enable for Deep power-down."]
+    #[doc = "A wake-up timer time-out wakes the part from deep power-down."]
     #[inline(always)]
     pub const fn set_wakedpd_en(&mut self, val: bool) {
         self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
     }
-    #[doc = "RTC 1 kHz clock enable. This bit can be set to 0 to conserve power if the 1 kHz timer is not used. This bit has no effect when the RTC is disabled (bit 7 of this register is 0)."]
+    #[doc = "Enable the 1 kHz clock of the wake-up timer (no effect while rtc_en = 0)."]
     #[must_use]
     #[inline(always)]
     pub const fn rtc1khz_en(&self) -> bool {
         let val = (self.0 >> 6usize) & 0x01;
         val != 0
     }
-    #[doc = "RTC 1 kHz clock enable. This bit can be set to 0 to conserve power if the 1 kHz timer is not used. This bit has no effect when the RTC is disabled (bit 7 of this register is 0)."]
+    #[doc = "Enable the 1 kHz clock of the wake-up timer (no effect while rtc_en = 0)."]
     #[inline(always)]
     pub const fn set_rtc1khz_en(&mut self, val: bool) {
         self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
     }
-    #[doc = "RTC enable."]
+    #[doc = "Enable the RTC (1 Hz clock and operation)."]
     #[must_use]
     #[inline(always)]
     pub const fn rtc_en(&self) -> bool {
         let val = (self.0 >> 7usize) & 0x01;
         val != 0
     }
-    #[doc = "RTC enable."]
+    #[doc = "Enable the RTC (1 Hz clock and operation)."]
     #[inline(always)]
     pub const fn set_rtc_en(&mut self, val: bool) {
         self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
     }
-    #[doc = "RTC oscillator power-down control."]
+    #[doc = "Power down the 32 kHz RTC oscillator."]
     #[must_use]
     #[inline(always)]
     pub const fn rtc_osc_pd(&self) -> bool {
         let val = (self.0 >> 8usize) & 0x01;
         val != 0
     }
-    #[doc = "RTC oscillator power-down control."]
+    #[doc = "Power down the 32 kHz RTC oscillator."]
     #[inline(always)]
     pub const fn set_rtc_osc_pd(&mut self, val: bool) {
         self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
@@ -123,22 +123,22 @@ impl core::fmt::Debug for Ctrl {
 #[cfg(feature = "defmt")]
 impl defmt::Format for Ctrl {
     fn format(&self, f: defmt::Formatter) {
-        defmt :: write ! (f , "Ctrl {{ swreset: {=bool:?}, alarm1hz: {=bool:?}, wake1khz: {:?}, alarmdpd_en: {=bool:?}, wakedpd_en: {=bool:?}, rtc1khz_en: {=bool:?}, rtc_en: {=bool:?}, rtc_osc_pd: {=bool:?} }}" , self . swreset () , self . alarm1hz () , self . wake1khz () , self . alarmdpd_en () , self . wakedpd_en () , self . rtc1khz_en () , self . rtc_en () , self . rtc_osc_pd ())
+        defmt :: write ! (f , "Ctrl {{ swreset: {=bool:?}, alarm1hz: {=bool:?}, wake1khz: {=bool:?}, alarmdpd_en: {=bool:?}, wakedpd_en: {=bool:?}, rtc1khz_en: {=bool:?}, rtc_en: {=bool:?}, rtc_osc_pd: {=bool:?} }}" , self . swreset () , self . alarm1hz () , self . wake1khz () , self . alarmdpd_en () , self . wakedpd_en () , self . rtc1khz_en () , self . rtc_en () , self . rtc_osc_pd ())
     }
 }
-#[doc = "High-resolution/wake-up timer control register."]
+#[doc = "Wake-up timer."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
 pub struct Wake(pub u32);
 impl Wake {
-    #[doc = "A read reflects the current value of the high-resolution/wake-up timer. A write pre-loads a start count value into the wake-up timer and initializes a count-down sequence. Do not write to this register while counting is in progress."]
+    #[doc = "Remaining milliseconds (read), start value (write)."]
     #[must_use]
     #[inline(always)]
     pub const fn val(&self) -> u16 {
         let val = (self.0 >> 0usize) & 0xffff;
         val as u16
     }
-    #[doc = "A read reflects the current value of the high-resolution/wake-up timer. A write pre-loads a start count value into the wake-up timer and initializes a count-down sequence. Do not write to this register while counting is in progress."]
+    #[doc = "Remaining milliseconds (read), start value (write)."]
     #[inline(always)]
     pub const fn set_val(&mut self, val: u16) {
         self.0 = (self.0 & !(0xffff << 0usize)) | (((val as u32) & 0xffff) << 0usize);

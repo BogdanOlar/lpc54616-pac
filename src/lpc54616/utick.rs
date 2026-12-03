@@ -1,11 +1,11 @@
-#[doc = "LPC5411x Micro-tick Timer (UTICK)."]
+#[doc = "Micro-tick timer: a 31-bit down-counter on the watchdog oscillator (fro_1m), usable for wake-up from deep-sleep, with 4 capture inputs. Accesses are synchronized to its slow clock."]
 #[derive(Copy, Clone, Eq, PartialEq)]
-pub struct Utick0 {
+pub struct Utick {
     ptr: *mut u8,
 }
-unsafe impl Send for Utick0 {}
-unsafe impl Sync for Utick0 {}
-impl Utick0 {
+unsafe impl Send for Utick {}
+unsafe impl Sync for Utick {}
+impl Utick {
     #[inline(always)]
     pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
         Self { ptr: ptr as _ }
@@ -14,27 +14,27 @@ impl Utick0 {
     pub const fn as_ptr(&self) -> *mut () {
         self.ptr as _
     }
-    #[doc = "Control register."]
+    #[doc = "Delay and mode.<br><br>**WARNING:** Any write restarts the timer (a new interval starts); delayval = 0 stops it."]
     #[inline(always)]
     pub const fn ctrl(self) -> crate::common::Reg<regs::Ctrl, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
     }
-    #[doc = "Status register."]
+    #[doc = "Status.<br><br>**WARNING:** A write of any value clears intr; a `modify()` does too."]
     #[inline(always)]
     pub const fn stat(self) -> crate::common::Reg<regs::Stat, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _) }
     }
-    #[doc = "Capture configuration register."]
+    #[doc = "Capture configuration."]
     #[inline(always)]
     pub const fn cfg(self) -> crate::common::Reg<regs::Cfg, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _) }
     }
-    #[doc = "Capture clear register."]
+    #[doc = "Capture clear: 1 clears cap(n) and its valid flag so it can capture again."]
     #[inline(always)]
     pub const fn capclr(self) -> crate::common::Reg<regs::Capclr, crate::common::W> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _) }
     }
-    #[doc = "Capture register."]
+    #[doc = "Capture n."]
     #[inline(always)]
     pub const fn cap(self, n: usize) -> crate::common::Reg<regs::Cap, crate::common::R> {
         assert!(n < 4usize);
@@ -42,3 +42,4 @@ impl Utick0 {
     }
 }
 pub mod regs;
+pub mod vals;

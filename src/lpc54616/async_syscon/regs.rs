@@ -58,16 +58,16 @@ impl defmt::Format for Asyncapbclkctrl {
 #[derive(Copy, Clone, Eq, PartialEq)]
 pub struct Asyncapbclksela(pub u32);
 impl Asyncapbclksela {
-    #[doc = "Clock source for asynchronous clock source selector A."]
+    #[doc = "Clock source."]
     #[must_use]
     #[inline(always)]
-    pub const fn sel(&self) -> super::vals::Sel {
+    pub const fn sel(&self) -> super::vals::Asyncapbclksela {
         let val = (self.0 >> 0usize) & 0x03;
-        super::vals::Sel::from_bits(val as u8)
+        super::vals::Asyncapbclksela::from_bits(val as u8)
     }
-    #[doc = "Clock source for asynchronous clock source selector A."]
+    #[doc = "Clock source."]
     #[inline(always)]
-    pub const fn set_sel(&mut self, val: super::vals::Sel) {
+    pub const fn set_sel(&mut self, val: super::vals::Asyncapbclksela) {
         self.0 = (self.0 & !(0x03 << 0usize)) | (((val.to_bits() as u32) & 0x03) << 0usize);
     }
 }
