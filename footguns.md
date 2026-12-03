@@ -67,6 +67,7 @@ Safe pattern: `modify()`, or the SET/CLR registers.
 | `syscon::froctrl` | Boot code loads the factory trim into `trim[13:0]` (undocumented since UM10912 Rev 1.1; the board reads `0x1764`) and `freqtrim`. A `write()` zeroes both and the FRO runs off frequency. | warned |
 | `mrt::channel(n).intval` | Every write acts: a non-zero `ivalue` starts an idle channel, `load` (write-only, reads 0) reloads at once. `modify()` writes the old interval back and restarts an idle channel; use `write()`. | warned |
 | `syscon::pdruncfg0/1` | UM10912: never write them, because reserved bits must keep their reset values. Use `pdruncfgsetN` (power down) and `pdruncfgclrN` (power up). | enforced (read-only in the PAC, although the hardware accepts writes) |
+| `fmc::fctr`, `fmc::fbwst` | Reserved bits are non-zero and must keep their value (board: FCTR `0x0002_0005`, FBWST `0x0000_C005`, the reset values). `write()` zeroes them. | warned |
 | `usbhsd::devcmdstat` | Writing `dsus = 0` while suspended signals remote wake-up (`lpm_sus = 0` likewise in LPM suspend), so a `write()` wakes the host, even one it didn't allow to. | warned |
 
 ## 5. Shared registers: `modify()` races

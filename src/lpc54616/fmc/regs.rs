@@ -127,31 +127,31 @@ impl defmt::Format for Fmsstart {
         defmt::write!(f, "Fmsstart {{ start: {=u32:?} }}", self.start())
     }
 }
-#[doc = "Signature stop-address register."]
+#[doc = "Signature stop address and start."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
 pub struct Fmsstop(pub u32);
 impl Fmsstop {
-    #[doc = "Stop address for signature generation (the word specified by STOP is included in the address range)."]
+    #[doc = "Stop address (byte address / 16), included in the range."]
     #[must_use]
     #[inline(always)]
     pub const fn stop(&self) -> u32 {
         let val = (self.0 >> 0usize) & 0x0001_ffff;
         val as u32
     }
-    #[doc = "Stop address for signature generation (the word specified by STOP is included in the address range)."]
+    #[doc = "Stop address (byte address / 16), included in the range."]
     #[inline(always)]
     pub const fn set_stop(&mut self, val: u32) {
         self.0 = (self.0 & !(0x0001_ffff << 0usize)) | (((val as u32) & 0x0001_ffff) << 0usize);
     }
-    #[doc = "When this bit is written to 1, signature generation starts."]
+    #[doc = "Write 1 to start signature generation; cleared by the hardware when done."]
     #[must_use]
     #[inline(always)]
     pub const fn sig_start(&self) -> bool {
         let val = (self.0 >> 17usize) & 0x01;
         val != 0
     }
-    #[doc = "When this bit is written to 1, signature generation starts."]
+    #[doc = "Write 1 to start signature generation; cleared by the hardware when done."]
     #[inline(always)]
     pub const fn set_sig_start(&mut self, val: bool) {
         self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
@@ -182,19 +182,19 @@ impl defmt::Format for Fmsstop {
         )
     }
 }
-#[doc = "Signature generation status register."]
+#[doc = "Signature generation status."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
 pub struct Fmstat(pub u32);
 impl Fmstat {
-    #[doc = "When 1, a previously started signature generation has completed."]
+    #[doc = "Signature generation finished."]
     #[must_use]
     #[inline(always)]
     pub const fn sig_done(&self) -> bool {
         let val = (self.0 >> 2usize) & 0x01;
         val != 0
     }
-    #[doc = "When 1, a previously started signature generation has completed."]
+    #[doc = "Signature generation finished."]
     #[inline(always)]
     pub const fn set_sig_done(&mut self, val: bool) {
         self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
@@ -217,46 +217,5 @@ impl core::fmt::Debug for Fmstat {
 impl defmt::Format for Fmstat {
     fn format(&self, f: defmt::Formatter) {
         defmt::write!(f, "Fmstat {{ sig_done: {=bool:?} }}", self.sig_done())
-    }
-}
-#[doc = "Signature generation status clear register."]
-#[repr(transparent)]
-#[derive(Copy, Clone, Eq, PartialEq)]
-pub struct Fmstatclr(pub u32);
-impl Fmstatclr {
-    #[doc = "Writing a 1 to this bits clears the signature generation completion flag (SIG_DONE) in the FMSTAT register."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn sig_done_clr(&self) -> bool {
-        let val = (self.0 >> 2usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Writing a 1 to this bits clears the signature generation completion flag (SIG_DONE) in the FMSTAT register."]
-    #[inline(always)]
-    pub const fn set_sig_done_clr(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
-    }
-}
-impl Default for Fmstatclr {
-    #[inline(always)]
-    fn default() -> Fmstatclr {
-        Fmstatclr(0)
-    }
-}
-impl core::fmt::Debug for Fmstatclr {
-    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("Fmstatclr")
-            .field("sig_done_clr", &self.sig_done_clr())
-            .finish()
-    }
-}
-#[cfg(feature = "defmt")]
-impl defmt::Format for Fmstatclr {
-    fn format(&self, f: defmt::Formatter) {
-        defmt::write!(
-            f,
-            "Fmstatclr {{ sig_done_clr: {=bool:?} }}",
-            self.sig_done_clr()
-        )
     }
 }

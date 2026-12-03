@@ -1157,6 +1157,41 @@ transforms:
             - { name: window, description: Highest counter value at which a feed is allowed., bit_offset: 0, bit_size: 24 }
   - !DeleteEnums { from: "wwdt::vals::.+" }
   # ===========================================================================
+  # FMC (UM10912 chapter 42: flash signature generator; flash wait states are SYSCON FLASHCFG)
+  # ===========================================================================
+  - !Add
+      ir:
+        block/fmc::Fmc:
+          description: "Flash controller: signature generator. (Flash wait states for normal reads are in SYSCON FLASHCFG.)"
+          items:
+            - name: fctr
+              description: "Control: read mode for signature generation (fs_rd0 = 0, fs_rd1 = 1).<br><br>**WARNING:** The other bits are reserved and must keep their value: use `modify()`, never `write()`."
+              byte_offset: 0x000
+              fieldset: fmc::regs::Fctr
+            - name: fbwst
+              description: "Wait states for signature generation (normally the same as SYSCON FLASHCFG.FLASHTIM).<br><br>**WARNING:** Bits 31:8 are reserved and must keep their value (0xC0 at reset): use `modify()`, never `write()`."
+              byte_offset: 0x010
+              fieldset: fmc::regs::Fbwst
+            - { name: fmsstart, description: "Signature start address (byte address / 16).", byte_offset: 0x020, fieldset: fmc::regs::Fmsstart }
+            - { name: fmsstop, description: "Signature stop address (byte address / 16, included) and start bit.", byte_offset: 0x024, fieldset: fmc::regs::Fmsstop }
+            - name: fmsw
+              description: "Signature word n: bits 32n+31 to 32n of the 128-bit signature."
+              byte_offset: 0x02c
+              access: Read
+              array: { len: 4, stride: 4 }
+            - { name: fmstat, description: "Signature generation status. Clear sig_done (fmstatclr) before starting, or it may report the previous run.", byte_offset: 0xfe0, access: Read, fieldset: fmc::regs::Fmstat }
+            - { name: fmstatclr, description: "Write 1 to clear the matching fmstat flag.", byte_offset: 0xfe8, access: Write, fieldset: fmc::regs::Fmstat }
+        fieldset/fmc::regs::Fmstat:
+          description: Signature generation status.
+          fields:
+            - { name: sig_done, description: Signature generation finished., bit_offset: 2, bit_size: 1 }
+        fieldset/fmc::regs::Fmsstop:
+          description: Signature stop address and start.
+          fields:
+            - { name: stop, description: "Stop address (byte address / 16), included in the range.", bit_offset: 0, bit_size: 17 }
+            - { name: sig_start, description: "Write 1 to start signature generation; cleared by the hardware when done.", bit_offset: 17, bit_size: 1 }
+  - !DeleteFieldsets { from: fmc::regs::Fmstatclr }
+  # ===========================================================================
   # USBHSD (USB1 high-speed device, UM10912 chapter 39)
   # ===========================================================================
   # Endpoint bits use the physical endpoint index n = 2 * endpoint + (1 for IN): EP0 OUT = 0, EP0 IN = 1 ...
