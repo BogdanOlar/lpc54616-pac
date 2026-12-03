@@ -1,11 +1,11 @@
 #[doc = "LPC5411x SPI Flash Interface (SPIFI)."]
 #[derive(Copy, Clone, Eq, PartialEq)]
-pub struct Spifi0 {
+pub struct Spifi {
     ptr: *mut u8,
 }
-unsafe impl Send for Spifi0 {}
-unsafe impl Sync for Spifi0 {}
-impl Spifi0 {
+unsafe impl Send for Spifi {}
+unsafe impl Sync for Spifi {}
+impl Spifi {
     #[inline(always)]
     pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
         Self { ptr: ptr as _ }

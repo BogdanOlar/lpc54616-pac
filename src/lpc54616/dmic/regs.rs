@@ -6,26 +6,18 @@ impl Chanen {
     #[doc = "Enable channel 0. When 1, PDM channel 0 is enabled."]
     #[must_use]
     #[inline(always)]
-    pub const fn en_ch0(&self) -> bool {
-        let val = (self.0 >> 0usize) & 0x01;
+    pub const fn en_ch(&self, n: usize) -> bool {
+        assert!(n < 2usize);
+        let offs = 0usize + n * 1usize;
+        let val = (self.0 >> offs) & 0x01;
         val != 0
     }
     #[doc = "Enable channel 0. When 1, PDM channel 0 is enabled."]
     #[inline(always)]
-    pub const fn set_en_ch0(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
-    }
-    #[doc = "Enable channel 1. When 1, PDM channel 1 is enabled."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn en_ch1(&self) -> bool {
-        let val = (self.0 >> 1usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Enable channel 1. When 1, PDM channel 1 is enabled."]
-    #[inline(always)]
-    pub const fn set_en_ch1(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+    pub const fn set_en_ch(&mut self, n: usize, val: bool) {
+        assert!(n < 2usize);
+        let offs = 0usize + n * 1usize;
+        self.0 = (self.0 & !(0x01 << offs)) | (((val as u32) & 0x01) << offs);
     }
 }
 impl Default for Chanen {
@@ -37,8 +29,8 @@ impl Default for Chanen {
 impl core::fmt::Debug for Chanen {
     fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
         f.debug_struct("Chanen")
-            .field("en_ch0", &self.en_ch0())
-            .field("en_ch1", &self.en_ch1())
+            .field("en_ch[0]", &self.en_ch(0usize))
+            .field("en_ch[1]", &self.en_ch(1usize))
             .finish()
     }
 }
@@ -47,9 +39,9 @@ impl defmt::Format for Chanen {
     fn format(&self, f: defmt::Formatter) {
         defmt::write!(
             f,
-            "Chanen {{ en_ch0: {=bool:?}, en_ch1: {=bool:?} }}",
-            self.en_ch0(),
-            self.en_ch1()
+            "Chanen {{ en_ch[0]: {=bool:?}, en_ch[1]: {=bool:?} }}",
+            self.en_ch(0usize),
+            self.en_ch(1usize)
         )
     }
 }
@@ -812,8 +804,8 @@ impl defmt::Format for PhyCtrl {
 #[doc = "Pre-Emphasis Filter Coefficient for 2 FS register."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
-pub struct Preac2fscoef(pub u32);
-impl Preac2fscoef {
+pub struct Preaccoef(pub u32);
+impl Preaccoef {
     #[doc = "Pre-emphasis filer coefficient for 2 FS mode. 0 = Compensation = 0 1 = Compensation = 16 2 = Compensation = 15 3 = Compensation = 13."]
     #[must_use]
     #[inline(always)]
@@ -827,60 +819,23 @@ impl Preac2fscoef {
         self.0 = (self.0 & !(0x03 << 0usize)) | (((val as u32) & 0x03) << 0usize);
     }
 }
-impl Default for Preac2fscoef {
+impl Default for Preaccoef {
     #[inline(always)]
-    fn default() -> Preac2fscoef {
-        Preac2fscoef(0)
+    fn default() -> Preaccoef {
+        Preaccoef(0)
     }
 }
-impl core::fmt::Debug for Preac2fscoef {
+impl core::fmt::Debug for Preaccoef {
     fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("Preac2fscoef")
+        f.debug_struct("Preaccoef")
             .field("comp", &self.comp())
             .finish()
     }
 }
 #[cfg(feature = "defmt")]
-impl defmt::Format for Preac2fscoef {
+impl defmt::Format for Preaccoef {
     fn format(&self, f: defmt::Formatter) {
-        defmt::write!(f, "Preac2fscoef {{ comp: {=u8:?} }}", self.comp())
-    }
-}
-#[doc = "Pre-Emphasis Filter Coefficient for 4 FS register."]
-#[repr(transparent)]
-#[derive(Copy, Clone, Eq, PartialEq)]
-pub struct Preac4fscoef(pub u32);
-impl Preac4fscoef {
-    #[doc = "Pre-emphasis filer coefficient for 4 FS mode. 0 = Compensation = 0 1 = Compensation = 16 2 = Compensation = 15 3 = Compensation = 13."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn comp(&self) -> u8 {
-        let val = (self.0 >> 0usize) & 0x03;
-        val as u8
-    }
-    #[doc = "Pre-emphasis filer coefficient for 4 FS mode. 0 = Compensation = 0 1 = Compensation = 16 2 = Compensation = 15 3 = Compensation = 13."]
-    #[inline(always)]
-    pub const fn set_comp(&mut self, val: u8) {
-        self.0 = (self.0 & !(0x03 << 0usize)) | (((val as u32) & 0x03) << 0usize);
-    }
-}
-impl Default for Preac4fscoef {
-    #[inline(always)]
-    fn default() -> Preac4fscoef {
-        Preac4fscoef(0)
-    }
-}
-impl core::fmt::Debug for Preac4fscoef {
-    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("Preac4fscoef")
-            .field("comp", &self.comp())
-            .finish()
-    }
-}
-#[cfg(feature = "defmt")]
-impl defmt::Format for Preac4fscoef {
-    fn format(&self, f: defmt::Formatter) {
-        defmt::write!(f, "Preac4fscoef {{ comp: {=u8:?} }}", self.comp())
+        defmt::write!(f, "Preaccoef {{ comp: {=u8:?} }}", self.comp())
     }
 }
 #[doc = "Use 2FS register."]

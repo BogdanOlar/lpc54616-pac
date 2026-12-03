@@ -448,82 +448,6 @@ impl defmt::Format for Fifocfg {
         defmt :: write ! (f , "Fifocfg {{ enabletx: {=bool:?}, enablerx: {=bool:?}, txi2se0: {:?}, pack48: {:?}, size: {=u8:?}, dmatx: {=bool:?}, dmarx: {=bool:?}, waketx: {=bool:?}, wakerx: {=bool:?}, emptytx: {=bool:?}, emptyrx: {=bool:?}, popdbg: {=bool:?} }}" , self . enabletx () , self . enablerx () , self . txi2se0 () , self . pack48 () , self . size () , self . dmatx () , self . dmarx () , self . waketx () , self . wakerx () , self . emptytx () , self . emptyrx () , self . popdbg ())
     }
 }
-#[doc = "FIFO interrupt enable clear (disable) and read register."]
-#[repr(transparent)]
-#[derive(Copy, Clone, Eq, PartialEq)]
-pub struct Fifointenclr(pub u32);
-impl Fifointenclr {
-    #[doc = "Writing one clears the corresponding bits in the FIFOINTENSET register."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn txerr(&self) -> bool {
-        let val = (self.0 >> 0usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Writing one clears the corresponding bits in the FIFOINTENSET register."]
-    #[inline(always)]
-    pub const fn set_txerr(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
-    }
-    #[doc = "Writing one clears the corresponding bits in the FIFOINTENSET register."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn rxerr(&self) -> bool {
-        let val = (self.0 >> 1usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Writing one clears the corresponding bits in the FIFOINTENSET register."]
-    #[inline(always)]
-    pub const fn set_rxerr(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
-    }
-    #[doc = "Writing one clears the corresponding bits in the FIFOINTENSET register."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn txlvl(&self) -> bool {
-        let val = (self.0 >> 2usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Writing one clears the corresponding bits in the FIFOINTENSET register."]
-    #[inline(always)]
-    pub const fn set_txlvl(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
-    }
-    #[doc = "Writing one clears the corresponding bits in the FIFOINTENSET register."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn rxlvl(&self) -> bool {
-        let val = (self.0 >> 3usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Writing one clears the corresponding bits in the FIFOINTENSET register."]
-    #[inline(always)]
-    pub const fn set_rxlvl(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
-    }
-}
-impl Default for Fifointenclr {
-    #[inline(always)]
-    fn default() -> Fifointenclr {
-        Fifointenclr(0)
-    }
-}
-impl core::fmt::Debug for Fifointenclr {
-    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("Fifointenclr")
-            .field("txerr", &self.txerr())
-            .field("rxerr", &self.rxerr())
-            .field("txlvl", &self.txlvl())
-            .field("rxlvl", &self.rxlvl())
-            .finish()
-    }
-}
-#[cfg(feature = "defmt")]
-impl defmt::Format for Fifointenclr {
-    fn format(&self, f: defmt::Formatter) {
-        defmt :: write ! (f , "Fifointenclr {{ txerr: {=bool:?}, rxerr: {=bool:?}, txlvl: {=bool:?}, rxlvl: {=bool:?} }}" , self . txerr () , self . rxerr () , self . txlvl () , self . rxlvl ())
-    }
-}
 #[doc = "FIFO interrupt enable set (enable) and read register."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
@@ -724,43 +648,6 @@ impl core::fmt::Debug for Fiford48h {
 impl defmt::Format for Fiford48h {
     fn format(&self, f: defmt::Formatter) {
         defmt::write!(f, "Fiford48h {{ rxdata: {=u32:?} }}", self.rxdata())
-    }
-}
-#[doc = "FIFO data read for upper data bits with no FIFO pop. May only be used if the I2S is configured for 2x 24-bit data and not using DMA."]
-#[repr(transparent)]
-#[derive(Copy, Clone, Eq, PartialEq)]
-pub struct Fiford48hnopop(pub u32);
-impl Fiford48hnopop {
-    #[doc = "Received data from the FIFO. Whether this register is used and the number of bits used depends on configuration details."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn rxdata(&self) -> u32 {
-        let val = (self.0 >> 0usize) & 0x00ff_ffff;
-        val as u32
-    }
-    #[doc = "Received data from the FIFO. Whether this register is used and the number of bits used depends on configuration details."]
-    #[inline(always)]
-    pub const fn set_rxdata(&mut self, val: u32) {
-        self.0 = (self.0 & !(0x00ff_ffff << 0usize)) | (((val as u32) & 0x00ff_ffff) << 0usize);
-    }
-}
-impl Default for Fiford48hnopop {
-    #[inline(always)]
-    fn default() -> Fiford48hnopop {
-        Fiford48hnopop(0)
-    }
-}
-impl core::fmt::Debug for Fiford48hnopop {
-    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("Fiford48hnopop")
-            .field("rxdata", &self.rxdata())
-            .finish()
-    }
-}
-#[cfg(feature = "defmt")]
-impl defmt::Format for Fiford48hnopop {
-    fn format(&self, f: defmt::Formatter) {
-        defmt::write!(f, "Fiford48hnopop {{ rxdata: {=u32:?} }}", self.rxdata())
     }
 }
 #[doc = "FIFO status register."]
@@ -1190,82 +1077,6 @@ impl core::fmt::Debug for Pcfg2 {
 impl defmt::Format for Pcfg2 {
     fn format(&self, f: defmt::Formatter) {
         defmt::write!(f, "Pcfg2 {{ position: {=u16:?} }}", self.position())
-    }
-}
-#[doc = "Status register for channel pair."]
-#[repr(transparent)]
-#[derive(Copy, Clone, Eq, PartialEq)]
-pub struct Pstat(pub u32);
-impl Pstat {
-    #[doc = "Busy status for this channel pair."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn busy(&self) -> bool {
-        let val = (self.0 >> 0usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Busy status for this channel pair."]
-    #[inline(always)]
-    pub const fn set_busy(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
-    }
-    #[doc = "Save Frame Error flag."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn slvfrmerr(&self) -> bool {
-        let val = (self.0 >> 1usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Save Frame Error flag."]
-    #[inline(always)]
-    pub const fn set_slvfrmerr(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
-    }
-    #[doc = "Left/Right indication."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn lr(&self) -> bool {
-        let val = (self.0 >> 2usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Left/Right indication."]
-    #[inline(always)]
-    pub const fn set_lr(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
-    }
-    #[doc = "Data Paused status flag."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn datapaused(&self) -> bool {
-        let val = (self.0 >> 3usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Data Paused status flag."]
-    #[inline(always)]
-    pub const fn set_datapaused(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
-    }
-}
-impl Default for Pstat {
-    #[inline(always)]
-    fn default() -> Pstat {
-        Pstat(0)
-    }
-}
-impl core::fmt::Debug for Pstat {
-    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("Pstat")
-            .field("busy", &self.busy())
-            .field("slvfrmerr", &self.slvfrmerr())
-            .field("lr", &self.lr())
-            .field("datapaused", &self.datapaused())
-            .finish()
-    }
-}
-#[cfg(feature = "defmt")]
-impl defmt::Format for Pstat {
-    fn format(&self, f: defmt::Formatter) {
-        defmt :: write ! (f , "Pstat {{ busy: {=bool:?}, slvfrmerr: {=bool:?}, lr: {=bool:?}, datapaused: {=bool:?} }}" , self . busy () , self . slvfrmerr () , self . lr () , self . datapaused ())
     }
 }
 #[doc = "Status register for the primary channel pair."]

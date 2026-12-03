@@ -169,7 +169,7 @@ pub const CTIMER3: ctimer::Ctimer = unsafe { ctimer::Ctimer::from_ptr(0x4004_800
 #[doc = "LPC5411x Standard counter/timers (CTIMER0 to 4)"]
 pub const CTIMER4: ctimer::Ctimer = unsafe { ctimer::Ctimer::from_ptr(0x4004_9000usize as _) };
 #[doc = "LPC5411x SPI Flash Interface (SPIFI)"]
-pub const SPIFI0: spifi0::Spifi0 = unsafe { spifi0::Spifi0::from_ptr(0x4008_0000usize as _) };
+pub const SPIFI0: spifi::Spifi = unsafe { spifi::Spifi::from_ptr(0x4008_0000usize as _) };
 #[doc = "LPC5460x External Memory Controller (EMC)"]
 pub const EMC: emc::Emc = unsafe { emc::Emc::from_ptr(0x4008_1000usize as _) };
 #[doc = "LPC5411x DMA controller"]
@@ -226,7 +226,7 @@ pub const USART4: usart::Usart = unsafe { usart::Usart::from_ptr(0x4008_a000usiz
 #[doc = "LPC5411x General Purpose I/O (GPIO)"]
 pub const GPIO: gpio::Gpio = unsafe { gpio::Gpio::from_ptr(0x4008_c000usize as _) };
 #[doc = "LPC5411x DMIC Subsystem (DMIC))"]
-pub const DMIC0: dmic0::Dmic0 = unsafe { dmic0::Dmic0::from_ptr(0x4009_0000usize as _) };
+pub const DMIC0: dmic::Dmic = unsafe { dmic::Dmic::from_ptr(0x4009_0000usize as _) };
 #[doc = "LPC5460x Ethernet controller"]
 pub const ENET: enet::Enet = unsafe { enet::Enet::from_ptr(0x4009_2000usize as _) };
 #[doc = "LPC5460x USB1 High-speed Device Controller"]
@@ -290,7 +290,7 @@ pub const CAN0: can::Can = unsafe { can::Can::from_ptr(0x4009_d000usize as _) };
 #[doc = "LPC5460x Controller Area Network Flexible Data"]
 pub const CAN1: can::Can = unsafe { can::Can::from_ptr(0x4009_e000usize as _) };
 #[doc = "LPC5411x 12-bit ADC controller (ADC)"]
-pub const ADC0: adc0::Adc0 = unsafe { adc0::Adc0::from_ptr(0x400a_0000usize as _) };
+pub const ADC0: adc::Adc = unsafe { adc::Adc::from_ptr(0x400a_0000usize as _) };
 #[doc = "LPC5460x USB0 Full-speed Host controller"]
 pub const USBFSH: usbfsh::Usbfsh = unsafe { usbfsh::Usbfsh::from_ptr(0x400a_2000usize as _) };
 #[doc = "LPC5460x USB1 High-speed Host Controller"]
@@ -302,13 +302,13 @@ pub const NVIC_PRIO_BITS: u8 = 3;
 pub use cortex_m_rt::interrupt;
 #[cfg(feature = "rt")]
 pub use Interrupt as interrupt;
-pub mod adc0;
+pub mod adc;
 pub mod async_syscon;
 pub mod can;
 pub mod crc_engine;
 pub mod ctimer;
 pub mod dma;
-pub mod dmic0;
+pub mod dmic;
 pub mod eeprom;
 pub mod emc;
 pub mod enet;
@@ -329,7 +329,7 @@ pub mod sct;
 pub mod sdif;
 pub mod smartcard;
 pub mod spi;
-pub mod spifi0;
+pub mod spifi;
 pub mod syscon;
 pub mod usart;
 pub mod usb0;

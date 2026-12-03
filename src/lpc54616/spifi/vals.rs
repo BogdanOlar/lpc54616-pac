@@ -1,83 +1,6 @@
 #[repr(u8)]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum CmdFieldform {
-    #[doc = "All serial. All fields of the command are serial."]
-    AllSerial = 0x0,
-    #[doc = "Quad/dual data. Data field is quad/dual, other fields are serial."]
-    QuadDualData = 0x01,
-    #[doc = "Serial opcode. Opcode field is serial. Other fields are quad/dual."]
-    SerialOpcode = 0x02,
-    #[doc = "All quad/dual. All fields of the command are in quad/dual format."]
-    AllQuadDual = 0x03,
-}
-impl CmdFieldform {
-    #[inline(always)]
-    pub const fn from_bits(val: u8) -> CmdFieldform {
-        unsafe { core::mem::transmute(val & 0x03) }
-    }
-    #[inline(always)]
-    pub const fn to_bits(self) -> u8 {
-        unsafe { core::mem::transmute(self) }
-    }
-}
-impl From<u8> for CmdFieldform {
-    #[inline(always)]
-    fn from(val: u8) -> CmdFieldform {
-        CmdFieldform::from_bits(val)
-    }
-}
-impl From<CmdFieldform> for u8 {
-    #[inline(always)]
-    fn from(val: CmdFieldform) -> u8 {
-        CmdFieldform::to_bits(val)
-    }
-}
-#[repr(u8)]
-#[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
-#[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum CmdFrameform {
-    _RESERVED_0 = 0x0,
-    #[doc = "Opcode. Opcode only, no address."]
-    Opcode = 0x01,
-    #[doc = "Opcode one byte. Opcode, least significant byte of address."]
-    Opcode1Byte = 0x02,
-    #[doc = "Opcode two bytes. Opcode, two least significant bytes of address."]
-    Opcode2Bytes = 0x03,
-    #[doc = "Opcode three bytes. Opcode, three least significant bytes of address."]
-    Opcode3Bytes = 0x04,
-    #[doc = "Opcode four bytes. Opcode, 4 bytes of address."]
-    Opcode4Bytes = 0x05,
-    #[doc = "No opcode three bytes. No opcode, 3 least significant bytes of address."]
-    NoOpcode3Bytes = 0x06,
-    #[doc = "No opcode four bytes. No opcode, 4 bytes of address."]
-    NoOpcode4Bytes = 0x07,
-}
-impl CmdFrameform {
-    #[inline(always)]
-    pub const fn from_bits(val: u8) -> CmdFrameform {
-        unsafe { core::mem::transmute(val & 0x07) }
-    }
-    #[inline(always)]
-    pub const fn to_bits(self) -> u8 {
-        unsafe { core::mem::transmute(self) }
-    }
-}
-impl From<u8> for CmdFrameform {
-    #[inline(always)]
-    fn from(val: u8) -> CmdFrameform {
-        CmdFrameform::from_bits(val)
-    }
-}
-impl From<CmdFrameform> for u8 {
-    #[inline(always)]
-    fn from(val: CmdFrameform) -> u8 {
-        CmdFrameform::to_bits(val)
-    }
-}
-#[repr(u8)]
-#[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
-#[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub enum Dout {
     #[doc = "Input from serial flash."]
     Input = 0x0,
@@ -140,7 +63,7 @@ impl From<Fbclk> for u8 {
 #[repr(u8)]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum McmdFieldform {
+pub enum Fieldform {
     #[doc = "All serial. All fields of the command are serial."]
     AllSerial = 0x0,
     #[doc = "Quad/dual data. Data field is quad/dual, other fields are serial."]
@@ -150,9 +73,9 @@ pub enum McmdFieldform {
     #[doc = "All quad/dual. All fields of the command are in quad/dual format."]
     AllQuadDual = 0x03,
 }
-impl McmdFieldform {
+impl Fieldform {
     #[inline(always)]
-    pub const fn from_bits(val: u8) -> McmdFieldform {
+    pub const fn from_bits(val: u8) -> Fieldform {
         unsafe { core::mem::transmute(val & 0x03) }
     }
     #[inline(always)]
@@ -160,41 +83,41 @@ impl McmdFieldform {
         unsafe { core::mem::transmute(self) }
     }
 }
-impl From<u8> for McmdFieldform {
+impl From<u8> for Fieldform {
     #[inline(always)]
-    fn from(val: u8) -> McmdFieldform {
-        McmdFieldform::from_bits(val)
+    fn from(val: u8) -> Fieldform {
+        Fieldform::from_bits(val)
     }
 }
-impl From<McmdFieldform> for u8 {
+impl From<Fieldform> for u8 {
     #[inline(always)]
-    fn from(val: McmdFieldform) -> u8 {
-        McmdFieldform::to_bits(val)
+    fn from(val: Fieldform) -> u8 {
+        Fieldform::to_bits(val)
     }
 }
 #[repr(u8)]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum McmdFrameform {
+pub enum Frameform {
     _RESERVED_0 = 0x0,
     #[doc = "Opcode. Opcode only, no address."]
     Opcode = 0x01,
-    #[doc = "Opcode one byte. Opcode, least-significant byte of address."]
+    #[doc = "Opcode one byte. Opcode, least significant byte of address."]
     Opcode1Byte = 0x02,
-    #[doc = "Opcode two bytes. Opcode, 2 least-significant bytes of address."]
+    #[doc = "Opcode two bytes. Opcode, two least significant bytes of address."]
     Opcode2Bytes = 0x03,
-    #[doc = "Opcode three bytes. Opcode, 3 least-significant bytes of address."]
+    #[doc = "Opcode three bytes. Opcode, three least significant bytes of address."]
     Opcode3Bytes = 0x04,
     #[doc = "Opcode four bytes. Opcode, 4 bytes of address."]
     Opcode4Bytes = 0x05,
-    #[doc = "No opcode three bytes. No opcode, 3 least-significant bytes of address."]
+    #[doc = "No opcode three bytes. No opcode, 3 least significant bytes of address."]
     NoOpcode3Bytes = 0x06,
-    #[doc = "No opcode, 4 bytes of address."]
+    #[doc = "No opcode four bytes. No opcode, 4 bytes of address."]
     NoOpcode4Bytes = 0x07,
 }
-impl McmdFrameform {
+impl Frameform {
     #[inline(always)]
-    pub const fn from_bits(val: u8) -> McmdFrameform {
+    pub const fn from_bits(val: u8) -> Frameform {
         unsafe { core::mem::transmute(val & 0x07) }
     }
     #[inline(always)]
@@ -202,16 +125,16 @@ impl McmdFrameform {
         unsafe { core::mem::transmute(self) }
     }
 }
-impl From<u8> for McmdFrameform {
+impl From<u8> for Frameform {
     #[inline(always)]
-    fn from(val: u8) -> McmdFrameform {
-        McmdFrameform::from_bits(val)
+    fn from(val: u8) -> Frameform {
+        Frameform::from_bits(val)
     }
 }
-impl From<McmdFrameform> for u8 {
+impl From<Frameform> for u8 {
     #[inline(always)]
-    fn from(val: McmdFrameform) -> u8 {
-        McmdFrameform::to_bits(val)
+    fn from(val: Frameform) -> u8 {
+        Frameform::to_bits(val)
     }
 }
 #[repr(u8)]

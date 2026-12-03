@@ -2425,6 +2425,123 @@ transforms:
             - { name: crp_allow_zero, description: "How a flash ECRP field of 0 is read: false = lowest protection (everything allowed), true = highest (SWD, ISP, IAP, write and erase restricted).", bit_offset: 9, bit_size: 1 }
             - { name: swd_disable_h, description: "Disable SWD.", bit_offset: 10, bit_size: 1 }
   # ===========================================================================
+  # Generic pass over the peripherals the firmware doesn't use (backlog item 6)
+  # ===========================================================================
+  # Duplicate fieldsets/enums merged and per-channel fields turned into arrays; access and W1C/read-side-effect
+  # WARNINGs where UM10912 says so. Not a full rewrite from UM10912. ENET, EMC, SDIF and SMARTCARD have no exact
+  # duplicates and are left as generated.
+  #
+  # I2S (UM10912 ch. 28): the Flexcomm FIFO registers as USART/SPI (fifointenclr shares Fifointenset,
+  # fiford48hnopop shares Fiford48h, secondary-pair pstat shares Stat). ID is at 0xFFC (table 499); the SVD's
+  # 0x1DFC is outside the Flexcomm. secchannel(n) is channel pair n + 1 (0xC20, 0xC40, 0xC60).
+  - !Add
+      ir:
+        block/i2s::I2s:
+          description: "I2S function of a Flexcomm Interface (FC6 and FC7)."
+          items:
+            - { name: secchannel, description: "Secondary channel pair n + 1.", byte_offset: 0x0, array: { len: 3, stride: 32 }, block: i2s::Secchannel }
+            - { name: cfg1, description: Configuration register 1 for the primary channel pair., byte_offset: 0xc00, fieldset: i2s::regs::Cfg1 }
+            - { name: cfg2, description: Configuration register 2 for the primary channel pair., byte_offset: 0xc04, fieldset: i2s::regs::Cfg2 }
+            - name: stat
+              description: "Status of the primary channel pair.<br><br>**WARNING:** slvfrmerr is write-1-to-clear, the rest read-only: clear with `write()`."
+              byte_offset: 0xc08
+              fieldset: i2s::regs::Stat
+            - { name: div, description: "Clock divider, used by all channel pairs.", byte_offset: 0xc1c, fieldset: i2s::regs::Div }
+            - { name: fifocfg, description: FIFO configuration and enable., byte_offset: 0xe00, fieldset: i2s::regs::Fifocfg }
+            - name: fifostat
+              description: "FIFO status.<br><br>**WARNING:** txerr and rxerr are write-1-to-clear, the rest read-only: clear with `write()`."
+              byte_offset: 0xe04
+              fieldset: i2s::regs::Fifostat
+            - { name: fifotrig, description: FIFO level triggers for interrupts and DMA., byte_offset: 0xe08, fieldset: i2s::regs::Fifotrig }
+            - { name: fifointenset, description: "FIFO interrupt enables. Read: the enables. Write: 1 sets an enable, 0 does nothing (use `write()`).", byte_offset: 0xe10, fieldset: i2s::regs::Fifointenset }
+            - { name: fifointenclr, description: "FIFO interrupt enable clear: 1 clears the enable, 0 does nothing. Reads return the enables.", byte_offset: 0xe14, fieldset: i2s::regs::Fifointenset }
+            - { name: fifointstat, description: "Pending FIFO interrupts that are also enabled.", byte_offset: 0xe18, access: Read, fieldset: i2s::regs::Fifointstat }
+            - { name: fifowr, description: "Push data into the TX FIFO.", byte_offset: 0xe20, access: Write }
+            - { name: fifowr48h, description: "Upper data bits for 2x 24-bit data without DMA.", byte_offset: 0xe24, access: Write, fieldset: i2s::regs::Fifowr48h }
+            - name: fiford
+              description: "Pop data from the RX FIFO.<br><br>**WARNING:** Every CPU read pops the FIFO. fifordnopop reads without popping."
+              byte_offset: 0xe30
+              access: Read
+            - { name: fiford48h, description: "Upper data bits for 2x 24-bit data without DMA.", byte_offset: 0xe34, access: Read, fieldset: i2s::regs::Fiford48h }
+            - { name: fifordnopop, description: The next RX entry without popping it., byte_offset: 0xe40, access: Read }
+            - { name: fiford48hnopop, description: "Upper data bits of the next RX entry without popping it.", byte_offset: 0xe44, access: Read, fieldset: i2s::regs::Fiford48h }
+            - { name: id, description: "Module identification (0xE090).", byte_offset: 0xffc, access: Read, fieldset: i2s::regs::Id }
+        block/i2s::Secchannel:
+          description: Secondary channel pair.
+          items:
+            - { name: pcfg1, description: Configuration register 1 for the channel pair., byte_offset: 0xc20, fieldset: i2s::regs::Pcfg1 }
+            - { name: pcfg2, description: Configuration register 2 for the channel pair., byte_offset: 0xc24, fieldset: i2s::regs::Pcfg2 }
+            - name: pstat
+              description: "Status of the channel pair.<br><br>**WARNING:** slvfrmerr is write-1-to-clear, the rest read-only: clear with `write()`."
+              byte_offset: 0xc28
+              fieldset: i2s::regs::Stat
+  - !DeleteFieldsets { from: "i2s::regs::(Fifointenclr|Fiford48hnopop|Pstat)" }
+  # ADC (UM10912 ch. 44): module adc0 -> adc (peripheral still ADC0). Per-channel fields become arrays
+  # (inten.adcmpinten(n), chan_thrsel.ch_thrsel(n), flags.thcmp(n)/overrun(n)); THR0/1_LOW/HIGH become
+  # thr_low(n)/thr_high(n). FLAGS has W1C flags; reading DAT/SEQ_GDAT clears their flags.
+  - !Rename { from: "adc0::(.+)", to: "adc::$1" }
+  - !Rename { from: "adc::Adc0", to: "adc::Adc", type: Block }
+  - !ModifyFieldsEnum { fieldset: adc::regs::Inten, field: "adcmpinten[0-9]+", enum: adc::vals::Adcmpinten0 }
+  - !MakeFieldArray { fieldsets: adc::regs::Inten, from: "adcmpinten([0-9]+)", to: adcmpinten }
+  - !ModifyFieldsEnum { fieldset: adc::regs::ChanThrsel, field: "ch[0-9]+_thrsel", enum: adc::vals::Ch0Thrsel }
+  - !MakeFieldArray { fieldsets: adc::regs::ChanThrsel, from: "ch([0-9]+)_thrsel", to: ch_thrsel }
+  - !MakeFieldArray { fieldsets: adc::regs::Flags, from: "thcmp([0-9]+)", to: thcmp }
+  - !MakeFieldArray { fieldsets: adc::regs::Flags, from: "overrun([0-9]+)", to: overrun }
+  - !Rename { from: "adc::vals::Adcmpinten0", to: "adc::vals::Adcmpinten", type: Enum }
+  - !Rename { from: "adc::vals::Ch0Thrsel", to: "adc::vals::Thrsel", type: Enum }
+  - !Rename { from: "adc::regs::Thr0Low", to: "adc::regs::ThrLow", type: Fieldset }
+  - !Rename { from: "adc::regs::Thr0High", to: "adc::regs::ThrHigh", type: Fieldset }
+  - !Add
+      ir:
+        block/adc::Adc:
+          description: "12-bit ADC: 12 channels, two conversion sequences (A, B), threshold compare."
+          items:
+            - { name: ctrl, description: "Clock divider, resolution, sampling time and mode.", byte_offset: 0x0, fieldset: adc::regs::Ctrl }
+            - { name: insel, description: "Input select: the temperature sensor as an alternative input of channel 0.", byte_offset: 0x4, fieldset: adc::regs::Insel }
+            - { name: seq_ctrl, description: "Conversion sequence n (A, B): trigger, channels and interrupt mode.", byte_offset: 0x8, array: { len: 2, stride: 4 }, fieldset: adc::regs::SeqCtrl }
+            - name: seq_gdat
+              description: "Last result of sequence n (A, B).<br><br>**WARNING:** A read clears datavalid and overrun (and flags.seqn_int in end-of-conversion mode); a debugger view does too."
+              byte_offset: 0x10
+              array: { len: 2, stride: 4 }
+              access: Read
+              fieldset: adc::regs::SeqGdat
+            - name: dat
+              description: "Last result of channel n.<br><br>**WARNING:** A read clears datavalid and overrun (and flags.overrun(n)); a debugger view does too."
+              byte_offset: 0x20
+              array: { len: 12, stride: 4 }
+              access: Read
+              fieldset: adc::regs::Dat
+            - { name: thr_low, description: "Low threshold of threshold pair n.", byte_offset: 0x50, array: { len: 2, stride: 4 }, fieldset: adc::regs::ThrLow }
+            - { name: thr_high, description: "High threshold of threshold pair n.", byte_offset: 0x58, array: { len: 2, stride: 4 }, fieldset: adc::regs::ThrHigh }
+            - { name: chan_thrsel, description: "Threshold pair of each channel.", byte_offset: 0x60, fieldset: adc::regs::ChanThrsel }
+            - { name: inten, description: "Interrupt enables: sequence A/B, threshold compare per channel, overrun.", byte_offset: 0x64, fieldset: adc::regs::Inten }
+            - name: flags
+              description: "Interrupt and DMA flags.<br><br>**WARNING:** thcmp(n) and, in end-of-sequence mode, seqa_int/seqb_int are write-1-to-clear; the overrun bits mirror the data registers (cleared by reading them). Clear with `write()`, never `modify()`."
+              byte_offset: 0x68
+              fieldset: adc::regs::Flags
+            - { name: startup, description: Startup., byte_offset: 0x6c, fieldset: adc::regs::Startup }
+            - { name: calib, description: Calibration., byte_offset: 0x70, fieldset: adc::regs::Calib }
+  - !DeleteFieldsets { from: "adc::regs::Thr1(Low|High)" }
+  # DMIC (UM10912 ch. 30): module dmic0 -> dmic (peripheral still DMIC0). PREAC2FSCOEF and PREAC4FSCOEF share one
+  # fieldset; CHANEN.EN_CHn becomes chanen.en_ch(n).
+  - !Rename { from: "dmic0::(.+)", to: "dmic::$1" }
+  - !Rename { from: "dmic::Dmic0", to: "dmic::Dmic", type: Block }
+  - !ModifyRegisters { blocks: dmic::Channel, registers: preac4fscoef, fieldset: dmic::regs::Preac2fscoef }
+  - !DeleteFieldsets { from: "dmic::regs::Preac4fscoef" }
+  - !Rename { from: "dmic::regs::Preac2fscoef", to: "dmic::regs::Preaccoef", type: Fieldset }
+  - !MakeFieldArray { fieldsets: dmic::regs::Chanen, from: "en_ch([0-9]+)", to: en_ch }
+  # SPIFI (UM10912 ch. 31): module spifi0 -> spifi (peripheral still SPIFI0). CMD and MCMD share the
+  # Fieldform/Frameform enums.
+  - !Rename { from: "spifi0::(.+)", to: "spifi::$1" }
+  - !Rename { from: "spifi::Spifi0", to: "spifi::Spifi", type: Block }
+  - !ModifyFieldsEnum { fieldset: spifi::regs::Mcmd, field: fieldform, enum: spifi::vals::CmdFieldform }
+  - !ModifyFieldsEnum { fieldset: spifi::regs::Mcmd, field: frameform, enum: spifi::vals::CmdFrameform }
+  - !DeleteEnums { from: "spifi::vals::Mcmd(Fieldform|Frameform)" }
+  - !Rename { from: "spifi::vals::Cmd(Fieldform|Frameform)", to: "spifi::vals::$1", type: Enum }
+  # USBFSH (OHCI): HcInterruptDisable shares HcInterruptEnable's fieldset.
+  - !ModifyRegisters { blocks: usbfsh::Usbfsh, registers: hcinterruptdisable, fieldset: usbfsh::regs::Hcinterruptenable }
+  - !DeleteFieldsets { from: "usbfsh::regs::Hcinterruptdisable" }
+  # ===========================================================================
   # PINT (UM10912 chapter 12), GINT (chapter 14), INPUTMUX (chapter 11)
   # ===========================================================================
   # PINT: every pin interrupt register has one bit per interrupt n = 0..7 (the pin chosen by inputmux.pintsel(n)):

@@ -75,146 +75,18 @@ impl ChanThrsel {
     #[doc = "Threshold select for channel 0."]
     #[must_use]
     #[inline(always)]
-    pub const fn ch0_thrsel(&self) -> super::vals::Ch0Thrsel {
-        let val = (self.0 >> 0usize) & 0x01;
-        super::vals::Ch0Thrsel::from_bits(val as u8)
+    pub const fn ch_thrsel(&self, n: usize) -> super::vals::Thrsel {
+        assert!(n < 12usize);
+        let offs = 0usize + n * 1usize;
+        let val = (self.0 >> offs) & 0x01;
+        super::vals::Thrsel::from_bits(val as u8)
     }
     #[doc = "Threshold select for channel 0."]
     #[inline(always)]
-    pub const fn set_ch0_thrsel(&mut self, val: super::vals::Ch0Thrsel) {
-        self.0 = (self.0 & !(0x01 << 0usize)) | (((val.to_bits() as u32) & 0x01) << 0usize);
-    }
-    #[doc = "Threshold select for channel 1. See description for channel 0."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn ch1_thrsel(&self) -> bool {
-        let val = (self.0 >> 1usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Threshold select for channel 1. See description for channel 0."]
-    #[inline(always)]
-    pub const fn set_ch1_thrsel(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
-    }
-    #[doc = "Threshold select for channel 2. See description for channel 0."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn ch2_thrsel(&self) -> bool {
-        let val = (self.0 >> 2usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Threshold select for channel 2. See description for channel 0."]
-    #[inline(always)]
-    pub const fn set_ch2_thrsel(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
-    }
-    #[doc = "Threshold select for channel 3. See description for channel 0."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn ch3_thrsel(&self) -> bool {
-        let val = (self.0 >> 3usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Threshold select for channel 3. See description for channel 0."]
-    #[inline(always)]
-    pub const fn set_ch3_thrsel(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
-    }
-    #[doc = "Threshold select for channel 4. See description for channel 0."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn ch4_thrsel(&self) -> bool {
-        let val = (self.0 >> 4usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Threshold select for channel 4. See description for channel 0."]
-    #[inline(always)]
-    pub const fn set_ch4_thrsel(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
-    }
-    #[doc = "Threshold select for channel 5. See description for channel 0."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn ch5_thrsel(&self) -> bool {
-        let val = (self.0 >> 5usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Threshold select for channel 5. See description for channel 0."]
-    #[inline(always)]
-    pub const fn set_ch5_thrsel(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
-    }
-    #[doc = "Threshold select for channel 6. See description for channel 0."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn ch6_thrsel(&self) -> bool {
-        let val = (self.0 >> 6usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Threshold select for channel 6. See description for channel 0."]
-    #[inline(always)]
-    pub const fn set_ch6_thrsel(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
-    }
-    #[doc = "Threshold select for channel 7. See description for channel 0."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn ch7_thrsel(&self) -> bool {
-        let val = (self.0 >> 7usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Threshold select for channel 7. See description for channel 0."]
-    #[inline(always)]
-    pub const fn set_ch7_thrsel(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
-    }
-    #[doc = "Threshold select for channel 8. See description for channel 0."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn ch8_thrsel(&self) -> bool {
-        let val = (self.0 >> 8usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Threshold select for channel 8. See description for channel 0."]
-    #[inline(always)]
-    pub const fn set_ch8_thrsel(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
-    }
-    #[doc = "Threshold select for channel 9. See description for channel 0."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn ch9_thrsel(&self) -> bool {
-        let val = (self.0 >> 9usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Threshold select for channel 9. See description for channel 0."]
-    #[inline(always)]
-    pub const fn set_ch9_thrsel(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
-    }
-    #[doc = "Threshold select for channel 10. See description for channel 0."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn ch10_thrsel(&self) -> bool {
-        let val = (self.0 >> 10usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Threshold select for channel 10. See description for channel 0."]
-    #[inline(always)]
-    pub const fn set_ch10_thrsel(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
-    }
-    #[doc = "Threshold select for channel 11. See description for channel 0."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn ch11_thrsel(&self) -> bool {
-        let val = (self.0 >> 11usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Threshold select for channel 11. See description for channel 0."]
-    #[inline(always)]
-    pub const fn set_ch11_thrsel(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+    pub const fn set_ch_thrsel(&mut self, n: usize, val: super::vals::Thrsel) {
+        assert!(n < 12usize);
+        let offs = 0usize + n * 1usize;
+        self.0 = (self.0 & !(0x01 << offs)) | (((val.to_bits() as u32) & 0x01) << offs);
     }
 }
 impl Default for ChanThrsel {
@@ -226,25 +98,25 @@ impl Default for ChanThrsel {
 impl core::fmt::Debug for ChanThrsel {
     fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
         f.debug_struct("ChanThrsel")
-            .field("ch0_thrsel", &self.ch0_thrsel())
-            .field("ch1_thrsel", &self.ch1_thrsel())
-            .field("ch2_thrsel", &self.ch2_thrsel())
-            .field("ch3_thrsel", &self.ch3_thrsel())
-            .field("ch4_thrsel", &self.ch4_thrsel())
-            .field("ch5_thrsel", &self.ch5_thrsel())
-            .field("ch6_thrsel", &self.ch6_thrsel())
-            .field("ch7_thrsel", &self.ch7_thrsel())
-            .field("ch8_thrsel", &self.ch8_thrsel())
-            .field("ch9_thrsel", &self.ch9_thrsel())
-            .field("ch10_thrsel", &self.ch10_thrsel())
-            .field("ch11_thrsel", &self.ch11_thrsel())
+            .field("ch_thrsel[0]", &self.ch_thrsel(0usize))
+            .field("ch_thrsel[1]", &self.ch_thrsel(1usize))
+            .field("ch_thrsel[2]", &self.ch_thrsel(2usize))
+            .field("ch_thrsel[3]", &self.ch_thrsel(3usize))
+            .field("ch_thrsel[4]", &self.ch_thrsel(4usize))
+            .field("ch_thrsel[5]", &self.ch_thrsel(5usize))
+            .field("ch_thrsel[6]", &self.ch_thrsel(6usize))
+            .field("ch_thrsel[7]", &self.ch_thrsel(7usize))
+            .field("ch_thrsel[8]", &self.ch_thrsel(8usize))
+            .field("ch_thrsel[9]", &self.ch_thrsel(9usize))
+            .field("ch_thrsel[10]", &self.ch_thrsel(10usize))
+            .field("ch_thrsel[11]", &self.ch_thrsel(11usize))
             .finish()
     }
 }
 #[cfg(feature = "defmt")]
 impl defmt::Format for ChanThrsel {
     fn format(&self, f: defmt::Formatter) {
-        defmt :: write ! (f , "ChanThrsel {{ ch0_thrsel: {:?}, ch1_thrsel: {=bool:?}, ch2_thrsel: {=bool:?}, ch3_thrsel: {=bool:?}, ch4_thrsel: {=bool:?}, ch5_thrsel: {=bool:?}, ch6_thrsel: {=bool:?}, ch7_thrsel: {=bool:?}, ch8_thrsel: {=bool:?}, ch9_thrsel: {=bool:?}, ch10_thrsel: {=bool:?}, ch11_thrsel: {=bool:?} }}" , self . ch0_thrsel () , self . ch1_thrsel () , self . ch2_thrsel () , self . ch3_thrsel () , self . ch4_thrsel () , self . ch5_thrsel () , self . ch6_thrsel () , self . ch7_thrsel () , self . ch8_thrsel () , self . ch9_thrsel () , self . ch10_thrsel () , self . ch11_thrsel ())
+        defmt :: write ! (f , "ChanThrsel {{ ch_thrsel[0]: {:?}, ch_thrsel[1]: {:?}, ch_thrsel[2]: {:?}, ch_thrsel[3]: {:?}, ch_thrsel[4]: {:?}, ch_thrsel[5]: {:?}, ch_thrsel[6]: {:?}, ch_thrsel[7]: {:?}, ch_thrsel[8]: {:?}, ch_thrsel[9]: {:?}, ch_thrsel[10]: {:?}, ch_thrsel[11]: {:?} }}" , self . ch_thrsel (0usize) , self . ch_thrsel (1usize) , self . ch_thrsel (2usize) , self . ch_thrsel (3usize) , self . ch_thrsel (4usize) , self . ch_thrsel (5usize) , self . ch_thrsel (6usize) , self . ch_thrsel (7usize) , self . ch_thrsel (8usize) , self . ch_thrsel (9usize) , self . ch_thrsel (10usize) , self . ch_thrsel (11usize))
     }
 }
 #[doc = "ADC Control register. Contains the clock divide value, resolution selection, sampling time selection, and mode controls."]
@@ -446,290 +318,34 @@ impl Flags {
     #[doc = "Threshold comparison event on Channel 0. Set to 1 upon either an out-of-range result or a threshold-crossing result if enabled to do so in the INTEN register. This bit is cleared by writing a 1."]
     #[must_use]
     #[inline(always)]
-    pub const fn thcmp0(&self) -> bool {
-        let val = (self.0 >> 0usize) & 0x01;
+    pub const fn thcmp(&self, n: usize) -> bool {
+        assert!(n < 12usize);
+        let offs = 0usize + n * 1usize;
+        let val = (self.0 >> offs) & 0x01;
         val != 0
     }
     #[doc = "Threshold comparison event on Channel 0. Set to 1 upon either an out-of-range result or a threshold-crossing result if enabled to do so in the INTEN register. This bit is cleared by writing a 1."]
     #[inline(always)]
-    pub const fn set_thcmp0(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
-    }
-    #[doc = "Threshold comparison event on Channel 1. See description for channel 0."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn thcmp1(&self) -> bool {
-        let val = (self.0 >> 1usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Threshold comparison event on Channel 1. See description for channel 0."]
-    #[inline(always)]
-    pub const fn set_thcmp1(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
-    }
-    #[doc = "Threshold comparison event on Channel 2. See description for channel 0."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn thcmp2(&self) -> bool {
-        let val = (self.0 >> 2usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Threshold comparison event on Channel 2. See description for channel 0."]
-    #[inline(always)]
-    pub const fn set_thcmp2(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
-    }
-    #[doc = "Threshold comparison event on Channel 3. See description for channel 0."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn thcmp3(&self) -> bool {
-        let val = (self.0 >> 3usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Threshold comparison event on Channel 3. See description for channel 0."]
-    #[inline(always)]
-    pub const fn set_thcmp3(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
-    }
-    #[doc = "Threshold comparison event on Channel 4. See description for channel 0."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn thcmp4(&self) -> bool {
-        let val = (self.0 >> 4usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Threshold comparison event on Channel 4. See description for channel 0."]
-    #[inline(always)]
-    pub const fn set_thcmp4(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
-    }
-    #[doc = "Threshold comparison event on Channel 5. See description for channel 0."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn thcmp5(&self) -> bool {
-        let val = (self.0 >> 5usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Threshold comparison event on Channel 5. See description for channel 0."]
-    #[inline(always)]
-    pub const fn set_thcmp5(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
-    }
-    #[doc = "Threshold comparison event on Channel 6. See description for channel 0."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn thcmp6(&self) -> bool {
-        let val = (self.0 >> 6usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Threshold comparison event on Channel 6. See description for channel 0."]
-    #[inline(always)]
-    pub const fn set_thcmp6(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
-    }
-    #[doc = "Threshold comparison event on Channel 7. See description for channel 0."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn thcmp7(&self) -> bool {
-        let val = (self.0 >> 7usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Threshold comparison event on Channel 7. See description for channel 0."]
-    #[inline(always)]
-    pub const fn set_thcmp7(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
-    }
-    #[doc = "Threshold comparison event on Channel 8. See description for channel 0."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn thcmp8(&self) -> bool {
-        let val = (self.0 >> 8usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Threshold comparison event on Channel 8. See description for channel 0."]
-    #[inline(always)]
-    pub const fn set_thcmp8(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
-    }
-    #[doc = "Threshold comparison event on Channel 9. See description for channel 0."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn thcmp9(&self) -> bool {
-        let val = (self.0 >> 9usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Threshold comparison event on Channel 9. See description for channel 0."]
-    #[inline(always)]
-    pub const fn set_thcmp9(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
-    }
-    #[doc = "Threshold comparison event on Channel 10. See description for channel 0."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn thcmp10(&self) -> bool {
-        let val = (self.0 >> 10usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Threshold comparison event on Channel 10. See description for channel 0."]
-    #[inline(always)]
-    pub const fn set_thcmp10(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
-    }
-    #[doc = "Threshold comparison event on Channel 11. See description for channel 0."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn thcmp11(&self) -> bool {
-        let val = (self.0 >> 11usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Threshold comparison event on Channel 11. See description for channel 0."]
-    #[inline(always)]
-    pub const fn set_thcmp11(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+    pub const fn set_thcmp(&mut self, n: usize, val: bool) {
+        assert!(n < 12usize);
+        let offs = 0usize + n * 1usize;
+        self.0 = (self.0 & !(0x01 << offs)) | (((val as u32) & 0x01) << offs);
     }
     #[doc = "Mirrors the OVERRRUN status flag from the result register for ADC channel 0."]
     #[must_use]
     #[inline(always)]
-    pub const fn overrun0(&self) -> bool {
-        let val = (self.0 >> 12usize) & 0x01;
+    pub const fn overrun(&self, n: usize) -> bool {
+        assert!(n < 12usize);
+        let offs = 12usize + n * 1usize;
+        let val = (self.0 >> offs) & 0x01;
         val != 0
     }
     #[doc = "Mirrors the OVERRRUN status flag from the result register for ADC channel 0."]
     #[inline(always)]
-    pub const fn set_overrun0(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
-    }
-    #[doc = "Mirrors the OVERRRUN status flag from the result register for ADC channel 1."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn overrun1(&self) -> bool {
-        let val = (self.0 >> 13usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Mirrors the OVERRRUN status flag from the result register for ADC channel 1."]
-    #[inline(always)]
-    pub const fn set_overrun1(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
-    }
-    #[doc = "Mirrors the OVERRRUN status flag from the result register for ADC channel 2."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn overrun2(&self) -> bool {
-        let val = (self.0 >> 14usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Mirrors the OVERRRUN status flag from the result register for ADC channel 2."]
-    #[inline(always)]
-    pub const fn set_overrun2(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
-    }
-    #[doc = "Mirrors the OVERRRUN status flag from the result register for ADC channel 3."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn overrun3(&self) -> bool {
-        let val = (self.0 >> 15usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Mirrors the OVERRRUN status flag from the result register for ADC channel 3."]
-    #[inline(always)]
-    pub const fn set_overrun3(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
-    }
-    #[doc = "Mirrors the OVERRRUN status flag from the result register for ADC channel 4."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn overrun4(&self) -> bool {
-        let val = (self.0 >> 16usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Mirrors the OVERRRUN status flag from the result register for ADC channel 4."]
-    #[inline(always)]
-    pub const fn set_overrun4(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
-    }
-    #[doc = "Mirrors the OVERRRUN status flag from the result register for ADC channel 5."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn overrun5(&self) -> bool {
-        let val = (self.0 >> 17usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Mirrors the OVERRRUN status flag from the result register for ADC channel 5."]
-    #[inline(always)]
-    pub const fn set_overrun5(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
-    }
-    #[doc = "Mirrors the OVERRRUN status flag from the result register for ADC channel 6."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn overrun6(&self) -> bool {
-        let val = (self.0 >> 18usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Mirrors the OVERRRUN status flag from the result register for ADC channel 6."]
-    #[inline(always)]
-    pub const fn set_overrun6(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
-    }
-    #[doc = "Mirrors the OVERRRUN status flag from the result register for ADC channel 7."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn overrun7(&self) -> bool {
-        let val = (self.0 >> 19usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Mirrors the OVERRRUN status flag from the result register for ADC channel 7."]
-    #[inline(always)]
-    pub const fn set_overrun7(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
-    }
-    #[doc = "Mirrors the OVERRRUN status flag from the result register for ADC channel 8."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn overrun8(&self) -> bool {
-        let val = (self.0 >> 20usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Mirrors the OVERRRUN status flag from the result register for ADC channel 8."]
-    #[inline(always)]
-    pub const fn set_overrun8(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
-    }
-    #[doc = "Mirrors the OVERRRUN status flag from the result register for ADC channel 9."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn overrun9(&self) -> bool {
-        let val = (self.0 >> 21usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Mirrors the OVERRRUN status flag from the result register for ADC channel 9."]
-    #[inline(always)]
-    pub const fn set_overrun9(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
-    }
-    #[doc = "Mirrors the OVERRRUN status flag from the result register for ADC channel 10."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn overrun10(&self) -> bool {
-        let val = (self.0 >> 22usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Mirrors the OVERRRUN status flag from the result register for ADC channel 10."]
-    #[inline(always)]
-    pub const fn set_overrun10(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
-    }
-    #[doc = "Mirrors the OVERRRUN status flag from the result register for ADC channel 11."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn overrun11(&self) -> bool {
-        let val = (self.0 >> 23usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Mirrors the OVERRRUN status flag from the result register for ADC channel 11."]
-    #[inline(always)]
-    pub const fn set_overrun11(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+    pub const fn set_overrun(&mut self, n: usize, val: bool) {
+        assert!(n < 12usize);
+        let offs = 12usize + n * 1usize;
+        self.0 = (self.0 & !(0x01 << offs)) | (((val as u32) & 0x01) << offs);
     }
     #[doc = "Mirrors the global OVERRUN status flag in the SEQA_GDAT register."]
     #[must_use]
@@ -813,30 +429,30 @@ impl Default for Flags {
 impl core::fmt::Debug for Flags {
     fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
         f.debug_struct("Flags")
-            .field("thcmp0", &self.thcmp0())
-            .field("thcmp1", &self.thcmp1())
-            .field("thcmp2", &self.thcmp2())
-            .field("thcmp3", &self.thcmp3())
-            .field("thcmp4", &self.thcmp4())
-            .field("thcmp5", &self.thcmp5())
-            .field("thcmp6", &self.thcmp6())
-            .field("thcmp7", &self.thcmp7())
-            .field("thcmp8", &self.thcmp8())
-            .field("thcmp9", &self.thcmp9())
-            .field("thcmp10", &self.thcmp10())
-            .field("thcmp11", &self.thcmp11())
-            .field("overrun0", &self.overrun0())
-            .field("overrun1", &self.overrun1())
-            .field("overrun2", &self.overrun2())
-            .field("overrun3", &self.overrun3())
-            .field("overrun4", &self.overrun4())
-            .field("overrun5", &self.overrun5())
-            .field("overrun6", &self.overrun6())
-            .field("overrun7", &self.overrun7())
-            .field("overrun8", &self.overrun8())
-            .field("overrun9", &self.overrun9())
-            .field("overrun10", &self.overrun10())
-            .field("overrun11", &self.overrun11())
+            .field("thcmp[0]", &self.thcmp(0usize))
+            .field("thcmp[1]", &self.thcmp(1usize))
+            .field("thcmp[2]", &self.thcmp(2usize))
+            .field("thcmp[3]", &self.thcmp(3usize))
+            .field("thcmp[4]", &self.thcmp(4usize))
+            .field("thcmp[5]", &self.thcmp(5usize))
+            .field("thcmp[6]", &self.thcmp(6usize))
+            .field("thcmp[7]", &self.thcmp(7usize))
+            .field("thcmp[8]", &self.thcmp(8usize))
+            .field("thcmp[9]", &self.thcmp(9usize))
+            .field("thcmp[10]", &self.thcmp(10usize))
+            .field("thcmp[11]", &self.thcmp(11usize))
+            .field("overrun[0]", &self.overrun(0usize))
+            .field("overrun[1]", &self.overrun(1usize))
+            .field("overrun[2]", &self.overrun(2usize))
+            .field("overrun[3]", &self.overrun(3usize))
+            .field("overrun[4]", &self.overrun(4usize))
+            .field("overrun[5]", &self.overrun(5usize))
+            .field("overrun[6]", &self.overrun(6usize))
+            .field("overrun[7]", &self.overrun(7usize))
+            .field("overrun[8]", &self.overrun(8usize))
+            .field("overrun[9]", &self.overrun(9usize))
+            .field("overrun[10]", &self.overrun(10usize))
+            .field("overrun[11]", &self.overrun(11usize))
             .field("seqa_ovr", &self.seqa_ovr())
             .field("seqb_ovr", &self.seqb_ovr())
             .field("seqa_int", &self.seqa_int())
@@ -849,7 +465,7 @@ impl core::fmt::Debug for Flags {
 #[cfg(feature = "defmt")]
 impl defmt::Format for Flags {
     fn format(&self, f: defmt::Formatter) {
-        defmt :: write ! (f , "Flags {{ thcmp0: {=bool:?}, thcmp1: {=bool:?}, thcmp2: {=bool:?}, thcmp3: {=bool:?}, thcmp4: {=bool:?}, thcmp5: {=bool:?}, thcmp6: {=bool:?}, thcmp7: {=bool:?}, thcmp8: {=bool:?}, thcmp9: {=bool:?}, thcmp10: {=bool:?}, thcmp11: {=bool:?}, overrun0: {=bool:?}, overrun1: {=bool:?}, overrun2: {=bool:?}, overrun3: {=bool:?}, overrun4: {=bool:?}, overrun5: {=bool:?}, overrun6: {=bool:?}, overrun7: {=bool:?}, overrun8: {=bool:?}, overrun9: {=bool:?}, overrun10: {=bool:?}, overrun11: {=bool:?}, seqa_ovr: {=bool:?}, seqb_ovr: {=bool:?}, seqa_int: {=bool:?}, seqb_int: {=bool:?}, thcmp_int: {=bool:?}, ovr_int: {=bool:?} }}" , self . thcmp0 () , self . thcmp1 () , self . thcmp2 () , self . thcmp3 () , self . thcmp4 () , self . thcmp5 () , self . thcmp6 () , self . thcmp7 () , self . thcmp8 () , self . thcmp9 () , self . thcmp10 () , self . thcmp11 () , self . overrun0 () , self . overrun1 () , self . overrun2 () , self . overrun3 () , self . overrun4 () , self . overrun5 () , self . overrun6 () , self . overrun7 () , self . overrun8 () , self . overrun9 () , self . overrun10 () , self . overrun11 () , self . seqa_ovr () , self . seqb_ovr () , self . seqa_int () , self . seqb_int () , self . thcmp_int () , self . ovr_int ())
+        defmt :: write ! (f , "Flags {{ thcmp[0]: {=bool:?}, thcmp[1]: {=bool:?}, thcmp[2]: {=bool:?}, thcmp[3]: {=bool:?}, thcmp[4]: {=bool:?}, thcmp[5]: {=bool:?}, thcmp[6]: {=bool:?}, thcmp[7]: {=bool:?}, thcmp[8]: {=bool:?}, thcmp[9]: {=bool:?}, thcmp[10]: {=bool:?}, thcmp[11]: {=bool:?}, overrun[0]: {=bool:?}, overrun[1]: {=bool:?}, overrun[2]: {=bool:?}, overrun[3]: {=bool:?}, overrun[4]: {=bool:?}, overrun[5]: {=bool:?}, overrun[6]: {=bool:?}, overrun[7]: {=bool:?}, overrun[8]: {=bool:?}, overrun[9]: {=bool:?}, overrun[10]: {=bool:?}, overrun[11]: {=bool:?}, seqa_ovr: {=bool:?}, seqb_ovr: {=bool:?}, seqa_int: {=bool:?}, seqb_int: {=bool:?}, thcmp_int: {=bool:?}, ovr_int: {=bool:?} }}" , self . thcmp (0usize) , self . thcmp (1usize) , self . thcmp (2usize) , self . thcmp (3usize) , self . thcmp (4usize) , self . thcmp (5usize) , self . thcmp (6usize) , self . thcmp (7usize) , self . thcmp (8usize) , self . thcmp (9usize) , self . thcmp (10usize) , self . thcmp (11usize) , self . overrun (0usize) , self . overrun (1usize) , self . overrun (2usize) , self . overrun (3usize) , self . overrun (4usize) , self . overrun (5usize) , self . overrun (6usize) , self . overrun (7usize) , self . overrun (8usize) , self . overrun (9usize) , self . overrun (10usize) , self . overrun (11usize) , self . seqa_ovr () , self . seqb_ovr () , self . seqa_int () , self . seqb_int () , self . thcmp_int () , self . ovr_int ())
     }
 }
 #[doc = "Input Select. Allows selection of the temperature sensor as an alternate input to ADC channel 0."]
@@ -931,146 +547,18 @@ impl Inten {
     #[doc = "Threshold comparison interrupt enable for channel 0."]
     #[must_use]
     #[inline(always)]
-    pub const fn adcmpinten0(&self) -> super::vals::Adcmpinten0 {
-        let val = (self.0 >> 3usize) & 0x03;
-        super::vals::Adcmpinten0::from_bits(val as u8)
+    pub const fn adcmpinten(&self, n: usize) -> super::vals::Adcmpinten {
+        assert!(n < 12usize);
+        let offs = 3usize + n * 2usize;
+        let val = (self.0 >> offs) & 0x03;
+        super::vals::Adcmpinten::from_bits(val as u8)
     }
     #[doc = "Threshold comparison interrupt enable for channel 0."]
     #[inline(always)]
-    pub const fn set_adcmpinten0(&mut self, val: super::vals::Adcmpinten0) {
-        self.0 = (self.0 & !(0x03 << 3usize)) | (((val.to_bits() as u32) & 0x03) << 3usize);
-    }
-    #[doc = "Channel 1 threshold comparison interrupt enable. See description for channel 0."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn adcmpinten1(&self) -> u8 {
-        let val = (self.0 >> 5usize) & 0x03;
-        val as u8
-    }
-    #[doc = "Channel 1 threshold comparison interrupt enable. See description for channel 0."]
-    #[inline(always)]
-    pub const fn set_adcmpinten1(&mut self, val: u8) {
-        self.0 = (self.0 & !(0x03 << 5usize)) | (((val as u32) & 0x03) << 5usize);
-    }
-    #[doc = "Channel 2 threshold comparison interrupt enable. See description for channel 0."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn adcmpinten2(&self) -> u8 {
-        let val = (self.0 >> 7usize) & 0x03;
-        val as u8
-    }
-    #[doc = "Channel 2 threshold comparison interrupt enable. See description for channel 0."]
-    #[inline(always)]
-    pub const fn set_adcmpinten2(&mut self, val: u8) {
-        self.0 = (self.0 & !(0x03 << 7usize)) | (((val as u32) & 0x03) << 7usize);
-    }
-    #[doc = "Channel 3 threshold comparison interrupt enable. See description for channel 0."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn adcmpinten3(&self) -> u8 {
-        let val = (self.0 >> 9usize) & 0x03;
-        val as u8
-    }
-    #[doc = "Channel 3 threshold comparison interrupt enable. See description for channel 0."]
-    #[inline(always)]
-    pub const fn set_adcmpinten3(&mut self, val: u8) {
-        self.0 = (self.0 & !(0x03 << 9usize)) | (((val as u32) & 0x03) << 9usize);
-    }
-    #[doc = "Channel 4 threshold comparison interrupt enable. See description for channel 0."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn adcmpinten4(&self) -> u8 {
-        let val = (self.0 >> 11usize) & 0x03;
-        val as u8
-    }
-    #[doc = "Channel 4 threshold comparison interrupt enable. See description for channel 0."]
-    #[inline(always)]
-    pub const fn set_adcmpinten4(&mut self, val: u8) {
-        self.0 = (self.0 & !(0x03 << 11usize)) | (((val as u32) & 0x03) << 11usize);
-    }
-    #[doc = "Channel 5 threshold comparison interrupt enable. See description for channel 0."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn adcmpinten5(&self) -> u8 {
-        let val = (self.0 >> 13usize) & 0x03;
-        val as u8
-    }
-    #[doc = "Channel 5 threshold comparison interrupt enable. See description for channel 0."]
-    #[inline(always)]
-    pub const fn set_adcmpinten5(&mut self, val: u8) {
-        self.0 = (self.0 & !(0x03 << 13usize)) | (((val as u32) & 0x03) << 13usize);
-    }
-    #[doc = "Channel 6 threshold comparison interrupt enable. See description for channel 0."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn adcmpinten6(&self) -> u8 {
-        let val = (self.0 >> 15usize) & 0x03;
-        val as u8
-    }
-    #[doc = "Channel 6 threshold comparison interrupt enable. See description for channel 0."]
-    #[inline(always)]
-    pub const fn set_adcmpinten6(&mut self, val: u8) {
-        self.0 = (self.0 & !(0x03 << 15usize)) | (((val as u32) & 0x03) << 15usize);
-    }
-    #[doc = "Channel 7 threshold comparison interrupt enable. See description for channel 0."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn adcmpinten7(&self) -> u8 {
-        let val = (self.0 >> 17usize) & 0x03;
-        val as u8
-    }
-    #[doc = "Channel 7 threshold comparison interrupt enable. See description for channel 0."]
-    #[inline(always)]
-    pub const fn set_adcmpinten7(&mut self, val: u8) {
-        self.0 = (self.0 & !(0x03 << 17usize)) | (((val as u32) & 0x03) << 17usize);
-    }
-    #[doc = "Channel 8 threshold comparison interrupt enable. See description for channel 0."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn adcmpinten8(&self) -> u8 {
-        let val = (self.0 >> 19usize) & 0x03;
-        val as u8
-    }
-    #[doc = "Channel 8 threshold comparison interrupt enable. See description for channel 0."]
-    #[inline(always)]
-    pub const fn set_adcmpinten8(&mut self, val: u8) {
-        self.0 = (self.0 & !(0x03 << 19usize)) | (((val as u32) & 0x03) << 19usize);
-    }
-    #[doc = "Channel 9 threshold comparison interrupt enable. See description for channel 0."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn adcmpinten9(&self) -> u8 {
-        let val = (self.0 >> 21usize) & 0x03;
-        val as u8
-    }
-    #[doc = "Channel 9 threshold comparison interrupt enable. See description for channel 0."]
-    #[inline(always)]
-    pub const fn set_adcmpinten9(&mut self, val: u8) {
-        self.0 = (self.0 & !(0x03 << 21usize)) | (((val as u32) & 0x03) << 21usize);
-    }
-    #[doc = "Channel 10 threshold comparison interrupt enable. See description for channel 0."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn adcmpinten10(&self) -> u8 {
-        let val = (self.0 >> 23usize) & 0x03;
-        val as u8
-    }
-    #[doc = "Channel 10 threshold comparison interrupt enable. See description for channel 0."]
-    #[inline(always)]
-    pub const fn set_adcmpinten10(&mut self, val: u8) {
-        self.0 = (self.0 & !(0x03 << 23usize)) | (((val as u32) & 0x03) << 23usize);
-    }
-    #[doc = "Channel 21 threshold comparison interrupt enable. See description for channel 0."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn adcmpinten11(&self) -> u8 {
-        let val = (self.0 >> 25usize) & 0x03;
-        val as u8
-    }
-    #[doc = "Channel 21 threshold comparison interrupt enable. See description for channel 0."]
-    #[inline(always)]
-    pub const fn set_adcmpinten11(&mut self, val: u8) {
-        self.0 = (self.0 & !(0x03 << 25usize)) | (((val as u32) & 0x03) << 25usize);
+    pub const fn set_adcmpinten(&mut self, n: usize, val: super::vals::Adcmpinten) {
+        assert!(n < 12usize);
+        let offs = 3usize + n * 2usize;
+        self.0 = (self.0 & !(0x03 << offs)) | (((val.to_bits() as u32) & 0x03) << offs);
     }
 }
 impl Default for Inten {
@@ -1085,25 +573,25 @@ impl core::fmt::Debug for Inten {
             .field("seqa_inten", &self.seqa_inten())
             .field("seqb_inten", &self.seqb_inten())
             .field("ovr_inten", &self.ovr_inten())
-            .field("adcmpinten0", &self.adcmpinten0())
-            .field("adcmpinten1", &self.adcmpinten1())
-            .field("adcmpinten2", &self.adcmpinten2())
-            .field("adcmpinten3", &self.adcmpinten3())
-            .field("adcmpinten4", &self.adcmpinten4())
-            .field("adcmpinten5", &self.adcmpinten5())
-            .field("adcmpinten6", &self.adcmpinten6())
-            .field("adcmpinten7", &self.adcmpinten7())
-            .field("adcmpinten8", &self.adcmpinten8())
-            .field("adcmpinten9", &self.adcmpinten9())
-            .field("adcmpinten10", &self.adcmpinten10())
-            .field("adcmpinten11", &self.adcmpinten11())
+            .field("adcmpinten[0]", &self.adcmpinten(0usize))
+            .field("adcmpinten[1]", &self.adcmpinten(1usize))
+            .field("adcmpinten[2]", &self.adcmpinten(2usize))
+            .field("adcmpinten[3]", &self.adcmpinten(3usize))
+            .field("adcmpinten[4]", &self.adcmpinten(4usize))
+            .field("adcmpinten[5]", &self.adcmpinten(5usize))
+            .field("adcmpinten[6]", &self.adcmpinten(6usize))
+            .field("adcmpinten[7]", &self.adcmpinten(7usize))
+            .field("adcmpinten[8]", &self.adcmpinten(8usize))
+            .field("adcmpinten[9]", &self.adcmpinten(9usize))
+            .field("adcmpinten[10]", &self.adcmpinten(10usize))
+            .field("adcmpinten[11]", &self.adcmpinten(11usize))
             .finish()
     }
 }
 #[cfg(feature = "defmt")]
 impl defmt::Format for Inten {
     fn format(&self, f: defmt::Formatter) {
-        defmt :: write ! (f , "Inten {{ seqa_inten: {=bool:?}, seqb_inten: {=bool:?}, ovr_inten: {=bool:?}, adcmpinten0: {:?}, adcmpinten1: {=u8:?}, adcmpinten2: {=u8:?}, adcmpinten3: {=u8:?}, adcmpinten4: {=u8:?}, adcmpinten5: {=u8:?}, adcmpinten6: {=u8:?}, adcmpinten7: {=u8:?}, adcmpinten8: {=u8:?}, adcmpinten9: {=u8:?}, adcmpinten10: {=u8:?}, adcmpinten11: {=u8:?} }}" , self . seqa_inten () , self . seqb_inten () , self . ovr_inten () , self . adcmpinten0 () , self . adcmpinten1 () , self . adcmpinten2 () , self . adcmpinten3 () , self . adcmpinten4 () , self . adcmpinten5 () , self . adcmpinten6 () , self . adcmpinten7 () , self . adcmpinten8 () , self . adcmpinten9 () , self . adcmpinten10 () , self . adcmpinten11 ())
+        defmt :: write ! (f , "Inten {{ seqa_inten: {=bool:?}, seqb_inten: {=bool:?}, ovr_inten: {=bool:?}, adcmpinten[0]: {:?}, adcmpinten[1]: {:?}, adcmpinten[2]: {:?}, adcmpinten[3]: {:?}, adcmpinten[4]: {:?}, adcmpinten[5]: {:?}, adcmpinten[6]: {:?}, adcmpinten[7]: {:?}, adcmpinten[8]: {:?}, adcmpinten[9]: {:?}, adcmpinten[10]: {:?}, adcmpinten[11]: {:?} }}" , self . seqa_inten () , self . seqb_inten () , self . ovr_inten () , self . adcmpinten (0usize) , self . adcmpinten (1usize) , self . adcmpinten (2usize) , self . adcmpinten (3usize) , self . adcmpinten (4usize) , self . adcmpinten (5usize) , self . adcmpinten (6usize) , self . adcmpinten (7usize) , self . adcmpinten (8usize) , self . adcmpinten (9usize) , self . adcmpinten (10usize) , self . adcmpinten (11usize))
     }
 }
 #[doc = "ADC Conversion Sequence-n control register: Controls triggering and channel selection for conversion sequence-n. Also specifies interrupt mode for sequence-n."]
@@ -1420,8 +908,8 @@ impl defmt::Format for Startup {
 #[doc = "ADC High Compare Threshold register 0: Contains the upper threshold level for automatic threshold comparison for any channels linked to threshold pair 0."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
-pub struct Thr0High(pub u32);
-impl Thr0High {
+pub struct ThrHigh(pub u32);
+impl ThrHigh {
     #[doc = "High threshold value against which ADC results will be compared."]
     #[must_use]
     #[inline(always)]
@@ -1435,30 +923,30 @@ impl Thr0High {
         self.0 = (self.0 & !(0x0fff << 4usize)) | (((val as u32) & 0x0fff) << 4usize);
     }
 }
-impl Default for Thr0High {
+impl Default for ThrHigh {
     #[inline(always)]
-    fn default() -> Thr0High {
-        Thr0High(0)
+    fn default() -> ThrHigh {
+        ThrHigh(0)
     }
 }
-impl core::fmt::Debug for Thr0High {
+impl core::fmt::Debug for ThrHigh {
     fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("Thr0High")
+        f.debug_struct("ThrHigh")
             .field("thrhigh", &self.thrhigh())
             .finish()
     }
 }
 #[cfg(feature = "defmt")]
-impl defmt::Format for Thr0High {
+impl defmt::Format for ThrHigh {
     fn format(&self, f: defmt::Formatter) {
-        defmt::write!(f, "Thr0High {{ thrhigh: {=u16:?} }}", self.thrhigh())
+        defmt::write!(f, "ThrHigh {{ thrhigh: {=u16:?} }}", self.thrhigh())
     }
 }
 #[doc = "ADC Low Compare Threshold register 0: Contains the lower threshold level for automatic threshold comparison for any channels linked to threshold pair 0."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
-pub struct Thr0Low(pub u32);
-impl Thr0Low {
+pub struct ThrLow(pub u32);
+impl ThrLow {
     #[doc = "Low threshold value against which ADC results will be compared."]
     #[must_use]
     #[inline(always)]
@@ -1472,96 +960,22 @@ impl Thr0Low {
         self.0 = (self.0 & !(0x0fff << 4usize)) | (((val as u32) & 0x0fff) << 4usize);
     }
 }
-impl Default for Thr0Low {
+impl Default for ThrLow {
     #[inline(always)]
-    fn default() -> Thr0Low {
-        Thr0Low(0)
+    fn default() -> ThrLow {
+        ThrLow(0)
     }
 }
-impl core::fmt::Debug for Thr0Low {
+impl core::fmt::Debug for ThrLow {
     fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("Thr0Low")
+        f.debug_struct("ThrLow")
             .field("thrlow", &self.thrlow())
             .finish()
     }
 }
 #[cfg(feature = "defmt")]
-impl defmt::Format for Thr0Low {
+impl defmt::Format for ThrLow {
     fn format(&self, f: defmt::Formatter) {
-        defmt::write!(f, "Thr0Low {{ thrlow: {=u16:?} }}", self.thrlow())
-    }
-}
-#[doc = "ADC High Compare Threshold register 1: Contains the upper threshold level for automatic threshold comparison for any channels linked to threshold pair 1."]
-#[repr(transparent)]
-#[derive(Copy, Clone, Eq, PartialEq)]
-pub struct Thr1High(pub u32);
-impl Thr1High {
-    #[doc = "High threshold value against which ADC results will be compared."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn thrhigh(&self) -> u16 {
-        let val = (self.0 >> 4usize) & 0x0fff;
-        val as u16
-    }
-    #[doc = "High threshold value against which ADC results will be compared."]
-    #[inline(always)]
-    pub const fn set_thrhigh(&mut self, val: u16) {
-        self.0 = (self.0 & !(0x0fff << 4usize)) | (((val as u32) & 0x0fff) << 4usize);
-    }
-}
-impl Default for Thr1High {
-    #[inline(always)]
-    fn default() -> Thr1High {
-        Thr1High(0)
-    }
-}
-impl core::fmt::Debug for Thr1High {
-    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("Thr1High")
-            .field("thrhigh", &self.thrhigh())
-            .finish()
-    }
-}
-#[cfg(feature = "defmt")]
-impl defmt::Format for Thr1High {
-    fn format(&self, f: defmt::Formatter) {
-        defmt::write!(f, "Thr1High {{ thrhigh: {=u16:?} }}", self.thrhigh())
-    }
-}
-#[doc = "ADC Low Compare Threshold register 1: Contains the lower threshold level for automatic threshold comparison for any channels linked to threshold pair 1."]
-#[repr(transparent)]
-#[derive(Copy, Clone, Eq, PartialEq)]
-pub struct Thr1Low(pub u32);
-impl Thr1Low {
-    #[doc = "Low threshold value against which ADC results will be compared."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn thrlow(&self) -> u16 {
-        let val = (self.0 >> 4usize) & 0x0fff;
-        val as u16
-    }
-    #[doc = "Low threshold value against which ADC results will be compared."]
-    #[inline(always)]
-    pub const fn set_thrlow(&mut self, val: u16) {
-        self.0 = (self.0 & !(0x0fff << 4usize)) | (((val as u32) & 0x0fff) << 4usize);
-    }
-}
-impl Default for Thr1Low {
-    #[inline(always)]
-    fn default() -> Thr1Low {
-        Thr1Low(0)
-    }
-}
-impl core::fmt::Debug for Thr1Low {
-    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("Thr1Low")
-            .field("thrlow", &self.thrlow())
-            .finish()
-    }
-}
-#[cfg(feature = "defmt")]
-impl defmt::Format for Thr1Low {
-    fn format(&self, f: defmt::Formatter) {
-        defmt::write!(f, "Thr1Low {{ thrlow: {=u16:?} }}", self.thrlow())
+        defmt::write!(f, "ThrLow {{ thrlow: {=u16:?} }}", self.thrlow())
     }
 }

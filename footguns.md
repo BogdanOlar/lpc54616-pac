@@ -44,6 +44,9 @@ Safe pattern: `write()` with only the bits to clear.
 | `rtc::ctrl` | Mixed: configuration plus the W1C `alarm1hz` and `wake1khz`. A `modify()` of the configuration clears a pending alarm or wake-up unless the closure sets both to `false`. | warned |
 | `rit::ctrl` | Mixed: configuration plus the W1C `ritint`. | warned |
 | `utick::stat` | **Any** write clears `intr`, whatever the value; a `modify()` does too. | warned |
+| `i2s::stat`, `i2s::secchannel(n).pstat` | `slvfrmerr` W1C, the rest read-only. | warned |
+| `i2s::fifostat` | `txerr`, `rxerr` W1C; the rest read-only. | warned |
+| `adc::flags` | `thcmp(n)` W1C, and `seqa_int`/`seqb_int` in end-of-sequence mode; the overrun bits mirror the data registers. | warned |
 
 ## 2. Write-1-to-request: `modify()` repeats pending requests
 
@@ -72,6 +75,8 @@ Safe pattern: read once per event into a local, take the fields from there.
 | `mrt::idle_ch` | With `modcfg.multitask` set, a read reserves the returned channel (sets its `inuse`). A debugger view of the register does the same. | warned |
 | `usart::fiford` | Every CPU read pops a character, `fiford().read().rxdata()` and a second read for the error flags lose data. Debugger reads don't pop while `fifocfg.popdbg` = 0; `fifordnopop` never pops. | warned |
 | `spi::fiford` | Same as USART: every CPU read pops an entry (data, `rxssel_n`, `sot` come from the same read). | warned |
+| `i2s::fiford` | Every CPU read pops the FIFO. | warned |
+| `adc::dat(n)`, `adc::seq_gdat(n)` | A read clears `datavalid` and `overrun` (and the mirrored FLAGS bits; `seqn_int` in end-of-conversion mode). A debugger view of the ADC eats results. | warned |
 | `i2c::monrxdat` | A read clears `stat.monrdy`, a debugger view included. | warned |
 
 ## 4. `write()` destroys bits that must keep their value
@@ -134,6 +139,7 @@ Writes do nothing, so a "clear" or "set" silently has no effect.
 |---|---|---|
 | `syscon::syspllclksel.sel` = 2, watchdog oscillator | Removed as a PLL source in UM10912 Rev 1.1. The SDK still has `kWDT_OSC_to_SYS_PLL`. | enforced (variant removed) |
 | `otpc::ecrp.jtag_disable` (bit 31, SVD: "1 => Disable SWD/JTAG") | Not in UM10912 or the SDK, and wrong: the board's ECRP reads `0x8000_0001` (bits 0 and 31 factory-set, undocumented) with SWD working. The real SWD disable bits are `swd_disable_l` (3, no effect alone) and `swd_disable_h` (10), missing from the SVD. | enforced (field removed, bits added) |
+| `i2s::id` at 0x1DFC (SVD) | Outside the 4 KB Flexcomm; UM10912 table 499 puts it at 0xFFC like the other Flexcomm functions. | enforced (moved to 0xFFC) |
 
 ## 9. Meaning depends on the pin or the access, or is inverted
 

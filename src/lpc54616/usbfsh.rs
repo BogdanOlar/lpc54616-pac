@@ -49,7 +49,7 @@ impl Usbfsh {
     #[inline(always)]
     pub const fn hcinterruptdisable(
         self,
-    ) -> crate::common::Reg<regs::Hcinterruptdisable, crate::common::RW> {
+    ) -> crate::common::Reg<regs::Hcinterruptenable, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _) }
     }
     #[doc = "Contains the physical address of the host controller communication area."]

@@ -94,7 +94,7 @@ ETM, which `cortex-m` provides); `DeleteFieldsets useless`; and `CleanDescriptio
 
 **IR counts:** 48 blocks, 766 fieldsets, 1694 enums. About 132k lines of Rust. After CAN/SYSCON/IOCON (3 Dec):
 49 blocks, 561 fieldsets, 373 enums, about 62k lines. After PINT/GINT/INPUTMUX (3 Dec): 46 blocks, 544 fieldsets,
-160 enums. After DMA/USB0: 553 fieldsets, 158 enums. After SPI/I2C: 549 fieldsets, 150 enums. After SCT: 512 fieldsets, 120 enums. After RTC/RIT/UTICK/CRC/ASYNC_SYSCON/OTPC: 512 fieldsets, 121 enums.
+160 enums. After DMA/USB0: 553 fieldsets, 158 enums. After SPI/I2C: 549 fieldsets, 150 enums. After SCT: 512 fieldsets, 120 enums. After RTC/RIT/UTICK/CRC/ASYNC_SYSCON/OTPC: 512 fieldsets, 121 enums. After the generic pass: 46 blocks, 505 fieldsets, 119 enums.
 
 **Where the bulk is:**
 - **IOCON:** 192 registers (`pio00` … `pio531`), 192 fieldsets, **1334 enums**. That's 79 % of all enums and the
@@ -224,8 +224,13 @@ ETM, which `cortex-m` provides); `DeleteFieldsets useless`; and `CleanDescriptio
    UM10912 says 0x0501_0000), `err_code` writable so `info` stays RW, field widths as in UM10912, undocumented word at
    0x30 = 0xE8 (left out). USBHSD's `info` is read-only in the PAC (UM10912 overview: RO) though its `err_code` is
    also listed R/W: untested, USB1 is Zephyr's live link.
-6. Everything else (I2S, ENET, EMC, SDIF, DMIC, SPIFI, SMARTCARD, USBFSH/USBHSH, ADC): generic duplicate
-   merging (`FindDuplicateEnums` / `FindDuplicateFieldsets` help find candidates), then field arrays where obvious.
+6. Peripherals the firmware doesn't use: generic pass done (not full UM rewrites). I2S: Flexcomm FIFO registers as USART/SPI,
+   `pstat` shares `Stat`, `id` moved from the SVD's 0x1DFC to 0xFFC, WARNINGs on `stat`/`pstat`/`fifostat`/`fiford`. Modules
+   `adc0`/`dmic0`/`spifi0` → `adc`/`dmic`/`spifi` (peripherals keep the 0). ADC: `inten.adcmpinten(n)`,
+   `chan_thrsel.ch_thrsel(n)`, `flags.thcmp(n)`/`overrun(n)`, `thr_low(n)`/`thr_high(n)`, WARNINGs on `flags` (W1C) and
+   `dat`/`seq_gdat` (reads clear flags). DMIC: `Preaccoef` shared, `chanen.en_ch(n)`. SPIFI: CMD/MCMD share `Fieldform`/
+   `Frameform`. USBFSH: `hcinterruptdisable` shares `Hcinterruptenable`. ENET, EMC, SDIF, SMARTCARD, USBHSH: no exact
+   duplicates, left as generated (their W1C/read-side-effect audit is still open: do it if one of them gets used).
 7. Generic passes:
    - ~~Flag-like one-bit enums → bools~~ (done: 63 `!DeleteEnumsWithVariants` patterns, one per variant pair, before
      `!Sort`; 323 → 171 enums). Kept: pairs where both values are choices (Low/High, Master/Slave, edges, …) and

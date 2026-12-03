@@ -1,7 +1,7 @@
 #[repr(u8)]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum Adcmpinten0 {
+pub enum Adcmpinten {
     #[doc = "Disabled."]
     Disabled = 0x0,
     #[doc = "Outside threshold."]
@@ -10,9 +10,9 @@ pub enum Adcmpinten0 {
     CrossingThreshold = 0x02,
     _RESERVED_3 = 0x03,
 }
-impl Adcmpinten0 {
+impl Adcmpinten {
     #[inline(always)]
-    pub const fn from_bits(val: u8) -> Adcmpinten0 {
+    pub const fn from_bits(val: u8) -> Adcmpinten {
         unsafe { core::mem::transmute(val & 0x03) }
     }
     #[inline(always)]
@@ -20,16 +20,16 @@ impl Adcmpinten0 {
         unsafe { core::mem::transmute(self) }
     }
 }
-impl From<u8> for Adcmpinten0 {
+impl From<u8> for Adcmpinten {
     #[inline(always)]
-    fn from(val: u8) -> Adcmpinten0 {
-        Adcmpinten0::from_bits(val)
+    fn from(val: u8) -> Adcmpinten {
+        Adcmpinten::from_bits(val)
     }
 }
-impl From<Adcmpinten0> for u8 {
+impl From<Adcmpinten> for u8 {
     #[inline(always)]
-    fn from(val: Adcmpinten0) -> u8 {
-        Adcmpinten0::to_bits(val)
+    fn from(val: Adcmpinten) -> u8 {
+        Adcmpinten::to_bits(val)
     }
 }
 #[repr(u8)]
@@ -61,37 +61,6 @@ impl From<Asynmode> for u8 {
     #[inline(always)]
     fn from(val: Asynmode) -> u8 {
         Asynmode::to_bits(val)
-    }
-}
-#[repr(u8)]
-#[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
-#[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum Ch0Thrsel {
-    #[doc = "Threshold 0. Results for this channel will be compared against the threshold levels indicated in the THR0_LOW and THR0_HIGH registers."]
-    Threshold0 = 0x0,
-    #[doc = "Threshold 1. Results for this channel will be compared against the threshold levels indicated in the THR1_LOW and THR1_HIGH registers."]
-    Threshold1 = 0x01,
-}
-impl Ch0Thrsel {
-    #[inline(always)]
-    pub const fn from_bits(val: u8) -> Ch0Thrsel {
-        unsafe { core::mem::transmute(val & 0x01) }
-    }
-    #[inline(always)]
-    pub const fn to_bits(self) -> u8 {
-        unsafe { core::mem::transmute(self) }
-    }
-}
-impl From<u8> for Ch0Thrsel {
-    #[inline(always)]
-    fn from(val: u8) -> Ch0Thrsel {
-        Ch0Thrsel::from_bits(val)
-    }
-}
-impl From<Ch0Thrsel> for u8 {
-    #[inline(always)]
-    fn from(val: Ch0Thrsel) -> u8 {
-        Ch0Thrsel::to_bits(val)
     }
 }
 #[repr(u8)]
@@ -222,6 +191,37 @@ impl From<Sel> for u8 {
     #[inline(always)]
     fn from(val: Sel) -> u8 {
         Sel::to_bits(val)
+    }
+}
+#[repr(u8)]
+#[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+#[cfg_attr(feature = "defmt", derive(defmt::Format))]
+pub enum Thrsel {
+    #[doc = "Threshold 0. Results for this channel will be compared against the threshold levels indicated in the THR0_LOW and THR0_HIGH registers."]
+    Threshold0 = 0x0,
+    #[doc = "Threshold 1. Results for this channel will be compared against the threshold levels indicated in the THR1_LOW and THR1_HIGH registers."]
+    Threshold1 = 0x01,
+}
+impl Thrsel {
+    #[inline(always)]
+    pub const fn from_bits(val: u8) -> Thrsel {
+        unsafe { core::mem::transmute(val & 0x01) }
+    }
+    #[inline(always)]
+    pub const fn to_bits(self) -> u8 {
+        unsafe { core::mem::transmute(self) }
+    }
+}
+impl From<u8> for Thrsel {
+    #[inline(always)]
+    fn from(val: u8) -> Thrsel {
+        Thrsel::from_bits(val)
+    }
+}
+impl From<Thrsel> for u8 {
+    #[inline(always)]
+    fn from(val: Thrsel) -> u8 {
+        Thrsel::to_bits(val)
     }
 }
 #[repr(u8)]

@@ -26,12 +26,12 @@ impl Channel {
     }
     #[doc = "Pre-Emphasis Filter Coefficient for 2 FS register."]
     #[inline(always)]
-    pub const fn preac2fscoef(self) -> crate::common::Reg<regs::Preac2fscoef, crate::common::RW> {
+    pub const fn preac2fscoef(self) -> crate::common::Reg<regs::Preaccoef, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _) }
     }
     #[doc = "Pre-Emphasis Filter Coefficient for 4 FS register."]
     #[inline(always)]
-    pub const fn preac4fscoef(self) -> crate::common::Reg<regs::Preac4fscoef, crate::common::RW> {
+    pub const fn preac4fscoef(self) -> crate::common::Reg<regs::Preaccoef, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _) }
     }
     #[doc = "Decimator Gain Shift register."]
@@ -67,12 +67,12 @@ impl Channel {
 }
 #[doc = "LPC5411x DMIC Subsystem (DMIC))."]
 #[derive(Copy, Clone, Eq, PartialEq)]
-pub struct Dmic0 {
+pub struct Dmic {
     ptr: *mut u8,
 }
-unsafe impl Send for Dmic0 {}
-unsafe impl Sync for Dmic0 {}
-impl Dmic0 {
+unsafe impl Send for Dmic {}
+unsafe impl Sync for Dmic {}
+impl Dmic {
     #[inline(always)]
     pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
         Self { ptr: ptr as _ }

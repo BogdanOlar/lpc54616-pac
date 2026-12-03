@@ -54,25 +54,25 @@ impl Cmd {
     #[doc = "This field controls how the fields of the command are sent."]
     #[must_use]
     #[inline(always)]
-    pub const fn fieldform(&self) -> super::vals::CmdFieldform {
+    pub const fn fieldform(&self) -> super::vals::Fieldform {
         let val = (self.0 >> 19usize) & 0x03;
-        super::vals::CmdFieldform::from_bits(val as u8)
+        super::vals::Fieldform::from_bits(val as u8)
     }
     #[doc = "This field controls how the fields of the command are sent."]
     #[inline(always)]
-    pub const fn set_fieldform(&mut self, val: super::vals::CmdFieldform) {
+    pub const fn set_fieldform(&mut self, val: super::vals::Fieldform) {
         self.0 = (self.0 & !(0x03 << 19usize)) | (((val.to_bits() as u32) & 0x03) << 19usize);
     }
     #[doc = "This field controls the opcode and address fields."]
     #[must_use]
     #[inline(always)]
-    pub const fn frameform(&self) -> super::vals::CmdFrameform {
+    pub const fn frameform(&self) -> super::vals::Frameform {
         let val = (self.0 >> 21usize) & 0x07;
-        super::vals::CmdFrameform::from_bits(val as u8)
+        super::vals::Frameform::from_bits(val as u8)
     }
     #[doc = "This field controls the opcode and address fields."]
     #[inline(always)]
-    pub const fn set_frameform(&mut self, val: super::vals::CmdFrameform) {
+    pub const fn set_frameform(&mut self, val: super::vals::Frameform) {
         self.0 = (self.0 & !(0x07 << 21usize)) | (((val.to_bits() as u32) & 0x07) << 21usize);
     }
     #[doc = "The opcode of the command (not used for some FRAMEFORM values)."]
@@ -311,25 +311,25 @@ impl Mcmd {
     #[doc = "This field controls how the fields of the command are sent."]
     #[must_use]
     #[inline(always)]
-    pub const fn fieldform(&self) -> super::vals::McmdFieldform {
+    pub const fn fieldform(&self) -> super::vals::Fieldform {
         let val = (self.0 >> 19usize) & 0x03;
-        super::vals::McmdFieldform::from_bits(val as u8)
+        super::vals::Fieldform::from_bits(val as u8)
     }
     #[doc = "This field controls how the fields of the command are sent."]
     #[inline(always)]
-    pub const fn set_fieldform(&mut self, val: super::vals::McmdFieldform) {
+    pub const fn set_fieldform(&mut self, val: super::vals::Fieldform) {
         self.0 = (self.0 & !(0x03 << 19usize)) | (((val.to_bits() as u32) & 0x03) << 19usize);
     }
     #[doc = "This field controls the opcode and address fields."]
     #[must_use]
     #[inline(always)]
-    pub const fn frameform(&self) -> super::vals::McmdFrameform {
+    pub const fn frameform(&self) -> super::vals::Frameform {
         let val = (self.0 >> 21usize) & 0x07;
-        super::vals::McmdFrameform::from_bits(val as u8)
+        super::vals::Frameform::from_bits(val as u8)
     }
     #[doc = "This field controls the opcode and address fields."]
     #[inline(always)]
-    pub const fn set_frameform(&mut self, val: super::vals::McmdFrameform) {
+    pub const fn set_frameform(&mut self, val: super::vals::Frameform) {
         self.0 = (self.0 & !(0x07 << 21usize)) | (((val.to_bits() as u32) & 0x07) << 21usize);
     }
     #[doc = "The opcode of the command (not used for some FRAMEFORM values)."]
