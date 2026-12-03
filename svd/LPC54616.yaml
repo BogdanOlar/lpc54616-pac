@@ -705,6 +705,83 @@ transforms:
   - !DeleteFieldsets { from: "iocon::regs::Pio[0-5][0-9]+" }
   - !DeleteEnums { from: "iocon::vals::Pio[0-5][0-9]+.+" }
   # ===========================================================================
+  # GPIO (UM10912 chapter 13)
+  # ===========================================================================
+  # The per-port byte/word pin blocks b(p).b_(n) and w(p).w_(n) become flat b(n) and w(n), n = port*32 + pin,
+  # the same index as iocon.pin(n) (B is one byte per pin, W one word per pin, contiguous across ports). The port
+  # registers stay arrays per port, as plain u32 masks (bit k = PIOp_k).
+  # DIRSET/DIRCLR/DIRNOT are 28:0 in UM10912 (31:29 reserved) and the SDK header (mask 0x1FFFFFFF); the SDK driver
+  # doesn't use them on this chip (FSL_FEATURE_GPIO_DIRSET_AND_DIRCLR undefined). Board test (3 Dec 2026, on P4_28
+  # and P4_30, which have no pad on LQFP100): DIRSET4 = DIRCLR4 = 0x5000_0000 set and cleared both bits in DIR4, so
+  # bit 30 works and the 28:0 limit is a documentation error. Documented as full 32-bit registers.
+  - !Add
+      ir:
+        block/gpio::Gpio:
+          description: General Purpose I/O.
+          items:
+            - name: b
+              description: "Byte pin register for pin n = port*32 + pin. Read: the pin level (whatever the direction, mask or function; 0 for analog pins). Write: loads the pin's output bit from bit 0."
+              byte_offset: 0x0000
+              bit_size: 8
+              array: { len: 192, stride: 1 }
+              fieldset: gpio::regs::B
+            - name: w
+              description: "Word pin register for pin n = port*32 + pin. Read: 0 if the pin is low, 0xFFFF_FFFF if high (0 for analog pins). Write: 0 clears the output bit, anything else sets it."
+              byte_offset: 0x1000
+              array: { len: 192, stride: 4 }
+            - name: dir
+              description: "Direction of port p: bit k = PIOp_k, 0 = input, 1 = output.<br><br>**WARNING:** Shared by all pins of the port: `modify()` races with other contexts. Use dirset/dirclr."
+              byte_offset: 0x2000
+              array: { len: 6, stride: 4 }
+            - name: mask
+              description: "Mask for mpin(p): bit k = 1 makes mpin read 0 for PIOp_k and ignore writes to it."
+              byte_offset: 0x2080
+              array: { len: 6, stride: 4 }
+            - name: pin
+              description: "Port p pins. Read: pin levels (whatever the direction or function; 0 for analog pins). Write: loads the output bits of all pins of the port.<br><br>**WARNING:** Reads return pin levels, not output bits: `modify()` copies the level of every input (or externally driven) pin into its output bit. Use set/clr/not, or read the output bits from set(p)."
+              byte_offset: 0x2100
+              array: { len: 6, stride: 4 }
+            - name: mpin
+              description: "Masked port p pins: as pin(p), but pins with a 1 in mask(p) read as 0 and ignore writes.<br><br>**WARNING:** Same as pin(p): reads return pin levels, so `modify()` copies input levels into output bits."
+              byte_offset: 0x2180
+              array: { len: 6, stride: 4 }
+            - name: set
+              description: "Set output bits of port p. Write: 1 sets the output bit, 0 does nothing (whatever the mask). Read: the port's output bits (not the pin levels).<br><br>**WARNING:** Use `write()` with only the bits to set. `modify()` would set again every output that was high at its read, undoing a clr() from another context in between."
+              byte_offset: 0x2200
+              array: { len: 6, stride: 4 }
+            - name: clr
+              description: "Clear output bits of port p: 1 clears, 0 does nothing (whatever the mask)."
+              byte_offset: 0x2280
+              access: Write
+              array: { len: 6, stride: 4 }
+            - name: not
+              description: "Toggle output bits of port p: 1 toggles, 0 does nothing (whatever the mask)."
+              byte_offset: 0x2300
+              access: Write
+              array: { len: 6, stride: 4 }
+            - name: dirset
+              description: "Set direction bits of port p (make outputs): 1 sets, 0 does nothing."
+              byte_offset: 0x2380
+              access: Write
+              array: { len: 6, stride: 4 }
+            - name: dirclr
+              description: "Clear direction bits of port p (make inputs): 1 clears, 0 does nothing."
+              byte_offset: 0x2400
+              access: Write
+              array: { len: 6, stride: 4 }
+            - name: dirnot
+              description: "Toggle direction bits of port p: 1 toggles, 0 does nothing."
+              byte_offset: 0x2480
+              access: Write
+              array: { len: 6, stride: 4 }
+        fieldset/gpio::regs::B:
+          description: Byte pin register.
+          bit_size: 8
+          fields:
+            - { name: pbyte, description: "Read: pin level. Write: output bit.", bit_offset: 0, bit_size: 1 }
+  - !Delete { from: "gpio::(B|W)" }
+  - !DeleteFieldsets { from: "gpio::regs::Dir(set|clr|not)" }
+  # ===========================================================================
   # USBHSD (USB1 high-speed device, UM10912 chapter 39)
   # ===========================================================================
   # Endpoint bits use the physical endpoint index n = 2 * endpoint + (1 for IN): EP0 OUT = 0, EP0 IN = 1 ...

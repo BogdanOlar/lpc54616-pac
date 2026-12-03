@@ -38,6 +38,7 @@ Safe pattern: `write()` with only the bits to request.
 | `can::txbcr` | If the buffer was refilled and added in between, the new frame is cancelled. | warned |
 | `usbhsd::epskip` | The hardware clears the bit when the skip is done. A `modify()` that reads a pending skip writes it back and can skip the next buffer too. UM10912 doesn't say whether writing 0 cancels a pending skip. | warned |
 | `usbhsd::intsetstat` | Reads return INTSTAT, so `modify()` sets again every flag pending at its read, including one an ISR cleared in between. | warned |
+| `gpio::set(p)` | Reads return the output bits, so `modify()` sets again every output that was high at its read, undoing a `clr()` from another context in between. | warned |
 
 ## 3. Reading changes the register
 
@@ -68,6 +69,7 @@ Another context's change between the read and the write is lost. Safe pattern: t
 | `syscon::ahbclkctrlN`, `presetctrlN`, `starterN` | noted |
 | `usbhsd::devcmdstat` (`dsus`: a `modify()` that reads 0 and writes 0 after the device suspended signals remote wake-up; no way around it, the SDK has the same race) | warned |
 | `usbhsd::epinuse` (the hardware toggles the bits of double-buffered endpoints) | noted |
+| `gpio::dir(p)` (use `dirset`/`dirclr`; they work for all 32 bits despite UM10912, see below) | warned |
 
 ## 6. Writes silently ignored
 
@@ -93,13 +95,15 @@ Writes do nothing, so a "clear" or "set" silently has no effect.
 |---|---|---|
 | `syscon::syspllclksel.sel` = 2, watchdog oscillator | Removed as a PLL source in UM10912 Rev 1.1. The SDK still has `kWDT_OSC_to_SYS_PLL`. | enforced (variant removed) |
 
-## 9. Field meaning depends on the pin, or is inverted
+## 9. Meaning depends on the pin or the access, or is inverted
 
 | Register | Notes | PAC |
 |---|---|---|
 | `iocon::pin(n)` | One fieldset for all pin types: type D's fields, plus `i2cslew` (bit 6) from type I. On type I pins (P0_13, P0_14, P3_23, P3_24) bit 10 `slew` is I2CDRIVE (`Fast` = 20 mA) and bit 11 `od` is I2CFILTEROFF; they have no `mode`. Type A pins have no `slew` (bit 10 reserved). The HAL must know each pin's type. The SVD gets P0_11/P0_12 wrong (type D); UM10912 and the data sheet say type A. | warned (on `slew`/`od`) |
 | `iocon::pin(n).od` on type I pins | I2CFILTEROFF (I2CFILTER in the SVD/SDK): `true` **disables** the I2C glitch filter, the same sense as `filteroff`. | warned |
 | `iocon::pin(160..191)` | Only PIO5_0..10 exist (`pin(160..170)`); `pin(171..191)` are reserved. On the 100-pin package many more pins don't exist (data sheet table 4). | noted |
+| `gpio::pin(p)`, `gpio::mpin(p)` | Reads return pin levels, writes load output bits. `modify()` copies the level of every input or externally driven pin into its output bit. Read output bits from `set(p)`. | warned |
+| `gpio::dirset/dirclr/dirnot(p)` | UM10912 marks bits 31:29 reserved and the SDK masks them (`0x1FFFFFFF`), but on the board DIRSET4/DIRCLR4 set and cleared bit 30 (P4_30, no pad on LQFP100). The PAC documents all 32 bits. DIRNOT untested. | noted (YAML comment) |
 
 ## 10. Sequencing the HAL has to get right
 

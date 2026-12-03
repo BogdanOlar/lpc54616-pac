@@ -156,12 +156,16 @@ ETM, which `cortex-m` provides); `DeleteFieldsets useless`; and `CleanDescriptio
    a FORCE_FS at bit 21 the LPC546 UM doesn't have) and lpc55-hal (uses only DEVCMDSTAT/INTSTAT/INTEN/EPLISTSTART/
    DATABUFSTART; single buffering only). USB0 (FS device, same IP) is in item 6: lpc55-pac widens EPLISTSTART to
    one 24-bit `ep_list` for it, and lpc55-hal says FS also has 1 + 5 endpoints despite the UM.
-5. **GPIO** (`B`/`W` byte/word pin blocks, DIR/MASK/PIN/MPIN/SET/CLR/NOT per port), **CTIMER** (MR/CCR arrays),
+5. **GPIO:** done: flat `b(n)`/`w(n)`, n = port*32 + pin (as `iocon.pin(n)`); port registers `dir`…`dirnot`
+   stay per-port `u32` masks. WARNINGs on `pin`/`mpin` (read = levels), `set` (read = outputs), `dir` (races),
+   no WARNING on `dirset/dirclr/dirnot`: UM and SDK say bits 31:29 are reserved, but the board set and cleared bit 30
+   (P4_28/P4_30 have no pad on LQFP100, so port 4 pins 26..31 are safe for write tests).
+   Next: **CTIMER** (MR/CCR arrays),
    **MRT** (channel cluster), **FLEXCOMM/USART**, **WWDT**, **FMC**, **EEPROM**.
 6. Everything else (ENET, EMC, SDIF, SCT0, DMIC, SPIFI, SMARTCARD, USB0/USBFSH/USBHSH, ADC): generic duplicate
    merging (`FindDuplicateEnums` / `FindDuplicateFieldsets` help find candidates), then field arrays where obvious.
 7. Generic passes: enums with only `Enable`/`Disable` (or similar) variants → bool fields (`DeleteEnums` with a
-   variant filter, as the efm32 PACs did). Rename SVD typos.
+   variant filter, as the efm32 PACs did). Rename SVD typos. Fix the "LPC5411x …" block descriptions (87 blocks, copied from the LPC5411x SVD).
 
 ## footguns.md
 
