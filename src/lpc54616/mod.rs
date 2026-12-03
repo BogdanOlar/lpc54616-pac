@@ -173,7 +173,7 @@ pub const SPIFI0: spifi0::Spifi0 = unsafe { spifi0::Spifi0::from_ptr(0x4008_0000
 #[doc = "LPC5460x External Memory Controller (EMC)"]
 pub const EMC: emc::Emc = unsafe { emc::Emc::from_ptr(0x4008_1000usize as _) };
 #[doc = "LPC5411x DMA controller"]
-pub const DMA0: dma0::Dma0 = unsafe { dma0::Dma0::from_ptr(0x4008_2000usize as _) };
+pub const DMA0: dma::Dma = unsafe { dma::Dma::from_ptr(0x4008_2000usize as _) };
 #[doc = "LPC5411x USB 2.0 Device Controller"]
 pub const USB0: usb0::Usb0 = unsafe { usb0::Usb0::from_ptr(0x4008_4000usize as _) };
 #[doc = "SCTimer/PWM (SCT)"]
@@ -307,7 +307,7 @@ pub mod async_syscon;
 pub mod can;
 pub mod crc_engine;
 pub mod ctimer;
-pub mod dma0;
+pub mod dma;
 pub mod dmic0;
 pub mod eeprom;
 pub mod emc;

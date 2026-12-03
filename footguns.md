@@ -35,6 +35,7 @@ Safe pattern: `write()` with only the bits to clear.
 | `wwdt::mod_` | `wdint` is W1C, but `wdtof` is **write-0-to-clear**: `modify()` clears a pending warning interrupt, `write()` clears the time-out flag (the only record of a watchdog reset besides SYSRSTSTAT). | warned |
 | `pint::rise`, `pint::fall` | Edges detected on other pin interrupts are lost. | warned |
 | `gint::ctrl` | Mixed: `comb`/`trig` configuration plus the W1C `int`. A `modify()` of the configuration clears a pending group interrupt; a `write()` that clears `int` must repeat `comb` and `trig`. | warned |
+| `dma::errint`, `dma::inta`, `dma::intb` | Lost completion or error interrupts of other channels. | warned |
 
 ## 2. Write-1-to-request: `modify()` repeats pending requests
 
@@ -48,6 +49,7 @@ Safe pattern: `write()` with only the bits to request.
 | `usbhsd::intsetstat` | Reads return INTSTAT, so `modify()` sets again every flag pending at its read, including one an ISR cleared in between. | warned |
 | `usart::intenset`, `usart::fifointenset` | Reads return the enables, so `modify()` re-enables anything another context just disabled through the CLR register. | noted |
 | `gpio::set(p)` | Reads return the output bits, so `modify()` sets again every output that was high at its read, undoing a `clr()` from another context in between. | warned |
+| `dma::enableset`, `dma::intenset` | Reads return the enables, so `modify()` re-enables every channel (or interrupt) another context disabled through `enableclr`/`intenclr` in between. | warned |
 
 ## 3. Reading changes the register
 
@@ -71,6 +73,7 @@ Safe pattern: `modify()`, or the SET/CLR registers.
 | `syscon::pdruncfg0/1` | UM10912: never write them, because reserved bits must keep their reset values. Use `pdruncfgsetN` (power down) and `pdruncfgclrN` (power up). | enforced (read-only in the PAC, although the hardware accepts writes) |
 | `fmc::fctr`, `fmc::fbwst` | Reserved bits are non-zero and must keep their value (board: FCTR `0x0002_0005`, FBWST `0x0000_C005`, the reset values). `write()` zeroes them. | warned |
 | `usbhsd::devcmdstat` | Writing `dsus = 0` while suspended signals remote wake-up (`lpm_sus = 0` likewise in LPM suspend), so a `write()` wakes the host, even one it didn't allow to. | warned |
+| `dma::channel(n).xfercfg` | `xfercount` counts down live and reads `0x3FF` when done: a `modify()` (e.g. to set `cfgvalid`, as the SDK's `DMA_SetChannelConfigValid` does) writes the live count back; after completion that is `0x3FF` = 1024 transfers. Write the whole configuration while the channel isn't active. | warned |
 
 ## 5. Shared registers: `modify()` races
 
@@ -155,3 +158,7 @@ Writes do nothing, so a "clear" or "set" silently has no effect.
 | `pint::pmsrc`, `pint::pmcfg` | Any write (a `modify()` of a single slice included) erases the sticky edge history of **all** slices; so does clearing both `pmctrl.sel_pmatch` and `ena_rxev`. Configure both before setting `pmctrl`, or spurious interrupts can fire. |
 | PINT, GINT inputs | Only ports 0 and 1 (`pintsel.intpin` 0..63, `gint::port_pol/port_ena(0..1)`); on LQFP100 that is every pin. The input bypasses the IOCON function select, but a pin in analog mode (`digimode` = false) reads as 0: set `digimode`. Wake-up from deep-sleep also needs the STARTER bit; pattern match can't wake the chip. |
 | `inputmux::pintsel(n)`, `inputmux::freqmeas_*` | Narrower than UM10912 says (board write test): PINTSEL.INTPIN is 7 bits, reset `0x7F` = no pin (UM: 8 bits, reset 0); FREQMEAS CLKIN is 4 bits, reset `0xF` = no clock (UM: 5 bits, `0x1F`). Code that writes UM's `0x1F` to deselect gets `0xF`, which is still "none". The PAC has the measured widths. |
+| DMA abort | `enableclr`, wait until `busy.bsy(n)` is 0, then `abort`; enable again afterwards (the SDK's `DMA_AbortTransfer`). Disabling alone only pauses the channel. |
+| DMA descriptors (RAM) | Table at `srambase`, 512-byte aligned, 16 bytes per channel; linked descriptors 16-byte aligned. The controller modifies the channel's entry in the table: rewrite it before every new transfer (linked descriptors elsewhere are left alone). Addresses are **end** addresses: start + `xfercount` × increment. |
+| `dma::channel(n).xfercfg.xfercount` | `0x3FF` means both "done" and "1024 left"; inside an active chain they can't be told apart (SDK: use at most 1023 transfers per descriptor if the remaining count matters). (`xfercount` + 1) must be a multiple of the burst size 2^`burstpower`. |
+| `dma::channel(n).cfg` | Level triggering with `trigburst` = false: hardware triggers only, no `swtrig`/`settrig`. `ctrl.enable` = false clears asserted triggers but doesn't prevent re-triggering after re-enabling. |

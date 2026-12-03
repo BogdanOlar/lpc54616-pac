@@ -94,7 +94,7 @@ ETM, which `cortex-m` provides); `DeleteFieldsets useless`; and `CleanDescriptio
 
 **IR counts:** 48 blocks, 766 fieldsets, 1694 enums. About 132k lines of Rust. After CAN/SYSCON/IOCON (3 Dec):
 49 blocks, 561 fieldsets, 373 enums, about 62k lines. After PINT/GINT/INPUTMUX (3 Dec): 46 blocks, 544 fieldsets,
-160 enums.
+160 enums. After DMA: 553 fieldsets, 159 enums.
 
 **Where the bulk is:**
 - **IOCON:** 192 registers (`pio00` … `pio531`), 192 fieldsets, **1334 enums**. That's 79 % of all enums and the
@@ -187,6 +187,12 @@ ETM, which `cortex-m` provides); `DeleteFieldsets useless`; and `CleanDescriptio
    `dma_otrig_inmux.inp` stay numbers. Board write test (INPUTMUX clock on, write/read back, restored): PINTSEL.INTPIN
    is 7 bits (reset 0x7F = none), FREQMEAS CLKIN 4 bits (reset 0xF = `FreqmeasClock::None`), not UM10912's 8/5 bits;
    SCT0/DMA muxes are 5 bits as documented. PMCFG resets to 0xDB6D_B600 (all slices `ConstantZero`), not 0.
+   **DMA:** done (UM10912 ch. 15). Module `dma0` → `dma` (peripheral still `DMA0`); shared registers lose the `0` (as
+   the SDK's `COMMON[0].X`) and become per-channel field arrays (`enableset.ena(n)`, `inta.ia(n)`, `busy.bsy(n)`, …,
+   n = 0..29); `enableclr`/`intenclr` share `Enable`/`Inten`, write-only; `srambase` a plain u32; `Srcinc`/`Dstinc` →
+   one `Increment`. WARNINGs on `enableset`/`intenset` (reads return enables), `errint`/`inta`/`intb` (W1C), `xfercfg`
+   (live `xfercount`). The user chose this over nxp-pac names (embassy-nxp's LPC55 DMA driver, same IP, uses
+   `enableset0().set_ena(1 << ch)`); its `src/dma/lpc55.rs` and `src/pint.rs` are still good HAL references.
 6. Everything else (ENET, EMC, SDIF, SCT0, DMIC, SPIFI, SMARTCARD, USB0/USBFSH/USBHSH, ADC): generic duplicate
    merging (`FindDuplicateEnums` / `FindDuplicateFieldsets` help find candidates), then field arrays where obvious.
 7. Generic passes:

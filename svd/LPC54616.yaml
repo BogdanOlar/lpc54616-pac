@@ -1665,6 +1665,177 @@ transforms:
   - !DeleteFieldsets { from: "pint::regs::(Sienr|Cienr|Sienf|Cienf)|inputmux::regs::Freqmeas(Ref|Target)" }
   - !DeleteEnums { from: "pint::vals::(Cfg[0-7]|Src[0-7])" }
   # ===========================================================================
+  # DMA (UM10912 chapter 15)
+  # ===========================================================================
+  # Module dma0 -> dma (as mrt; the peripheral stays DMA0). The shared registers lose the "0" suffix, as in the SDK
+  # (COMMON[0].ENABLESET): they would only matter for a second bank of 32 channels, interleaved at +4, which this chip
+  # doesn't have. Their bits become field arrays over channel n = 0..29 named as in UM10912/SDK (enableset.ena(n),
+  # inta.ia(n), busy.bsy(n), ...); ENABLECLR shares Enable and INTENCLR shares Inten (as SYSCON's SET/CLR). SRCINC and
+  # DSTINC share one Increment enum; SRAMBASE is a plain address. The same IP is in the LPC55 (embassy-nxp
+  # src/dma/lpc55.rs uses nxp-pac's names: enableset0().set_ena(1 << ch), Srcinc/Dstinc; this crate uses field arrays,
+  # the user's choice). Board: DMA unclocked, all registers 0.
+  - !Rename { from: "dma0::(.+)", to: "dma::$1" }
+  - !Rename { from: "dma::Dma0", to: "dma::Dma", type: Block }
+  - !Add
+      ir:
+        block/dma::Dma:
+          description: DMA controller.
+          items:
+            - { name: ctrl, description: "DMA control. Disabling the controller clears any asserted triggers.", byte_offset: 0x000, fieldset: dma::regs::Ctrl }
+            - { name: intstat, description: Interrupt status summary., byte_offset: 0x004, access: Read, fieldset: dma::regs::Intstat }
+            - name: srambase
+              description: "Address of the channel descriptor table: 30 descriptors of 16 bytes (channel n at offset 16 * n), aligned to 512 bytes (bits 8:0 are reserved). Each descriptor holds: reserved (in reload descriptors: the transfer configuration, laid out as xfercfg), source end address, destination end address, link to the next descriptor (16-byte aligned)."
+              byte_offset: 0x008
+            - name: enableset
+              description: "Channel enable: reads return the enables, writing 1 enables a channel. Disabling (enableclr) pauses a channel without resetting it.<br><br>**WARNING:** Use `write()` with only the channels to enable: a `modify()` re-enables every channel that was enabled at its read, undoing an `enableclr` from another context in between."
+              byte_offset: 0x020
+              fieldset: dma::regs::Enable
+            - { name: enableclr, description: "Channel enable clear: writing 1 disables a channel.", byte_offset: 0x028, access: Write, fieldset: dma::regs::Enable }
+            - { name: active, description: "Channel active: a transfer has started and its last descriptor hasn't completed. Stays set across a whole descriptor chain.", byte_offset: 0x030, access: Read, fieldset: dma::regs::Active }
+            - { name: busy, description: "Channel busy: operations of the channel are still in the controller's pipeline (wait for 0 after disabling, before abort).", byte_offset: 0x038, access: Read, fieldset: dma::regs::Busy }
+            - name: errint
+              description: "Error interrupt flags.<br><br>**WARNING:** Write 1 to clear, 0 has no effect: use `write()` with only the flags to clear, never `modify()`, which would also clear the error flags of every other channel."
+              byte_offset: 0x040
+              fieldset: dma::regs::Errint
+            - name: intenset
+              description: "Interrupt enable: reads return the enables, writing 1 enables a channel's interrupts (A and B; error interrupts always reach the DMA IRQ).<br><br>**WARNING:** Use `write()` with only the channels to enable: a `modify()` re-enables every interrupt that was enabled at its read, undoing an `intenclr` from another context in between."
+              byte_offset: 0x048
+              fieldset: dma::regs::Inten
+            - { name: intenclr, description: "Interrupt enable clear: writing 1 disables a channel's interrupts.", byte_offset: 0x050, access: Write, fieldset: dma::regs::Inten }
+            - name: inta
+              description: "Interrupt A flags: set when a descriptor with xfercfg.setinta is exhausted.<br><br>**WARNING:** Write 1 to clear, 0 has no effect: use `write()` with only the flags to clear, never `modify()`, which would also clear the flags of every other channel."
+              byte_offset: 0x058
+              fieldset: dma::regs::Inta
+            - name: intb
+              description: "Interrupt B flags: set when a descriptor with xfercfg.setintb is exhausted.<br><br>**WARNING:** Write 1 to clear, 0 has no effect: use `write()` with only the flags to clear, never `modify()`, which would also clear the flags of every other channel."
+              byte_offset: 0x060
+              fieldset: dma::regs::Intb
+            - { name: setvalid, description: "Set valid: writing 1 validates the channel's current descriptor (sets ctlstat.validpending if the descriptor has cfgvalid = 0, which is then consumed when the controller reaches it).", byte_offset: 0x068, access: Write, fieldset: dma::regs::Setvalid }
+            - { name: settrig, description: "Set trigger: writing 1 sets the channel's trigger (software trigger).", byte_offset: 0x070, access: Write, fieldset: dma::regs::Settrig }
+            - { name: abort, description: "Abort: writing 1 aborts the channel's operation. First disable the channel (enableclr) and wait until busy is 0; abort keeps it from resuming an incomplete operation when enabled again.", byte_offset: 0x078, access: Write, fieldset: dma::regs::Abort }
+            - name: channel
+              description: "Channel n (0 to 29). Peripheral requests: n < 16: Flexcomm n / 2 (even n RX / I2C slave, odd n TX / I2C master); 16, 17: DMIC channel 0, 1; 18: SPIFI; 19: SHA; 20..23: Flexcomm 8 RX/TX, Flexcomm 9 RX/TX; 24..27: SMARTCARD0 RX/TX, SMARTCARD1 RX/TX; 28, 29: none. Trigger input: inputmux.dma_itrig_inmux(n)."
+              byte_offset: 0x400
+              array: { len: 30, stride: 0x10 }
+              block: dma::Channel
+        block/dma::Channel:
+          description: DMA channel.
+          items:
+            - { name: cfg, description: Channel configuration., byte_offset: 0x0, fieldset: dma::regs::Cfg }
+            - { name: ctlstat, description: Channel control and status., byte_offset: 0x4, access: Read, fieldset: dma::regs::Ctlstat }
+            - name: xfercfg
+              description: "Transfer configuration of the current descriptor. Writing it (with enableset) starts a transfer; the controller reloads it from the next descriptor when reload is set.<br><br>**WARNING:** xfercount counts down while the transfer runs and reads 0x3FF when done, so a `modify()` writes a live count back (after completion: 0x3FF = 1024 transfers). Write the whole configuration with `write()` while the channel is not active."
+              byte_offset: 0x8
+              fieldset: dma::regs::Xfercfg
+        fieldset/dma::regs::Ctrl:
+          description: DMA control.
+          fields:
+            - { name: enable, description: DMA controller master enable., bit_offset: 0, bit_size: 1 }
+        fieldset/dma::regs::Intstat:
+          description: Interrupt status summary.
+          fields:
+            - { name: activeint, description: "An enabled interrupt (A or B) is pending on some channel.", bit_offset: 1, bit_size: 1 }
+            - { name: activeerrint, description: An error interrupt is pending on some channel., bit_offset: 2, bit_size: 1 }
+        fieldset/dma::regs::Enable:
+          description: Channel enable.
+          fields:
+            - { name: ena, description: "Channel n enabled (enableset), or write 1 to disable it (enableclr).", bit_offset: 0, bit_size: 1, array: { len: 30, stride: 1 } }
+        fieldset/dma::regs::Active:
+          description: Channel active.
+          fields:
+            - { name: act, description: Channel n active., bit_offset: 0, bit_size: 1, array: { len: 30, stride: 1 } }
+        fieldset/dma::regs::Busy:
+          description: Channel busy.
+          fields:
+            - { name: bsy, description: Channel n busy., bit_offset: 0, bit_size: 1, array: { len: 30, stride: 1 } }
+        fieldset/dma::regs::Errint:
+          description: Error interrupt flags.
+          fields:
+            - { name: err, description: "Error interrupt of channel n pending. Write 1 to clear.", bit_offset: 0, bit_size: 1, array: { len: 30, stride: 1 } }
+        fieldset/dma::regs::Inten:
+          description: Interrupt enable.
+          fields:
+            - { name: inten, description: "Interrupts of channel n enabled (intenset), or write 1 to disable them (intenclr).", bit_offset: 0, bit_size: 1, array: { len: 30, stride: 1 } }
+        fieldset/dma::regs::Inta:
+          description: Interrupt A flags.
+          fields:
+            - { name: ia, description: "Interrupt A of channel n pending. Write 1 to clear.", bit_offset: 0, bit_size: 1, array: { len: 30, stride: 1 } }
+        fieldset/dma::regs::Intb:
+          description: Interrupt B flags.
+          fields:
+            - { name: ib, description: "Interrupt B of channel n pending. Write 1 to clear.", bit_offset: 0, bit_size: 1, array: { len: 30, stride: 1 } }
+        fieldset/dma::regs::Setvalid:
+          description: Set valid.
+          fields:
+            - { name: sv, description: "Write 1 to validate the current descriptor of channel n.", bit_offset: 0, bit_size: 1, array: { len: 30, stride: 1 } }
+        fieldset/dma::regs::Settrig:
+          description: Set trigger.
+          fields:
+            - { name: trig, description: "Write 1 to set the trigger of channel n.", bit_offset: 0, bit_size: 1, array: { len: 30, stride: 1 } }
+        fieldset/dma::regs::Abort:
+          description: Abort.
+          fields:
+            - { name: abortctrl, description: "Write 1 to abort channel n (disabled and not busy).", bit_offset: 0, bit_size: 1, array: { len: 30, stride: 1 } }
+        fieldset/dma::regs::Cfg:
+          description: Channel configuration.
+          fields:
+            - { name: periphreqen, description: "Pace transfers by the channel's peripheral DMA request. false: transfers run at full speed once triggered (memory to memory).", bit_offset: 0, bit_size: 1 }
+            - { name: hwtrigen, description: "Use the hardware trigger (inputmux.dma_itrig_inmux(n)).", bit_offset: 1, bit_size: 1 }
+            - { name: trigpol, description: Hardware trigger polarity., bit_offset: 4, bit_size: 1, enum: dma::vals::Trigpol }
+            - { name: trigtype, description: "Hardware trigger type. With Level and trigburst = false, use hardware triggers only (no swtrig/settrig).", bit_offset: 5, bit_size: 1, enum: dma::vals::Trigtype }
+            - { name: trigburst, description: "A hardware trigger starts a burst of 2^burstpower transfers (edge), or transfers continue while the trigger is asserted (level). false: one transfer per trigger.", bit_offset: 6, bit_size: 1 }
+            - { name: burstpower, description: "Burst size 2^burstpower (0..=10, 1 to 1024 transfers): transfers per trigger with trigburst, and the address wrap size with srcburstwrap/dstburstwrap. The transfer count (xfercount + 1) must be a multiple of the burst size.", bit_offset: 8, bit_size: 4 }
+            - { name: srcburstwrap, description: "Source burst wrap: each burst reads the same source address range.", bit_offset: 14, bit_size: 1 }
+            - { name: dstburstwrap, description: "Destination burst wrap: each burst writes the same destination address range.", bit_offset: 15, bit_size: 1 }
+            - { name: chpriority, description: "Priority among pending channels: 0 = highest, 7 = lowest.", bit_offset: 16, bit_size: 3 }
+        enum/dma::vals::Trigpol:
+          description: Hardware trigger polarity.
+          bit_size: 1
+          variants:
+            - { name: ActiveLowFalling, value: 0, description: "Active low (level) or falling edge (edge)." }
+            - { name: ActiveHighRising, value: 1, description: "Active high (level) or rising edge (edge)." }
+        enum/dma::vals::Trigtype:
+          description: Hardware trigger type.
+          bit_size: 1
+          variants:
+            - { name: Edge, value: 0, description: "Edge triggered: a trigger starts the transfers configured for one trigger." }
+            - { name: Level, value: 1, description: "Level triggered: transfers continue while the trigger is asserted (pausing only after the current burst)." }
+        fieldset/dma::regs::Ctlstat:
+          description: Channel control and status.
+          fields:
+            - { name: validpending, description: "A setvalid is pending for this channel (consumed when the controller reaches a descriptor with cfgvalid = 0).", bit_offset: 0, bit_size: 1 }
+            - { name: trig, description: "The channel's trigger is set: transfers will be carried out. Cleared at the end of the transfer, or on reload when clrtrig = 1.", bit_offset: 2, bit_size: 1 }
+        fieldset/dma::regs::Xfercfg:
+          description: "Transfer configuration. Also the layout of the first word of a reload descriptor."
+          fields:
+            - { name: cfgvalid, description: "The descriptor is valid. false: the channel waits at this descriptor until setvalid.", bit_offset: 0, bit_size: 1 }
+            - { name: reload, description: "When this descriptor is exhausted, load the next one from the link address (ping-pong, linked lists).", bit_offset: 1, bit_size: 1 }
+            - { name: swtrig, description: "Set the channel's trigger at once when written (don't use with level triggering and trigburst = false).", bit_offset: 2, bit_size: 1 }
+            - { name: clrtrig, description: "Clear the trigger when this descriptor is exhausted. false: with reload, the next descriptor starts right away.", bit_offset: 3, bit_size: 1 }
+            - { name: setinta, description: "Set inta for this channel when this descriptor is exhausted.", bit_offset: 4, bit_size: 1 }
+            - { name: setintb, description: "Set intb for this channel when this descriptor is exhausted.", bit_offset: 5, bit_size: 1 }
+            - { name: width, description: "Transfer width (source reads and destination writes). Addresses must be aligned to it.", bit_offset: 8, bit_size: 2, enum: dma::vals::Width }
+            - { name: srcinc, description: "Source address increment per transfer. The descriptor holds the source end address: start + xfercount * increment.", bit_offset: 12, bit_size: 2, enum: dma::vals::Increment }
+            - { name: dstinc, description: "Destination address increment per transfer. The descriptor holds the destination end address: start + xfercount * increment.", bit_offset: 14, bit_size: 2, enum: dma::vals::Increment }
+            - { name: xfercount, description: "Number of transfers minus 1 (0..=0x3FF, 1 to 1024 transfers). Counts down while running and reads 0x3FF when all transfers are done (indistinguishable from 1024 left while a chain is still active).", bit_offset: 16, bit_size: 10 }
+        enum/dma::vals::Width:
+          description: Transfer width. 3 is reserved.
+          bit_size: 2
+          variants:
+            - { name: Bit8, value: 0, description: 8-bit transfers. }
+            - { name: Bit16, value: 1, description: "16-bit transfers (2-byte aligned addresses)." }
+            - { name: Bit32, value: 2, description: "32-bit transfers (4-byte aligned addresses)." }
+        enum/dma::vals::Increment:
+          description: Address increment per transfer.
+          bit_size: 2
+          variants:
+            - { name: NoIncrement, value: 0, description: "No increment (peripheral data register)." }
+            - { name: WidthX1, value: 1, description: "1 x width (memory buffer)." }
+            - { name: WidthX2, value: 2, description: "2 x width." }
+            - { name: WidthX4, value: 3, description: "4 x width." }
+  - !DeleteFieldsets { from: "dma::regs::Srambase" }
+  - !DeleteEnums { from: "dma::vals::(Srcinc|Dstinc)" }
+  # ===========================================================================
   # Generic: flag-like one-bit enums become bools (value 0 = "not X", 1 = "X", incl. inverted names like
   # sadisable/Enabled-Disabled where the field name already says what true means). Enums whose two values are both
   # real choices stay (Low/High, Master/Slave, edges, Or/And, Input/Output, Analog/Digital, ...), and so do those
