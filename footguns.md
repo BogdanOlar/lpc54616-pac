@@ -25,8 +25,8 @@ Safe pattern: `write()` with only the bits to clear.
 | `can::ndat(n)` | Unread dedicated Rx buffers are never read. | warned |
 | `syscon::sysrststat` | Other reset-cause flags are lost. | warned |
 | `syscon::bodctrl` | Mixed: configuration plus two W1C flags, `bodrststat` and `bodintstat`. Changing a BOD level with `modify()` clears a pending BOD flag, unless the closure sets both to `false`. | warned |
-| `usbhsd::devcmdstat` | Mixed: configuration plus four W1C flags, `setup`, `dcon_c`, `dsus_c` and `dres_c`. A `modify()` that sets `dcon` clears a pending bus reset or SETUP flag unless the closure sets all four to `false` (the SDK masks them the same way). lpc55-hal gets this wrong: its svd2rust `modify()` writes them back, so `set_address` or clearing `dres_c` also clears a pending `setup`. | warned |
-| `usbhsd::intstat` | Lost endpoint, frame or device interrupts. | warned |
+| `usbhsd::devcmdstat`, `usb0::devcmdstat` | Mixed: configuration plus four W1C flags, `setup`, `dcon_c`, `dsus_c` and `dres_c`. A `modify()` that sets `dcon` clears a pending bus reset or SETUP flag unless the closure sets all four to `false` (the SDK masks them the same way). lpc55-hal gets this wrong: its svd2rust `modify()` writes them back, so `set_address` or clearing `dres_c` also clears a pending `setup`. | warned |
+| `usbhsd::intstat`, `usb0::intstat` | Lost endpoint, frame or device interrupts. | warned |
 | `ctimer::ir` | Lost match or capture interrupts (and, for MR0/MR1, their DMA requests). | warned |
 | `mrt::irq_flag` | Lost interrupts of other channels. | warned |
 | `mrt::channel(n).stat` | `intflag` and `inuse` are both W1C; `modify()` clears a pending interrupt or releases the channel. (The SDK's `MRT_ReleaseChannel` writes `~INTFLAG` instead of masking: harmless, but don't copy it.) | warned |
@@ -45,8 +45,8 @@ Safe pattern: `write()` with only the bits to request.
 |---|---|---|
 | `can::txbar` | If preempted while a frame finishes, that buffer is sent twice. | warned |
 | `can::txbcr` | If the buffer was refilled and added in between, the new frame is cancelled. | warned |
-| `usbhsd::epskip` | The hardware clears the bit when the skip is done. A `modify()` that reads a pending skip writes it back and can skip the next buffer too. UM10912 doesn't say whether writing 0 cancels a pending skip. | warned |
-| `usbhsd::intsetstat` | Reads return INTSTAT, so `modify()` sets again every flag pending at its read, including one an ISR cleared in between. | warned |
+| `usbhsd::epskip`, `usb0::epskip` | The hardware clears the bit when the skip is done. A `modify()` that reads a pending skip writes it back and can skip the next buffer too. UM10912 doesn't say whether writing 0 cancels a pending skip. | warned |
+| `usbhsd::intsetstat`, `usb0::intsetstat` | Reads return INTSTAT, so `modify()` sets again every flag pending at its read, including one an ISR cleared in between. | warned |
 | `usart::intenset`, `usart::fifointenset` | Reads return the enables, so `modify()` re-enables anything another context just disabled through the CLR register. | noted |
 | `gpio::set(p)` | Reads return the output bits, so `modify()` sets again every output that was high at its read, undoing a `clr()` from another context in between. | warned |
 | `dma::enableset`, `dma::intenset` | Reads return the enables, so `modify()` re-enables every channel (or interrupt) another context disabled through `enableclr`/`intenclr` in between. | warned |
@@ -72,7 +72,7 @@ Safe pattern: `modify()`, or the SET/CLR registers.
 | `mrt::channel(n).intval` | Every write acts: a non-zero `ivalue` starts an idle channel, `load` (write-only, reads 0) reloads at once. `modify()` writes the old interval back and restarts an idle channel; use `write()`. | warned |
 | `syscon::pdruncfg0/1` | UM10912: never write them, because reserved bits must keep their reset values. Use `pdruncfgsetN` (power down) and `pdruncfgclrN` (power up). | enforced (read-only in the PAC, although the hardware accepts writes) |
 | `fmc::fctr`, `fmc::fbwst` | Reserved bits are non-zero and must keep their value (board: FCTR `0x0002_0005`, FBWST `0x0000_C005`, the reset values). `write()` zeroes them. | warned |
-| `usbhsd::devcmdstat` | Writing `dsus = 0` while suspended signals remote wake-up (`lpm_sus = 0` likewise in LPM suspend), so a `write()` wakes the host, even one it didn't allow to. | warned |
+| `usbhsd::devcmdstat`, `usb0::devcmdstat` | Writing `dsus = 0` while suspended signals remote wake-up (`lpm_sus = 0` likewise in LPM suspend), so a `write()` wakes the host, even one it didn't allow to. | warned |
 | `dma::channel(n).xfercfg` | `xfercount` counts down live and reads `0x3FF` when done: a `modify()` (e.g. to set `cfgvalid`, as the SDK's `DMA_SetChannelConfigValid` does) writes the live count back; after completion that is `0x3FF` = 1024 transfers. Write the whole configuration while the channel isn't active. | warned |
 
 ## 5. Shared registers: `modify()` races
@@ -83,8 +83,8 @@ Another context's change between the read and the write is lost. Safe pattern: t
 | Register | PAC |
 |---|---|
 | `syscon::ahbclkctrlN`, `presetctrlN`, `starterN` | noted |
-| `usbhsd::devcmdstat` (`dsus`: a `modify()` that reads 0 and writes 0 after the device suspended signals remote wake-up; no way around it, the SDK has the same race) | warned |
-| `usbhsd::epinuse` (the hardware toggles the bits of double-buffered endpoints) | noted |
+| `usbhsd::devcmdstat`, `usb0::devcmdstat` (`dsus`: a `modify()` that reads 0 and writes 0 after the device suspended signals remote wake-up; no way around it, the SDK has the same race) | warned |
+| `usbhsd::epinuse`, `usb0::epinuse` (the hardware toggles the bits of double-buffered endpoints) | noted |
 | `gpio::dir(p)` (use `dirset`/`dirclr`; they work for all 32 bits despite UM10912, see below) | warned |
 | `pint::ienr`, `pint::ienf` (use `sienr`/`cienr`, `sienf`/`cienf`) | warned |
 
@@ -109,7 +109,7 @@ Writes do nothing, so a "clear" or "set" silently has no effect.
 | `can::` `txbrp`, `txbto`, `txbcf`, `txfqs`, `rxf0s` (per Bosch) | enforced |
 | `syscon::` `usb0clkstat`, `usb1clkstat`, `syspllstat`, `usbpllstat`, `audpllstat` (per UM10912) | enforced |
 | `usart::fifowr` (write-only per UM10912) | enforced |
-| `usbhsd::eptoggle` (per UM10912 and the SDK) | enforced |
+| `usbhsd::eptoggle`, `usb0::eptoggle` (per UM10912 and the SDK) | enforced |
 
 ## 8. Values the SVD and SDK offer that the hardware doesn't support
 
@@ -151,8 +151,8 @@ Writes do nothing, so a "clear" or "set" silently has no effect.
 | `ctimer::mr(n)` (time driver) | A match fires only when TC *equals* `mr(n)`: an alarm written after TC has passed it fires one wrap (2^32 ticks) later. Write `mr(n)`, then re-read `tc` and handle the alarm yourself if it is already due. TC wraps silently: catch the wrap (or half-wraps) with another match channel. |
 | CTIMER clocks and resets | CTIMER0/1/2 are in AHBCLKCTRL1/PRESETCTRL1 (bits 26, 27, 22); CTIMER3/4 in ASYNCAPBCLKCTRL/ASYNCPRESETCTRL (bits 13, 14), behind the async APB bridge. UM10912 17.3 gets the reset registers wrong (it puts CTIMER0/1 in ASYNCPRESETCTRL); the SDK has them as above. |
 | `ctimer::` DMA | An MR0/MR1 DMA request may already be pending before the first match: clear it by writing 1 to `ir.mrint(n)` before enabling the DMA channel. |
-| `usbhsd::devcmdstat.setup` | Clear it only after clearing Active and Stall of EP0 OUT and EP0 IN in the endpoint list (UM10912 fig. 174); while it is set, all IN and OUT tokens are NAKed. |
-| `usbhsd::devcmdstat.dev_addr` | For SET_ADDRESS, write it before completing the status stage. |
+| `usbhsd::devcmdstat.setup`, `usb0::devcmdstat.setup` | Clear it only after clearing Active and Stall of EP0 OUT and EP0 IN in the endpoint list (UM10912 fig. 174); while it is set, all IN and OUT tokens are NAKed. |
+| `usbhsd::devcmdstat.dev_addr`, `usb0::devcmdstat.dev_addr` | For SET_ADDRESS, write it before completing the status stage. |
 | USB1 endpoint list (RAM) | Not registers, HAL only: don't change a word while its Active bit is set (use `epskip`); EP0's Active isn't cleared by the hardware; after a bus reset set the Disabled bit of every endpoint. |
 | USB1 endpoint list (RAM) | lpc55-hal saw an IN endpoint's `ep_int` set while its Active bit was still 1 ("WHYY is this sometimes still active?"): check Active before treating an IN interrupt as completion. |
 | `pint::pmsrc`, `pint::pmcfg` | Any write (a `modify()` of a single slice included) erases the sticky edge history of **all** slices; so does clearing both `pmctrl.sel_pmatch` and `ena_rxev`. Configure both before setting `pmctrl`, or spurious interrupts can fire. |

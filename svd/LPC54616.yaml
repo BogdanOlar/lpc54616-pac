@@ -1412,6 +1412,143 @@ transforms:
           fieldset: usbhsd::regs::Intsetstat
         - { name: eptoggle, description: Endpoint data toggle., byte_offset: 0x34, access: Read, fieldset: usbhsd::regs::Eptoggle }
   # ===========================================================================
+  # USB0 (full-speed device, UM10912 chapter 37): the same IP as USBHSD, with 10 physical endpoints (5 logical, SDK
+  # FSL_FEATURE_USB_EP_NUM = 5) and no HS fields (force_vbus, speed, phy_test_mode). Rewritten with USBHSD's field names
+  # and per-endpoint field arrays (n = 2 * endpoint + IN, all starting at bit 0), so a HAL can treat both alike.
+  # EPLISTSTART is one 24-bit ep_list (any 256-byte aligned address, as lpc55-pac has it); DATABUFSTART selects a 4 MB
+  # page. ErrCode is a copy of USBHSD's.
+  # Board write test (3 Dec 2026, USB0D clock enabled, dev_en/dcon 0, PHY powered down; restored): INFO = 0x0105_0000,
+  # i.e. major revision 1, minor 5 (UM10912's reset value 0x0501_0000 has them swapped); INFO.err_code is writable;
+  # EPLISTSTART 31:8, DATABUFSTART 31:22 and EPBUFCFG 9:2 as in UM10912. An undocumented word at 0x30 reads 0xE8: left out.
+  - !Add
+      ir:
+        block/usb0::Usb0:
+          description: USB0 full-speed device controller.
+          items:
+            - name: devcmdstat
+              description: "Device command/status.<br><br>**WARNING:** setup, dcon_c, dsus_c and dres_c are write-1-to-clear: in `modify()`, set them to false unless they are to be cleared. Writing dsus = 0 while suspended signals remote wake-up, so a `write()` (which starts from 0) can wake the host, and so can a `modify()` if the device suspends between its read and its write."
+              byte_offset: 0x00
+              fieldset: usb0::regs::Devcmdstat
+            - { name: info, description: "Info: frame number, last error and revision.", byte_offset: 0x04, fieldset: usb0::regs::Info }
+            - { name: epliststart, description: Endpoint command/status list start address., byte_offset: 0x08, fieldset: usb0::regs::Epliststart }
+            - { name: databufstart, description: Data buffer start address., byte_offset: 0x0c, fieldset: usb0::regs::Databufstart }
+            - { name: lpm, description: Link Power Management., byte_offset: 0x10, fieldset: usb0::regs::Lpm }
+            - name: epskip
+              description: "Endpoint skip.<br><br>**WARNING:** Write 1 to request a skip; the hardware clears the bit when done. Use `write()` with only the endpoints to skip: a `modify()` that reads a pending skip writes it back and can skip the endpoint's next buffer too."
+              byte_offset: 0x14
+              fieldset: usb0::regs::Epskip
+            - name: epinuse
+              description: "Endpoint buffer in use. The hardware toggles the bits of double-buffered endpoints: change a bit only while the endpoint has no active buffer."
+              byte_offset: 0x18
+              fieldset: usb0::regs::Epinuse
+            - { name: epbufcfg, description: Endpoint buffer configuration., byte_offset: 0x1c, fieldset: usb0::regs::Epbufcfg }
+            - name: intstat
+              description: "Interrupt status.<br><br>**WARNING:** Write 1 to clear, 0 has no effect: use `write()`, never `modify()`, which would also clear every other pending flag."
+              byte_offset: 0x20
+              fieldset: usb0::regs::Intstat
+            - { name: inten, description: Interrupt enable., byte_offset: 0x24, fieldset: usb0::regs::Inten }
+            - name: intsetstat
+              description: "Set interrupt status.<br><br>**WARNING:** Write 1 to set, 0 has no effect, and reads return INTSTAT: use `write()`. A `modify()` sets again every flag that was pending at its read, including one cleared in between."
+              byte_offset: 0x28
+              fieldset: usb0::regs::Intsetstat
+            - { name: eptoggle, description: Endpoint data toggle., byte_offset: 0x34, access: Read, fieldset: usb0::regs::Eptoggle }
+        fieldset/usb0::regs::Devcmdstat:
+          description: Device command/status.
+          fields:
+            - { name: dev_addr, description: "USB device address. A bus reset sets it to 0. For SET_ADDRESS, write it before completing the status stage.", bit_offset: 0, bit_size: 7 }
+            - { name: dev_en, description: "Device enable: respond to packets for dev_addr.", bit_offset: 7, bit_size: 1 }
+            - { name: setup, description: "SETUP token received. While set, the hardware NAKs all IN and OUT tokens. Write 1 to clear, only after clearing Active and Stall of EP0 OUT and IN in the endpoint list.", bit_offset: 8, bit_size: 1 }
+            - { name: force_needclk, description: "Keep USB0_NEEDCLK at 1: the clock isn't stopped in suspend.", bit_offset: 9, bit_size: 1 }
+            - { name: lpm_sup, description: "LPM (Link Power Management) supported. Set at reset.", bit_offset: 11, bit_size: 1 }
+            - { name: intonnak_ao, description: "Interrupt and bulk OUT endpoints also interrupt on NAKed packets, not only on ACKed ones.", bit_offset: 12, bit_size: 1 }
+            - { name: intonnak_ai, description: "Interrupt and bulk IN endpoints also interrupt on NAKed packets, not only on ACKed ones.", bit_offset: 13, bit_size: 1 }
+            - { name: intonnak_co, description: "Control OUT endpoint also interrupts on NAKed packets, not only on ACKed ones.", bit_offset: 14, bit_size: 1 }
+            - { name: intonnak_ci, description: "Control IN endpoint also interrupts on NAKed packets, not only on ACKed ones.", bit_offset: 15, bit_size: 1 }
+            - { name: dcon, description: "Connect: the internal 1.5 kOhm D+ pull-up is on while this and vbus_debounced are set.", bit_offset: 16, bit_size: 1 }
+            - { name: dsus, description: "Suspended: set by the hardware after 3 ms without bus activity, cleared on any activity. Writing 0 while suspended and connected signals remote wake-up; writing 1 has no effect.", bit_offset: 17, bit_size: 1 }
+            - { name: lpm_sus, description: "LPM suspended: set after the device acknowledged an LPM request. Writing 0 signals remote wake-up (allowed only when lpm_rewp is set).", bit_offset: 19, bit_size: 1 }
+            - { name: lpm_rewp, description: "LPM remote wake-up enabled by the host. Read-only.", bit_offset: 20, bit_size: 1 }
+            - { name: dcon_c, description: "Connect change: the pull-up was disconnected because VBUS went away. Write 1 to clear.", bit_offset: 24, bit_size: 1 }
+            - { name: dsus_c, description: "Suspend change: dsus toggled (suspend, disconnect or resume). Write 1 to clear.", bit_offset: 25, bit_size: 1 }
+            - { name: dres_c, description: "Reset change: a bus reset was received; the device is back in the default state (address 0, unconfigured). Write 1 to clear.", bit_offset: 26, bit_size: 1 }
+            - { name: vbus_debounced, description: "VBUS present (USB0_VBUS pin, driven HIGH internally when its IOCON function isn't selected). Rises at once, falls after VBUS has been low for 3 ms. Read-only.", bit_offset: 28, bit_size: 1 }
+        fieldset/usb0::regs::Info:
+          description: Frame number, last error and controller revision.
+          fields:
+            - { name: frame_nr, description: "Frame number of the last SOF received (if the SOF had a CRC error, the corrupted number). Read-only.", bit_offset: 0, bit_size: 11 }
+            - { name: err_code, description: "Last error. Writable (board test), as UM10912 says.", bit_offset: 11, bit_size: 4, enum: usb0::vals::ErrCode }
+            - { name: minrev, description: "Minor revision: 5 on the board (UM10912: 1). Read-only.", bit_offset: 16, bit_size: 8 }
+            - { name: majrev, description: "Major revision: 1 on the board (UM10912: 5). Read-only.", bit_offset: 24, bit_size: 8 }
+        enum/usb0::vals::ErrCode:
+          description: Error code.
+          bit_size: 4
+          variants:
+            - { name: NoError, value: 0, description: No error. }
+            - { name: PidEncoding, value: 1, description: PID encoding error. }
+            - { name: PidUnknown, value: 2, description: Unknown PID. }
+            - { name: UnexpectedPacket, value: 3, description: Unexpected packet. }
+            - { name: TokenCrc, value: 4, description: Token CRC error. }
+            - { name: DataCrc, value: 5, description: Data CRC error. }
+            - { name: Timeout, value: 6, description: Time-out. }
+            - { name: Babble, value: 7, description: Babble. }
+            - { name: TruncatedEop, value: 8, description: Truncated EOP. }
+            - { name: Nak, value: 9, description: NAK sent or received. }
+            - { name: SentStall, value: 10, description: STALL sent. }
+            - { name: Overrun, value: 11, description: Overrun. }
+            - { name: SentEmptyPacket, value: 12, description: Empty packet sent. }
+            - { name: Bitstuff, value: 13, description: Bit stuffing error. }
+            - { name: Sync, value: 14, description: Sync error. }
+            - { name: WrongDataToggle, value: 15, description: Wrong data toggle. }
+        fieldset/usb0::regs::Epliststart:
+          description: "Address of the endpoint command/status list, 256-byte aligned."
+          fields:
+            - { name: ep_list, description: Address bits 31:8., bit_offset: 8, bit_size: 24 }
+        fieldset/usb0::regs::Databufstart:
+          description: "Base of the 4 MB page holding the endpoint data buffers. The buffer addresses in the endpoint list hold address bits 21:6 relative to it."
+          fields:
+            - { name: da_buf, description: Address bits 31:22., bit_offset: 22, bit_size: 10 }
+        fieldset/usb0::regs::Lpm:
+          description: Link Power Management.
+          fields:
+            - { name: hird_hw, description: "HIRD (Host Initiated Resume Duration) of the last LPM token received. Read-only.", bit_offset: 0, bit_size: 4 }
+            - { name: hird_sw, description: "Time the device needs to come out of LPM suspend after a host-initiated resume.", bit_offset: 4, bit_size: 4 }
+            - { name: data_pending, description: "While set (and DEVCMDSTAT.lpm_sup), LPM tokens get NYET instead of ACK. Set it while data is pending.", bit_offset: 8, bit_size: 1 }
+        fieldset/usb0::regs::Epskip:
+          description: "Endpoint skip, one bit per physical endpoint n (2 * endpoint, +1 for IN)."
+          fields:
+            - { name: skip, description: "Write 1 to deactivate the endpoint's active buffer and give it back to software. The hardware clears the bit when done (but leaves EPINUSE alone) and raises the endpoint interrupt. With double buffering, only the buffer selected by EPINUSE is deactivated.", bit_offset: 0, bit_size: 1, array: { len: 10, stride: 1 } }
+        fieldset/usb0::regs::Epinuse:
+          description: "Buffer in use, one bit per physical endpoint n (2 * endpoint, +1 for IN). n = 0 and 1 (EP0) are fixed to 0."
+          fields:
+            - { name: buf, description: "Buffer the hardware uses: false = buffer 0, true = buffer 1.", bit_offset: 0, bit_size: 1, array: { len: 10, stride: 1 } }
+        fieldset/usb0::regs::Epbufcfg:
+          description: "Buffer configuration, one bit per physical endpoint n (2 * endpoint, +1 for IN). n = 0 and 1 (EP0) are fixed to 0 (single buffered)."
+          fields:
+            - { name: buf_sb, description: "Double buffering: false = single buffer, true = double buffer. When double buffered, the hardware toggles EPINUSE.buf(n) each time it clears a buffer's Active bit.", bit_offset: 0, bit_size: 1, array: { len: 10, stride: 1 } }
+        fieldset/usb0::regs::Intstat:
+          description: "Interrupt status. ep_int(n) is per physical endpoint n (2 * endpoint, +1 for IN)."
+          fields:
+            - { name: ep_int, description: "Endpoint interrupt: the hardware cleared the buffer's Active bit (NBytes reached 0, a short packet or a skip), or, for EP0 OUT, a SETUP packet arrived. With the matching DEVCMDSTAT.intonnak_* bit, also on NAK.", bit_offset: 0, bit_size: 1, array: { len: 10, stride: 1 } }
+            - { name: frame_int, description: "Frame interrupt: set every millisecond while vbus_debounced and dcon are set (for isochronous endpoints).", bit_offset: 30, bit_size: 1 }
+            - { name: dev_int, description: "Device status interrupt: one of DEVCMDSTAT's change bits (dcon_c, dsus_c, dres_c) is set.", bit_offset: 31, bit_size: 1 }
+        fieldset/usb0::regs::Inten:
+          description: "Interrupt enable, same layout as INTSTAT."
+          fields:
+            - { name: ep_int_en, description: Endpoint interrupt enable., bit_offset: 0, bit_size: 1, array: { len: 10, stride: 1 } }
+            - { name: frame_int_en, description: Frame interrupt enable., bit_offset: 30, bit_size: 1 }
+            - { name: dev_int_en, description: Device status interrupt enable., bit_offset: 31, bit_size: 1 }
+        fieldset/usb0::regs::Intsetstat:
+          description: "Set interrupt status, same layout as INTSTAT. Write 1 to set a flag; reads return INTSTAT."
+          fields:
+            - { name: ep_set_int, description: Set the endpoint interrupt flag., bit_offset: 0, bit_size: 1, array: { len: 10, stride: 1 } }
+            - { name: frame_set_int, description: Set the frame interrupt flag., bit_offset: 30, bit_size: 1 }
+            - { name: dev_set_int, description: Set the device status interrupt flag., bit_offset: 31, bit_size: 1 }
+        fieldset/usb0::regs::Eptoggle:
+          description: "Current data toggle, one bit per physical endpoint n (2 * endpoint, +1 for IN). Set it through the TR/TV bits of the endpoint list."
+          fields:
+            - { name: toggle, description: Data toggle (false = DATA0, true = DATA1)., bit_offset: 0, bit_size: 1, array: { len: 10, stride: 1 } }
+  - !DeleteEnums { from: "usb0::vals::LpmSup" }
+  # ===========================================================================
   # PINT (UM10912 chapter 12), GINT (chapter 14), INPUTMUX (chapter 11)
   # ===========================================================================
   # PINT: every pin interrupt register has one bit per interrupt n = 0..7 (the pin chosen by inputmux.pintsel(n)):

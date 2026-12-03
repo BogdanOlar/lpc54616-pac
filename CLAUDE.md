@@ -94,7 +94,7 @@ ETM, which `cortex-m` provides); `DeleteFieldsets useless`; and `CleanDescriptio
 
 **IR counts:** 48 blocks, 766 fieldsets, 1694 enums. About 132k lines of Rust. After CAN/SYSCON/IOCON (3 Dec):
 49 blocks, 561 fieldsets, 373 enums, about 62k lines. After PINT/GINT/INPUTMUX (3 Dec): 46 blocks, 544 fieldsets,
-160 enums. After DMA: 553 fieldsets, 159 enums.
+160 enums. After DMA/USB0: 553 fieldsets, 158 enums.
 
 **Where the bulk is:**
 - **IOCON:** 192 registers (`pio00` … `pio531`), 192 fieldsets, **1334 enums**. That's 79 % of all enums and the
@@ -154,8 +154,7 @@ ETM, which `cortex-m` provides); `DeleteFieldsets useless`; and `CleanDescriptio
    ULPIDEBUG (0x3C, SVD only) deleted; WARNINGs on `devcmdstat`, `intstat`, `epskip`, `intsetstat`. Cross-checked
    against lpc55-pac (LPC55S69 SVD: same layout, no ULPIDEBUG, EPTOGGLE and LPM_REWP read-only, no FORCE_VBUS but
    a FORCE_FS at bit 21 the LPC546 UM doesn't have) and lpc55-hal (uses only DEVCMDSTAT/INTSTAT/INTEN/EPLISTSTART/
-   DATABUFSTART; single buffering only). USB0 (FS device, same IP) is in item 6: lpc55-pac widens EPLISTSTART to
-   one 24-bit `ep_list` for it, and lpc55-hal says FS also has 1 + 5 endpoints despite the UM.
+   DATABUFSTART; single buffering only). USB0 (FS device, same IP): done, see item 6.
 5. **GPIO:** done: flat `b(n)`/`w(n)`, n = port*32 + pin (as `iocon.pin(n)`); port registers `dir`…`dirnot`
    stay per-port `u32` masks. WARNINGs on `pin`/`mpin` (read = levels), `set` (read = outputs), `dir` (races),
    no WARNING on `dirset/dirclr/dirnot`: UM and SDK say bits 31:29 are reserved, but the board set and cleared bit 30
@@ -193,7 +192,13 @@ ETM, which `cortex-m` provides); `DeleteFieldsets useless`; and `CleanDescriptio
    one `Increment`. WARNINGs on `enableset`/`intenset` (reads return enables), `errint`/`inta`/`intb` (W1C), `xfercfg`
    (live `xfercount`). The user chose this over nxp-pac names (embassy-nxp's LPC55 DMA driver, same IP, uses
    `enableset0().set_ena(1 << ch)`); its `src/dma/lpc55.rs` and `src/pint.rs` are still good HAL references.
-6. Everything else (ENET, EMC, SDIF, SCT0, DMIC, SPIFI, SMARTCARD, USB0/USBFSH/USBHSH, ADC): generic duplicate
+   **USB0** (FS device): done (UM10912 ch. 37), rewritten with USBHSD's field names and arrays (10 physical endpoints,
+   no force_vbus/speed/phy_test_mode), `epliststart.ep_list` 24 bits, `databufstart.da_buf` 31:22, own copy of `ErrCode`,
+   same WARNINGs as USBHSD. Board write test (USB0D clock on briefly, restored): INFO = 0x0105_0000 (major 1, minor 5;
+   UM10912 says 0x0501_0000), `err_code` writable so `info` stays RW, field widths as in UM10912, undocumented word at
+   0x30 = 0xE8 (left out). USBHSD's `info` is read-only in the PAC (UM10912 overview: RO) though its `err_code` is
+   also listed R/W: untested, USB1 is Zephyr's live link.
+6. Everything else (ENET, EMC, SDIF, SCT0, DMIC, SPIFI, SMARTCARD, USBFSH/USBHSH, ADC): generic duplicate
    merging (`FindDuplicateEnums` / `FindDuplicateFieldsets` help find candidates), then field arrays where obvious.
 7. Generic passes:
    - ~~Flag-like one-bit enums → bools~~ (done: 63 `!DeleteEnumsWithVariants` patterns, one per variant pair, before
