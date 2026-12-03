@@ -1,8 +1,8 @@
 #[doc = "DMA Channelx Control."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
-pub struct DmaCHxCtrl(pub u32);
-impl DmaCHxCtrl {
+pub struct DmaChCtrl(pub u32);
+impl DmaChCtrl {
     #[doc = "8xPBL mode When this bit is set, the PBL value programmed in Bits\\[21:16\\] in DMA Channel Transmit Control Table 780 is multiplied eight times."]
     #[must_use]
     #[inline(always)]
@@ -28,26 +28,26 @@ impl DmaCHxCtrl {
         self.0 = (self.0 & !(0x07 << 18usize)) | (((val as u32) & 0x07) << 18usize);
     }
 }
-impl Default for DmaCHxCtrl {
+impl Default for DmaChCtrl {
     #[inline(always)]
-    fn default() -> DmaCHxCtrl {
-        DmaCHxCtrl(0)
+    fn default() -> DmaChCtrl {
+        DmaChCtrl(0)
     }
 }
-impl core::fmt::Debug for DmaCHxCtrl {
+impl core::fmt::Debug for DmaChCtrl {
     fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("DmaCHxCtrl")
+        f.debug_struct("DmaChCtrl")
             .field("pb_lx8", &self.pb_lx8())
             .field("dsl", &self.dsl())
             .finish()
     }
 }
 #[cfg(feature = "defmt")]
-impl defmt::Format for DmaCHxCtrl {
+impl defmt::Format for DmaChCtrl {
     fn format(&self, f: defmt::Formatter) {
         defmt::write!(
             f,
-            "DmaCHxCtrl {{ pb_lx8: {=bool:?}, dsl: {=u8:?} }}",
+            "DmaChCtrl {{ pb_lx8: {=bool:?}, dsl: {=u8:?} }}",
             self.pb_lx8(),
             self.dsl()
         )
@@ -56,8 +56,8 @@ impl defmt::Format for DmaCHxCtrl {
 #[doc = "Channelx Interrupt Enable."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
-pub struct DmaCHxIntEn(pub u32);
-impl DmaCHxIntEn {
+pub struct DmaChIntEn(pub u32);
+impl DmaChIntEn {
     #[doc = "Transmit interrupt enable When this bit is set with Normal Interrupt Summary Enable (bit 16 in this register), Transmit Interrupt is enabled."]
     #[must_use]
     #[inline(always)]
@@ -203,15 +203,15 @@ impl DmaCHxIntEn {
         self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
     }
 }
-impl Default for DmaCHxIntEn {
+impl Default for DmaChIntEn {
     #[inline(always)]
-    fn default() -> DmaCHxIntEn {
-        DmaCHxIntEn(0)
+    fn default() -> DmaChIntEn {
+        DmaChIntEn(0)
     }
 }
-impl core::fmt::Debug for DmaCHxIntEn {
+impl core::fmt::Debug for DmaChIntEn {
     fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("DmaCHxIntEn")
+        f.debug_struct("DmaChIntEn")
             .field("tie", &self.tie())
             .field("tse", &self.tse())
             .field("tbue", &self.tbue())
@@ -228,16 +228,16 @@ impl core::fmt::Debug for DmaCHxIntEn {
     }
 }
 #[cfg(feature = "defmt")]
-impl defmt::Format for DmaCHxIntEn {
+impl defmt::Format for DmaChIntEn {
     fn format(&self, f: defmt::Formatter) {
-        defmt :: write ! (f , "DmaCHxIntEn {{ tie: {=bool:?}, tse: {=bool:?}, tbue: {=bool:?}, rie: {=bool:?}, rbue: {=bool:?}, rse: {=bool:?}, rwte: {=bool:?}, etie: {=bool:?}, erie: {=bool:?}, fbee: {=bool:?}, aie: {=bool:?}, nie: {=bool:?} }}" , self . tie () , self . tse () , self . tbue () , self . rie () , self . rbue () , self . rse () , self . rwte () , self . etie () , self . erie () , self . fbee () , self . aie () , self . nie ())
+        defmt :: write ! (f , "DmaChIntEn {{ tie: {=bool:?}, tse: {=bool:?}, tbue: {=bool:?}, rie: {=bool:?}, rbue: {=bool:?}, rse: {=bool:?}, rwte: {=bool:?}, etie: {=bool:?}, erie: {=bool:?}, fbee: {=bool:?}, aie: {=bool:?}, nie: {=bool:?} }}" , self . tie () , self . tse () , self . tbue () , self . rie () , self . rbue () , self . rse () , self . rwte () , self . etie () , self . erie () , self . fbee () , self . aie () , self . nie ())
     }
 }
 #[doc = "DMA Channelx Receive Control."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
-pub struct DmaCHxRxCtrl(pub u32);
-impl DmaCHxRxCtrl {
+pub struct DmaChRxCtrl(pub u32);
+impl DmaChRxCtrl {
     #[doc = "Start or Stop Receive When this bit is set, the DMA tries to acquire the from the receive list and processes the incoming packets."]
     #[must_use]
     #[inline(always)]
@@ -287,15 +287,15 @@ impl DmaCHxRxCtrl {
         self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
     }
 }
-impl Default for DmaCHxRxCtrl {
+impl Default for DmaChRxCtrl {
     #[inline(always)]
-    fn default() -> DmaCHxRxCtrl {
-        DmaCHxRxCtrl(0)
+    fn default() -> DmaChRxCtrl {
+        DmaChRxCtrl(0)
     }
 }
-impl core::fmt::Debug for DmaCHxRxCtrl {
+impl core::fmt::Debug for DmaChRxCtrl {
     fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("DmaCHxRxCtrl")
+        f.debug_struct("DmaChRxCtrl")
             .field("sr", &self.sr())
             .field("rbsz", &self.rbsz())
             .field("rx_pbl", &self.rx_pbl())
@@ -304,11 +304,11 @@ impl core::fmt::Debug for DmaCHxRxCtrl {
     }
 }
 #[cfg(feature = "defmt")]
-impl defmt::Format for DmaCHxRxCtrl {
+impl defmt::Format for DmaChRxCtrl {
     fn format(&self, f: defmt::Formatter) {
         defmt::write!(
             f,
-            "DmaCHxRxCtrl {{ sr: {=bool:?}, rbsz: {=u16:?}, rx_pbl: {=u8:?}, rpf: {=bool:?} }}",
+            "DmaChRxCtrl {{ sr: {=bool:?}, rbsz: {=u16:?}, rx_pbl: {=u8:?}, rpf: {=bool:?} }}",
             self.sr(),
             self.rbsz(),
             self.rx_pbl(),
@@ -319,8 +319,8 @@ impl defmt::Format for DmaCHxRxCtrl {
 #[doc = "Receive Interrupt Watchdog Timer."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
-pub struct DmaCHxRxIntWdtimer(pub u32);
-impl DmaCHxRxIntWdtimer {
+pub struct DmaChRxIntWdtimer(pub u32);
+impl DmaChRxIntWdtimer {
     #[doc = "Receive Interrupt Watchdog Timer Count Indicates the number of system clock cycles multiplied by 256 for which the watchdog timer is set."]
     #[must_use]
     #[inline(always)]
@@ -334,30 +334,30 @@ impl DmaCHxRxIntWdtimer {
         self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
     }
 }
-impl Default for DmaCHxRxIntWdtimer {
+impl Default for DmaChRxIntWdtimer {
     #[inline(always)]
-    fn default() -> DmaCHxRxIntWdtimer {
-        DmaCHxRxIntWdtimer(0)
+    fn default() -> DmaChRxIntWdtimer {
+        DmaChRxIntWdtimer(0)
     }
 }
-impl core::fmt::Debug for DmaCHxRxIntWdtimer {
+impl core::fmt::Debug for DmaChRxIntWdtimer {
     fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("DmaCHxRxIntWdtimer")
+        f.debug_struct("DmaChRxIntWdtimer")
             .field("riwt", &self.riwt())
             .finish()
     }
 }
 #[cfg(feature = "defmt")]
-impl defmt::Format for DmaCHxRxIntWdtimer {
+impl defmt::Format for DmaChRxIntWdtimer {
     fn format(&self, f: defmt::Formatter) {
-        defmt::write!(f, "DmaCHxRxIntWdtimer {{ riwt: {=u8:?} }}", self.riwt())
+        defmt::write!(f, "DmaChRxIntWdtimer {{ riwt: {=u8:?} }}", self.riwt())
     }
 }
 #[doc = "no description available."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
-pub struct DmaCHxRxdescListAddr(pub u32);
-impl DmaCHxRxdescListAddr {
+pub struct DmaChRxdescListAddr(pub u32);
+impl DmaChRxdescListAddr {
     #[doc = "Start of receive list This field contains the base address of the First in the Receive list."]
     #[must_use]
     #[inline(always)]
@@ -371,30 +371,30 @@ impl DmaCHxRxdescListAddr {
         self.0 = (self.0 & !(0x3fff_ffff << 2usize)) | (((val as u32) & 0x3fff_ffff) << 2usize);
     }
 }
-impl Default for DmaCHxRxdescListAddr {
+impl Default for DmaChRxdescListAddr {
     #[inline(always)]
-    fn default() -> DmaCHxRxdescListAddr {
-        DmaCHxRxdescListAddr(0)
+    fn default() -> DmaChRxdescListAddr {
+        DmaChRxdescListAddr(0)
     }
 }
-impl core::fmt::Debug for DmaCHxRxdescListAddr {
+impl core::fmt::Debug for DmaChRxdescListAddr {
     fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("DmaCHxRxdescListAddr")
+        f.debug_struct("DmaChRxdescListAddr")
             .field("srl", &self.srl())
             .finish()
     }
 }
 #[cfg(feature = "defmt")]
-impl defmt::Format for DmaCHxRxdescListAddr {
+impl defmt::Format for DmaChRxdescListAddr {
     fn format(&self, f: defmt::Formatter) {
-        defmt::write!(f, "DmaCHxRxdescListAddr {{ srl: {=u32:?} }}", self.srl())
+        defmt::write!(f, "DmaChRxdescListAddr {{ srl: {=u32:?} }}", self.srl())
     }
 }
 #[doc = "Channelx Rx descriptor Ring Length."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
-pub struct DmaCHxRxdescRingLength(pub u32);
-impl DmaCHxRxdescRingLength {
+pub struct DmaChRxdescRingLength(pub u32);
+impl DmaChRxdescRingLength {
     #[doc = "Receive Ring Length This register sets the maximum number of Rx descriptors in the circular ring."]
     #[must_use]
     #[inline(always)]
@@ -408,34 +408,30 @@ impl DmaCHxRxdescRingLength {
         self.0 = (self.0 & !(0x03ff << 0usize)) | (((val as u32) & 0x03ff) << 0usize);
     }
 }
-impl Default for DmaCHxRxdescRingLength {
+impl Default for DmaChRxdescRingLength {
     #[inline(always)]
-    fn default() -> DmaCHxRxdescRingLength {
-        DmaCHxRxdescRingLength(0)
+    fn default() -> DmaChRxdescRingLength {
+        DmaChRxdescRingLength(0)
     }
 }
-impl core::fmt::Debug for DmaCHxRxdescRingLength {
+impl core::fmt::Debug for DmaChRxdescRingLength {
     fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("DmaCHxRxdescRingLength")
+        f.debug_struct("DmaChRxdescRingLength")
             .field("rdrl", &self.rdrl())
             .finish()
     }
 }
 #[cfg(feature = "defmt")]
-impl defmt::Format for DmaCHxRxdescRingLength {
+impl defmt::Format for DmaChRxdescRingLength {
     fn format(&self, f: defmt::Formatter) {
-        defmt::write!(
-            f,
-            "DmaCHxRxdescRingLength {{ rdrl: {=u16:?} }}",
-            self.rdrl()
-        )
+        defmt::write!(f, "DmaChRxdescRingLength {{ rdrl: {=u16:?} }}", self.rdrl())
     }
 }
 #[doc = "no description available."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
-pub struct DmaCHxRxdescTailPtr(pub u32);
-impl DmaCHxRxdescTailPtr {
+pub struct DmaChRxdescTailPtr(pub u32);
+impl DmaChRxdescTailPtr {
     #[doc = "Receive Tail Pointer This field contains the tail pointer for the Rx ring."]
     #[must_use]
     #[inline(always)]
@@ -449,30 +445,30 @@ impl DmaCHxRxdescTailPtr {
         self.0 = (self.0 & !(0x3fff_ffff << 2usize)) | (((val as u32) & 0x3fff_ffff) << 2usize);
     }
 }
-impl Default for DmaCHxRxdescTailPtr {
+impl Default for DmaChRxdescTailPtr {
     #[inline(always)]
-    fn default() -> DmaCHxRxdescTailPtr {
-        DmaCHxRxdescTailPtr(0)
+    fn default() -> DmaChRxdescTailPtr {
+        DmaChRxdescTailPtr(0)
     }
 }
-impl core::fmt::Debug for DmaCHxRxdescTailPtr {
+impl core::fmt::Debug for DmaChRxdescTailPtr {
     fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("DmaCHxRxdescTailPtr")
+        f.debug_struct("DmaChRxdescTailPtr")
             .field("rdtp", &self.rdtp())
             .finish()
     }
 }
 #[cfg(feature = "defmt")]
-impl defmt::Format for DmaCHxRxdescTailPtr {
+impl defmt::Format for DmaChRxdescTailPtr {
     fn format(&self, f: defmt::Formatter) {
-        defmt::write!(f, "DmaCHxRxdescTailPtr {{ rdtp: {=u32:?} }}", self.rdtp())
+        defmt::write!(f, "DmaChRxdescTailPtr {{ rdtp: {=u32:?} }}", self.rdtp())
     }
 }
 #[doc = "Slot Function Control and Status."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
-pub struct DmaCHxSlotFuncCtrlStat(pub u32);
-impl DmaCHxSlotFuncCtrlStat {
+pub struct DmaChSlotFuncCtrlStat(pub u32);
+impl DmaChSlotFuncCtrlStat {
     #[doc = "Enable Slot Comparison When set, this bit enables the checking of the slot numbers programmed in the Tx descriptor with the current reference given in the RSN field."]
     #[must_use]
     #[inline(always)]
@@ -510,15 +506,15 @@ impl DmaCHxSlotFuncCtrlStat {
         self.0 = (self.0 & !(0x0f << 16usize)) | (((val as u32) & 0x0f) << 16usize);
     }
 }
-impl Default for DmaCHxSlotFuncCtrlStat {
+impl Default for DmaChSlotFuncCtrlStat {
     #[inline(always)]
-    fn default() -> DmaCHxSlotFuncCtrlStat {
-        DmaCHxSlotFuncCtrlStat(0)
+    fn default() -> DmaChSlotFuncCtrlStat {
+        DmaChSlotFuncCtrlStat(0)
     }
 }
-impl core::fmt::Debug for DmaCHxSlotFuncCtrlStat {
+impl core::fmt::Debug for DmaChSlotFuncCtrlStat {
     fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("DmaCHxSlotFuncCtrlStat")
+        f.debug_struct("DmaChSlotFuncCtrlStat")
             .field("esc", &self.esc())
             .field("asc", &self.asc())
             .field("rsn", &self.rsn())
@@ -526,11 +522,11 @@ impl core::fmt::Debug for DmaCHxSlotFuncCtrlStat {
     }
 }
 #[cfg(feature = "defmt")]
-impl defmt::Format for DmaCHxSlotFuncCtrlStat {
+impl defmt::Format for DmaChSlotFuncCtrlStat {
     fn format(&self, f: defmt::Formatter) {
         defmt::write!(
             f,
-            "DmaCHxSlotFuncCtrlStat {{ esc: {=bool:?}, asc: {=bool:?}, rsn: {=u8:?} }}",
+            "DmaChSlotFuncCtrlStat {{ esc: {=bool:?}, asc: {=bool:?}, rsn: {=u8:?} }}",
             self.esc(),
             self.asc(),
             self.rsn()
@@ -540,8 +536,8 @@ impl defmt::Format for DmaCHxSlotFuncCtrlStat {
 #[doc = "Channelx DMA status register."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
-pub struct DmaCHxStat(pub u32);
-impl DmaCHxStat {
+pub struct DmaChStat(pub u32);
+impl DmaChStat {
     #[doc = "Transmit Interrupt This bit indicates that the packet transmission is complete."]
     #[must_use]
     #[inline(always)]
@@ -699,15 +695,15 @@ impl DmaCHxStat {
         self.0 = (self.0 & !(0x07 << 16usize)) | (((val as u32) & 0x07) << 16usize);
     }
 }
-impl Default for DmaCHxStat {
+impl Default for DmaChStat {
     #[inline(always)]
-    fn default() -> DmaCHxStat {
-        DmaCHxStat(0)
+    fn default() -> DmaChStat {
+        DmaChStat(0)
     }
 }
-impl core::fmt::Debug for DmaCHxStat {
+impl core::fmt::Debug for DmaChStat {
     fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("DmaCHxStat")
+        f.debug_struct("DmaChStat")
             .field("ti", &self.ti())
             .field("tps", &self.tps())
             .field("tbu", &self.tbu())
@@ -725,16 +721,16 @@ impl core::fmt::Debug for DmaCHxStat {
     }
 }
 #[cfg(feature = "defmt")]
-impl defmt::Format for DmaCHxStat {
+impl defmt::Format for DmaChStat {
     fn format(&self, f: defmt::Formatter) {
-        defmt :: write ! (f , "DmaCHxStat {{ ti: {=bool:?}, tps: {=bool:?}, tbu: {=bool:?}, ri: {=bool:?}, rbu: {=bool:?}, rps: {=bool:?}, rwt: {=bool:?}, eti: {=bool:?}, eri: {=bool:?}, fbe: {=bool:?}, ais: {=bool:?}, nis: {=bool:?}, eb: {=u8:?} }}" , self . ti () , self . tps () , self . tbu () , self . ri () , self . rbu () , self . rps () , self . rwt () , self . eti () , self . eri () , self . fbe () , self . ais () , self . nis () , self . eb ())
+        defmt :: write ! (f , "DmaChStat {{ ti: {=bool:?}, tps: {=bool:?}, tbu: {=bool:?}, ri: {=bool:?}, rbu: {=bool:?}, rps: {=bool:?}, rwt: {=bool:?}, eti: {=bool:?}, eri: {=bool:?}, fbe: {=bool:?}, ais: {=bool:?}, nis: {=bool:?}, eb: {=u8:?} }}" , self . ti () , self . tps () , self . tbu () , self . ri () , self . rbu () , self . rps () , self . rwt () , self . eti () , self . eri () , self . fbe () , self . ais () , self . nis () , self . eb ())
     }
 }
 #[doc = "DMA Channelx Transmit Control."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
-pub struct DmaCHxTxCtrl(pub u32);
-impl DmaCHxTxCtrl {
+pub struct DmaChTxCtrl(pub u32);
+impl DmaChTxCtrl {
     #[doc = "Start or Stop Transmission Command When this bit is set, transmission is placed in the Running state."]
     #[must_use]
     #[inline(always)]
@@ -784,15 +780,15 @@ impl DmaCHxTxCtrl {
         self.0 = (self.0 & !(0x3f << 16usize)) | (((val as u32) & 0x3f) << 16usize);
     }
 }
-impl Default for DmaCHxTxCtrl {
+impl Default for DmaChTxCtrl {
     #[inline(always)]
-    fn default() -> DmaCHxTxCtrl {
-        DmaCHxTxCtrl(0)
+    fn default() -> DmaChTxCtrl {
+        DmaChTxCtrl(0)
     }
 }
-impl core::fmt::Debug for DmaCHxTxCtrl {
+impl core::fmt::Debug for DmaChTxCtrl {
     fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("DmaCHxTxCtrl")
+        f.debug_struct("DmaChTxCtrl")
             .field("st", &self.st())
             .field("tcw", &self.tcw())
             .field("osf", &self.osf())
@@ -801,11 +797,11 @@ impl core::fmt::Debug for DmaCHxTxCtrl {
     }
 }
 #[cfg(feature = "defmt")]
-impl defmt::Format for DmaCHxTxCtrl {
+impl defmt::Format for DmaChTxCtrl {
     fn format(&self, f: defmt::Formatter) {
         defmt::write!(
             f,
-            "DmaCHxTxCtrl {{ st: {=bool:?}, tcw: {=u8:?}, osf: {=bool:?}, tx_pbl: {=u8:?} }}",
+            "DmaChTxCtrl {{ st: {=bool:?}, tcw: {=u8:?}, osf: {=bool:?}, tx_pbl: {=u8:?} }}",
             self.st(),
             self.tcw(),
             self.osf(),
@@ -816,8 +812,8 @@ impl defmt::Format for DmaCHxTxCtrl {
 #[doc = "no description available."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
-pub struct DmaCHxTxdescListAddr(pub u32);
-impl DmaCHxTxdescListAddr {
+pub struct DmaChTxdescListAddr(pub u32);
+impl DmaChTxdescListAddr {
     #[doc = "Start of transmit list This field contains the base address of the first in the Transmit list."]
     #[must_use]
     #[inline(always)]
@@ -831,30 +827,30 @@ impl DmaCHxTxdescListAddr {
         self.0 = (self.0 & !(0x3fff_ffff << 2usize)) | (((val as u32) & 0x3fff_ffff) << 2usize);
     }
 }
-impl Default for DmaCHxTxdescListAddr {
+impl Default for DmaChTxdescListAddr {
     #[inline(always)]
-    fn default() -> DmaCHxTxdescListAddr {
-        DmaCHxTxdescListAddr(0)
+    fn default() -> DmaChTxdescListAddr {
+        DmaChTxdescListAddr(0)
     }
 }
-impl core::fmt::Debug for DmaCHxTxdescListAddr {
+impl core::fmt::Debug for DmaChTxdescListAddr {
     fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("DmaCHxTxdescListAddr")
+        f.debug_struct("DmaChTxdescListAddr")
             .field("stl", &self.stl())
             .finish()
     }
 }
 #[cfg(feature = "defmt")]
-impl defmt::Format for DmaCHxTxdescListAddr {
+impl defmt::Format for DmaChTxdescListAddr {
     fn format(&self, f: defmt::Formatter) {
-        defmt::write!(f, "DmaCHxTxdescListAddr {{ stl: {=u32:?} }}", self.stl())
+        defmt::write!(f, "DmaChTxdescListAddr {{ stl: {=u32:?} }}", self.stl())
     }
 }
 #[doc = "no description available."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
-pub struct DmaCHxTxdescRingLength(pub u32);
-impl DmaCHxTxdescRingLength {
+pub struct DmaChTxdescRingLength(pub u32);
+impl DmaChTxdescRingLength {
     #[doc = "Transmit Ring Length This field sets the maximum number of Tx descriptors in the circular ring."]
     #[must_use]
     #[inline(always)]
@@ -868,34 +864,30 @@ impl DmaCHxTxdescRingLength {
         self.0 = (self.0 & !(0x03ff << 0usize)) | (((val as u32) & 0x03ff) << 0usize);
     }
 }
-impl Default for DmaCHxTxdescRingLength {
+impl Default for DmaChTxdescRingLength {
     #[inline(always)]
-    fn default() -> DmaCHxTxdescRingLength {
-        DmaCHxTxdescRingLength(0)
+    fn default() -> DmaChTxdescRingLength {
+        DmaChTxdescRingLength(0)
     }
 }
-impl core::fmt::Debug for DmaCHxTxdescRingLength {
+impl core::fmt::Debug for DmaChTxdescRingLength {
     fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("DmaCHxTxdescRingLength")
+        f.debug_struct("DmaChTxdescRingLength")
             .field("tdrl", &self.tdrl())
             .finish()
     }
 }
 #[cfg(feature = "defmt")]
-impl defmt::Format for DmaCHxTxdescRingLength {
+impl defmt::Format for DmaChTxdescRingLength {
     fn format(&self, f: defmt::Formatter) {
-        defmt::write!(
-            f,
-            "DmaCHxTxdescRingLength {{ tdrl: {=u16:?} }}",
-            self.tdrl()
-        )
+        defmt::write!(f, "DmaChTxdescRingLength {{ tdrl: {=u16:?} }}", self.tdrl())
     }
 }
 #[doc = "no description available."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
-pub struct DmaCHxTxdescTailPtr(pub u32);
-impl DmaCHxTxdescTailPtr {
+pub struct DmaChTxdescTailPtr(pub u32);
+impl DmaChTxdescTailPtr {
     #[doc = "Transmit Tail Pointer This field contains the tail pointer for the Tx ring."]
     #[must_use]
     #[inline(always)]
@@ -909,23 +901,23 @@ impl DmaCHxTxdescTailPtr {
         self.0 = (self.0 & !(0x3fff_ffff << 2usize)) | (((val as u32) & 0x3fff_ffff) << 2usize);
     }
 }
-impl Default for DmaCHxTxdescTailPtr {
+impl Default for DmaChTxdescTailPtr {
     #[inline(always)]
-    fn default() -> DmaCHxTxdescTailPtr {
-        DmaCHxTxdescTailPtr(0)
+    fn default() -> DmaChTxdescTailPtr {
+        DmaChTxdescTailPtr(0)
     }
 }
-impl core::fmt::Debug for DmaCHxTxdescTailPtr {
+impl core::fmt::Debug for DmaChTxdescTailPtr {
     fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("DmaCHxTxdescTailPtr")
+        f.debug_struct("DmaChTxdescTailPtr")
             .field("tdtp", &self.tdtp())
             .finish()
     }
 }
 #[cfg(feature = "defmt")]
-impl defmt::Format for DmaCHxTxdescTailPtr {
+impl defmt::Format for DmaChTxdescTailPtr {
     fn format(&self, f: defmt::Formatter) {
-        defmt::write!(f, "DmaCHxTxdescTailPtr {{ tdtp: {=u32:?} }}", self.tdtp())
+        defmt::write!(f, "DmaChTxdescTailPtr {{ tdtp: {=u32:?} }}", self.tdtp())
     }
 }
 #[doc = "DMA Debug Status."]
@@ -4779,8 +4771,8 @@ impl defmt::Format for MtlOpMode {
 #[doc = "MTL RxQx Control register."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
-pub struct MtlRxQxCtrl(pub u32);
-impl MtlRxQxCtrl {
+pub struct MtlRxqCtrl(pub u32);
+impl MtlRxqCtrl {
     #[doc = "Receive Queue Weight This field indicates the weight assigned to the Rx Queue 0."]
     #[must_use]
     #[inline(always)]
@@ -4806,26 +4798,26 @@ impl MtlRxQxCtrl {
         self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
     }
 }
-impl Default for MtlRxQxCtrl {
+impl Default for MtlRxqCtrl {
     #[inline(always)]
-    fn default() -> MtlRxQxCtrl {
-        MtlRxQxCtrl(0)
+    fn default() -> MtlRxqCtrl {
+        MtlRxqCtrl(0)
     }
 }
-impl core::fmt::Debug for MtlRxQxCtrl {
+impl core::fmt::Debug for MtlRxqCtrl {
     fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("MtlRxQxCtrl")
+        f.debug_struct("MtlRxqCtrl")
             .field("rxq_wegt", &self.rxq_wegt())
             .field("rxq_frm_arbit", &self.rxq_frm_arbit())
             .finish()
     }
 }
 #[cfg(feature = "defmt")]
-impl defmt::Format for MtlRxQxCtrl {
+impl defmt::Format for MtlRxqCtrl {
     fn format(&self, f: defmt::Formatter) {
         defmt::write!(
             f,
-            "MtlRxQxCtrl {{ rxq_wegt: {=u8:?}, rxq_frm_arbit: {=bool:?} }}",
+            "MtlRxqCtrl {{ rxq_wegt: {=u8:?}, rxq_frm_arbit: {=bool:?} }}",
             self.rxq_wegt(),
             self.rxq_frm_arbit()
         )
@@ -4834,8 +4826,8 @@ impl defmt::Format for MtlRxQxCtrl {
 #[doc = "MTL RxQx Debug register."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
-pub struct MtlRxQxDbg(pub u32);
-impl MtlRxQxDbg {
+pub struct MtlRxqDbg(pub u32);
+impl MtlRxqDbg {
     #[doc = "MTL Rx Queue Write Controller Active Status When high, this bit indicates that the MTL Rx queue Write controller is active, and it is transferring a received packet to the Rx Queue."]
     #[must_use]
     #[inline(always)]
@@ -4885,15 +4877,15 @@ impl MtlRxQxDbg {
         self.0 = (self.0 & !(0x3fff << 16usize)) | (((val as u32) & 0x3fff) << 16usize);
     }
 }
-impl Default for MtlRxQxDbg {
+impl Default for MtlRxqDbg {
     #[inline(always)]
-    fn default() -> MtlRxQxDbg {
-        MtlRxQxDbg(0)
+    fn default() -> MtlRxqDbg {
+        MtlRxqDbg(0)
     }
 }
-impl core::fmt::Debug for MtlRxQxDbg {
+impl core::fmt::Debug for MtlRxqDbg {
     fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("MtlRxQxDbg")
+        f.debug_struct("MtlRxqDbg")
             .field("rwcsts", &self.rwcsts())
             .field("rrcsts", &self.rrcsts())
             .field("rxqsts", &self.rxqsts())
@@ -4902,173 +4894,16 @@ impl core::fmt::Debug for MtlRxQxDbg {
     }
 }
 #[cfg(feature = "defmt")]
-impl defmt::Format for MtlRxQxDbg {
+impl defmt::Format for MtlRxqDbg {
     fn format(&self, f: defmt::Formatter) {
         defmt::write!(
             f,
-            "MtlRxQxDbg {{ rwcsts: {=bool:?}, rrcsts: {=u8:?}, rxqsts: {=u8:?}, prxq: {=u16:?} }}",
+            "MtlRxqDbg {{ rwcsts: {=bool:?}, rrcsts: {=u8:?}, rxqsts: {=u8:?}, prxq: {=u16:?} }}",
             self.rwcsts(),
             self.rrcsts(),
             self.rxqsts(),
             self.prxq()
         )
-    }
-}
-#[doc = "MTL RxQx Missed Packet Overflow Counter register."]
-#[repr(transparent)]
-#[derive(Copy, Clone, Eq, PartialEq)]
-pub struct MtlRxQxMisspktOvrflwCnt(pub u32);
-impl MtlRxQxMisspktOvrflwCnt {
-    #[doc = "Overflow Packet Counter This field indicates the number of packets discarded by the Ethernet block because of Receive queue overflow."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn ovfpktcnt(&self) -> u16 {
-        let val = (self.0 >> 0usize) & 0x07ff;
-        val as u16
-    }
-    #[doc = "Overflow Packet Counter This field indicates the number of packets discarded by the Ethernet block because of Receive queue overflow."]
-    #[inline(always)]
-    pub const fn set_ovfpktcnt(&mut self, val: u16) {
-        self.0 = (self.0 & !(0x07ff << 0usize)) | (((val as u32) & 0x07ff) << 0usize);
-    }
-    #[doc = "Overflow Counter Overflow Bit When set, this bit indicates that the Rx Queue Overflow Packet Counter field crossed the maximum limit."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn ovfcntovf(&self) -> bool {
-        let val = (self.0 >> 11usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Overflow Counter Overflow Bit When set, this bit indicates that the Rx Queue Overflow Packet Counter field crossed the maximum limit."]
-    #[inline(always)]
-    pub const fn set_ovfcntovf(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
-    }
-}
-impl Default for MtlRxQxMisspktOvrflwCnt {
-    #[inline(always)]
-    fn default() -> MtlRxQxMisspktOvrflwCnt {
-        MtlRxQxMisspktOvrflwCnt(0)
-    }
-}
-impl core::fmt::Debug for MtlRxQxMisspktOvrflwCnt {
-    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("MtlRxQxMisspktOvrflwCnt")
-            .field("ovfpktcnt", &self.ovfpktcnt())
-            .field("ovfcntovf", &self.ovfcntovf())
-            .finish()
-    }
-}
-#[cfg(feature = "defmt")]
-impl defmt::Format for MtlRxQxMisspktOvrflwCnt {
-    fn format(&self, f: defmt::Formatter) {
-        defmt::write!(
-            f,
-            "MtlRxQxMisspktOvrflwCnt {{ ovfpktcnt: {=u16:?}, ovfcntovf: {=bool:?} }}",
-            self.ovfpktcnt(),
-            self.ovfcntovf()
-        )
-    }
-}
-#[doc = "MTL RxQx Operation Mode register."]
-#[repr(transparent)]
-#[derive(Copy, Clone, Eq, PartialEq)]
-pub struct MtlRxQxOpMode(pub u32);
-impl MtlRxQxOpMode {
-    #[doc = "Receive Queue Threshold Control These bits control the threshold level of the MTL Rx queue (in bytes): 00: 64 01: 32 10: 96 11: 128 The packet received is transferred to the application or DMA when the packet size within the MTL Rx queue is larger than the threshold."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn rtc(&self) -> u8 {
-        let val = (self.0 >> 0usize) & 0x03;
-        val as u8
-    }
-    #[doc = "Receive Queue Threshold Control These bits control the threshold level of the MTL Rx queue (in bytes): 00: 64 01: 32 10: 96 11: 128 The packet received is transferred to the application or DMA when the packet size within the MTL Rx queue is larger than the threshold."]
-    #[inline(always)]
-    pub const fn set_rtc(&mut self, val: u8) {
-        self.0 = (self.0 & !(0x03 << 0usize)) | (((val as u32) & 0x03) << 0usize);
-    }
-    #[doc = "Forward Undersized Good Packets When this bit is set, the Rx queue forwards the undersized good packets (packets with no error and length less than 64 bytes), including pad-bytes and CRC."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn fup(&self) -> bool {
-        let val = (self.0 >> 3usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Forward Undersized Good Packets When this bit is set, the Rx queue forwards the undersized good packets (packets with no error and length less than 64 bytes), including pad-bytes and CRC."]
-    #[inline(always)]
-    pub const fn set_fup(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
-    }
-    #[doc = "Forward Error Packets When this bit is reset, the Rx queue drops packets with error status (CRC error, Mll_ER, watchdog timeout, or overflow)."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn fep(&self) -> bool {
-        let val = (self.0 >> 4usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Forward Error Packets When this bit is reset, the Rx queue drops packets with error status (CRC error, Mll_ER, watchdog timeout, or overflow)."]
-    #[inline(always)]
-    pub const fn set_fep(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
-    }
-    #[doc = "Receive Queue Store and Forward When this bit is set, the ethernet block on this chip reads a packet from the Rx queue only after the complete packet has been written to it, ignoring the RTC field of this register."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn rsf(&self) -> bool {
-        let val = (self.0 >> 5usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Receive Queue Store and Forward When this bit is set, the ethernet block on this chip reads a packet from the Rx queue only after the complete packet has been written to it, ignoring the RTC field of this register."]
-    #[inline(always)]
-    pub const fn set_rsf(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
-    }
-    #[doc = "Disable Dropping of TCP/IP Checksum Error Packets When this bit is set, the MAC does not drop the packets which only have the errors detected by the Receive Checksum Offload engine."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn dis_tcp_ef(&self) -> bool {
-        let val = (self.0 >> 6usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Disable Dropping of TCP/IP Checksum Error Packets When this bit is set, the MAC does not drop the packets which only have the errors detected by the Receive Checksum Offload engine."]
-    #[inline(always)]
-    pub const fn set_dis_tcp_ef(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
-    }
-    #[doc = "This field indicates the size of the allocated Receive queues in blocks of 256 bytes."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn rqs(&self) -> u8 {
-        let val = (self.0 >> 20usize) & 0x07;
-        val as u8
-    }
-    #[doc = "This field indicates the size of the allocated Receive queues in blocks of 256 bytes."]
-    #[inline(always)]
-    pub const fn set_rqs(&mut self, val: u8) {
-        self.0 = (self.0 & !(0x07 << 20usize)) | (((val as u32) & 0x07) << 20usize);
-    }
-}
-impl Default for MtlRxQxOpMode {
-    #[inline(always)]
-    fn default() -> MtlRxQxOpMode {
-        MtlRxQxOpMode(0)
-    }
-}
-impl core::fmt::Debug for MtlRxQxOpMode {
-    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("MtlRxQxOpMode")
-            .field("rtc", &self.rtc())
-            .field("fup", &self.fup())
-            .field("fep", &self.fep())
-            .field("rsf", &self.rsf())
-            .field("dis_tcp_ef", &self.dis_tcp_ef())
-            .field("rqs", &self.rqs())
-            .finish()
-    }
-}
-#[cfg(feature = "defmt")]
-impl defmt::Format for MtlRxQxOpMode {
-    fn format(&self, f: defmt::Formatter) {
-        defmt :: write ! (f , "MtlRxQxOpMode {{ rtc: {=u8:?}, fup: {=bool:?}, fep: {=bool:?}, rsf: {=bool:?}, dis_tcp_ef: {=bool:?}, rqs: {=u8:?} }}" , self . rtc () , self . fup () , self . fep () , self . rsf () , self . dis_tcp_ef () , self . rqs ())
     }
 }
 #[doc = "MTL Receive Queue and DMA Channel Mapping register."]
@@ -5147,11 +4982,168 @@ impl defmt::Format for MtlRxqDmaMap {
         defmt :: write ! (f , "MtlRxqDmaMap {{ q0mdmach: {=bool:?}, q0ddmach: {=bool:?}, q1mdmach: {=bool:?}, q1ddmach: {=bool:?} }}" , self . q0mdmach () , self . q0ddmach () , self . q1mdmach () , self . q1ddmach ())
     }
 }
+#[doc = "MTL RxQx Missed Packet Overflow Counter register."]
+#[repr(transparent)]
+#[derive(Copy, Clone, Eq, PartialEq)]
+pub struct MtlRxqMisspktOvrflwCnt(pub u32);
+impl MtlRxqMisspktOvrflwCnt {
+    #[doc = "Overflow Packet Counter This field indicates the number of packets discarded by the Ethernet block because of Receive queue overflow."]
+    #[must_use]
+    #[inline(always)]
+    pub const fn ovfpktcnt(&self) -> u16 {
+        let val = (self.0 >> 0usize) & 0x07ff;
+        val as u16
+    }
+    #[doc = "Overflow Packet Counter This field indicates the number of packets discarded by the Ethernet block because of Receive queue overflow."]
+    #[inline(always)]
+    pub const fn set_ovfpktcnt(&mut self, val: u16) {
+        self.0 = (self.0 & !(0x07ff << 0usize)) | (((val as u32) & 0x07ff) << 0usize);
+    }
+    #[doc = "Overflow Counter Overflow Bit When set, this bit indicates that the Rx Queue Overflow Packet Counter field crossed the maximum limit."]
+    #[must_use]
+    #[inline(always)]
+    pub const fn ovfcntovf(&self) -> bool {
+        let val = (self.0 >> 11usize) & 0x01;
+        val != 0
+    }
+    #[doc = "Overflow Counter Overflow Bit When set, this bit indicates that the Rx Queue Overflow Packet Counter field crossed the maximum limit."]
+    #[inline(always)]
+    pub const fn set_ovfcntovf(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+    }
+}
+impl Default for MtlRxqMisspktOvrflwCnt {
+    #[inline(always)]
+    fn default() -> MtlRxqMisspktOvrflwCnt {
+        MtlRxqMisspktOvrflwCnt(0)
+    }
+}
+impl core::fmt::Debug for MtlRxqMisspktOvrflwCnt {
+    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+        f.debug_struct("MtlRxqMisspktOvrflwCnt")
+            .field("ovfpktcnt", &self.ovfpktcnt())
+            .field("ovfcntovf", &self.ovfcntovf())
+            .finish()
+    }
+}
+#[cfg(feature = "defmt")]
+impl defmt::Format for MtlRxqMisspktOvrflwCnt {
+    fn format(&self, f: defmt::Formatter) {
+        defmt::write!(
+            f,
+            "MtlRxqMisspktOvrflwCnt {{ ovfpktcnt: {=u16:?}, ovfcntovf: {=bool:?} }}",
+            self.ovfpktcnt(),
+            self.ovfcntovf()
+        )
+    }
+}
+#[doc = "MTL RxQx Operation Mode register."]
+#[repr(transparent)]
+#[derive(Copy, Clone, Eq, PartialEq)]
+pub struct MtlRxqOpMode(pub u32);
+impl MtlRxqOpMode {
+    #[doc = "Receive Queue Threshold Control These bits control the threshold level of the MTL Rx queue (in bytes): 00: 64 01: 32 10: 96 11: 128 The packet received is transferred to the application or DMA when the packet size within the MTL Rx queue is larger than the threshold."]
+    #[must_use]
+    #[inline(always)]
+    pub const fn rtc(&self) -> u8 {
+        let val = (self.0 >> 0usize) & 0x03;
+        val as u8
+    }
+    #[doc = "Receive Queue Threshold Control These bits control the threshold level of the MTL Rx queue (in bytes): 00: 64 01: 32 10: 96 11: 128 The packet received is transferred to the application or DMA when the packet size within the MTL Rx queue is larger than the threshold."]
+    #[inline(always)]
+    pub const fn set_rtc(&mut self, val: u8) {
+        self.0 = (self.0 & !(0x03 << 0usize)) | (((val as u32) & 0x03) << 0usize);
+    }
+    #[doc = "Forward Undersized Good Packets When this bit is set, the Rx queue forwards the undersized good packets (packets with no error and length less than 64 bytes), including pad-bytes and CRC."]
+    #[must_use]
+    #[inline(always)]
+    pub const fn fup(&self) -> bool {
+        let val = (self.0 >> 3usize) & 0x01;
+        val != 0
+    }
+    #[doc = "Forward Undersized Good Packets When this bit is set, the Rx queue forwards the undersized good packets (packets with no error and length less than 64 bytes), including pad-bytes and CRC."]
+    #[inline(always)]
+    pub const fn set_fup(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+    }
+    #[doc = "Forward Error Packets When this bit is reset, the Rx queue drops packets with error status (CRC error, Mll_ER, watchdog timeout, or overflow)."]
+    #[must_use]
+    #[inline(always)]
+    pub const fn fep(&self) -> bool {
+        let val = (self.0 >> 4usize) & 0x01;
+        val != 0
+    }
+    #[doc = "Forward Error Packets When this bit is reset, the Rx queue drops packets with error status (CRC error, Mll_ER, watchdog timeout, or overflow)."]
+    #[inline(always)]
+    pub const fn set_fep(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+    }
+    #[doc = "Receive Queue Store and Forward When this bit is set, the ethernet block on this chip reads a packet from the Rx queue only after the complete packet has been written to it, ignoring the RTC field of this register."]
+    #[must_use]
+    #[inline(always)]
+    pub const fn rsf(&self) -> bool {
+        let val = (self.0 >> 5usize) & 0x01;
+        val != 0
+    }
+    #[doc = "Receive Queue Store and Forward When this bit is set, the ethernet block on this chip reads a packet from the Rx queue only after the complete packet has been written to it, ignoring the RTC field of this register."]
+    #[inline(always)]
+    pub const fn set_rsf(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+    }
+    #[doc = "Disable Dropping of TCP/IP Checksum Error Packets When this bit is set, the MAC does not drop the packets which only have the errors detected by the Receive Checksum Offload engine."]
+    #[must_use]
+    #[inline(always)]
+    pub const fn dis_tcp_ef(&self) -> bool {
+        let val = (self.0 >> 6usize) & 0x01;
+        val != 0
+    }
+    #[doc = "Disable Dropping of TCP/IP Checksum Error Packets When this bit is set, the MAC does not drop the packets which only have the errors detected by the Receive Checksum Offload engine."]
+    #[inline(always)]
+    pub const fn set_dis_tcp_ef(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+    }
+    #[doc = "This field indicates the size of the allocated Receive queues in blocks of 256 bytes."]
+    #[must_use]
+    #[inline(always)]
+    pub const fn rqs(&self) -> u8 {
+        let val = (self.0 >> 20usize) & 0x07;
+        val as u8
+    }
+    #[doc = "This field indicates the size of the allocated Receive queues in blocks of 256 bytes."]
+    #[inline(always)]
+    pub const fn set_rqs(&mut self, val: u8) {
+        self.0 = (self.0 & !(0x07 << 20usize)) | (((val as u32) & 0x07) << 20usize);
+    }
+}
+impl Default for MtlRxqOpMode {
+    #[inline(always)]
+    fn default() -> MtlRxqOpMode {
+        MtlRxqOpMode(0)
+    }
+}
+impl core::fmt::Debug for MtlRxqOpMode {
+    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+        f.debug_struct("MtlRxqOpMode")
+            .field("rtc", &self.rtc())
+            .field("fup", &self.fup())
+            .field("fep", &self.fep())
+            .field("rsf", &self.rsf())
+            .field("dis_tcp_ef", &self.dis_tcp_ef())
+            .field("rqs", &self.rqs())
+            .finish()
+    }
+}
+#[cfg(feature = "defmt")]
+impl defmt::Format for MtlRxqOpMode {
+    fn format(&self, f: defmt::Formatter) {
+        defmt :: write ! (f , "MtlRxqOpMode {{ rtc: {=u8:?}, fup: {=bool:?}, fep: {=bool:?}, rsf: {=bool:?}, dis_tcp_ef: {=bool:?}, rqs: {=u8:?} }}" , self . rtc () , self . fup () , self . fep () , self . rsf () , self . dis_tcp_ef () , self . rqs ())
+    }
+}
 #[doc = "MTL TxQx Debug register."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
-pub struct MtlTxQxDbg(pub u32);
-impl MtlTxQxDbg {
+pub struct MtlTxqDbg(pub u32);
+impl MtlTxqDbg {
     #[doc = "Transmit Queue in Pause When this bit is high and the Rx flow control is enabled, it indicates that the Tx Queue is in the Pause condition (in the full-duplex only mode) because of the following: - Reception of the PFC packet for the priorities assigned to the Tx Queue when PFC is enabled - Reception of 802."]
     #[must_use]
     #[inline(always)]
@@ -5237,15 +5229,15 @@ impl MtlTxQxDbg {
         self.0 = (self.0 & !(0x07 << 20usize)) | (((val as u32) & 0x07) << 20usize);
     }
 }
-impl Default for MtlTxQxDbg {
+impl Default for MtlTxqDbg {
     #[inline(always)]
-    fn default() -> MtlTxQxDbg {
-        MtlTxQxDbg(0)
+    fn default() -> MtlTxqDbg {
+        MtlTxqDbg(0)
     }
 }
-impl core::fmt::Debug for MtlTxQxDbg {
+impl core::fmt::Debug for MtlTxqDbg {
     fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("MtlTxQxDbg")
+        f.debug_struct("MtlTxqDbg")
             .field("txqpaused", &self.txqpaused())
             .field("trcsts", &self.trcsts())
             .field("twcsts", &self.twcsts())
@@ -5257,16 +5249,16 @@ impl core::fmt::Debug for MtlTxQxDbg {
     }
 }
 #[cfg(feature = "defmt")]
-impl defmt::Format for MtlTxQxDbg {
+impl defmt::Format for MtlTxqDbg {
     fn format(&self, f: defmt::Formatter) {
-        defmt :: write ! (f , "MtlTxQxDbg {{ txqpaused: {=bool:?}, trcsts: {=u8:?}, twcsts: {=bool:?}, txqsts: {=bool:?}, txstsfsts: {=bool:?}, ptxq: {=u8:?}, stsxstsf: {=u8:?} }}" , self . txqpaused () , self . trcsts () , self . twcsts () , self . txqsts () , self . txstsfsts () , self . ptxq () , self . stsxstsf ())
+        defmt :: write ! (f , "MtlTxqDbg {{ txqpaused: {=bool:?}, trcsts: {=u8:?}, twcsts: {=bool:?}, txqsts: {=bool:?}, txstsfsts: {=bool:?}, ptxq: {=u8:?}, stsxstsf: {=u8:?} }}" , self . txqpaused () , self . trcsts () , self . twcsts () , self . txqsts () , self . txstsfsts () , self . ptxq () , self . stsxstsf ())
     }
 }
 #[doc = "MTL TxQx ETS control register, only TxQ1 support."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
-pub struct MtlTxQxEtsCtrl(pub u32);
-impl MtlTxQxEtsCtrl {
+pub struct MtlTxqEtsCtrl(pub u32);
+impl MtlTxqEtsCtrl {
     #[doc = "AV Algorithm."]
     #[must_use]
     #[inline(always)]
@@ -5304,15 +5296,15 @@ impl MtlTxQxEtsCtrl {
         self.0 = (self.0 & !(0x07 << 4usize)) | (((val as u32) & 0x07) << 4usize);
     }
 }
-impl Default for MtlTxQxEtsCtrl {
+impl Default for MtlTxqEtsCtrl {
     #[inline(always)]
-    fn default() -> MtlTxQxEtsCtrl {
-        MtlTxQxEtsCtrl(0)
+    fn default() -> MtlTxqEtsCtrl {
+        MtlTxqEtsCtrl(0)
     }
 }
-impl core::fmt::Debug for MtlTxQxEtsCtrl {
+impl core::fmt::Debug for MtlTxqEtsCtrl {
     fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("MtlTxQxEtsCtrl")
+        f.debug_struct("MtlTxqEtsCtrl")
             .field("avalg", &self.avalg())
             .field("cc", &self.cc())
             .field("slc", &self.slc())
@@ -5320,11 +5312,11 @@ impl core::fmt::Debug for MtlTxQxEtsCtrl {
     }
 }
 #[cfg(feature = "defmt")]
-impl defmt::Format for MtlTxQxEtsCtrl {
+impl defmt::Format for MtlTxqEtsCtrl {
     fn format(&self, f: defmt::Formatter) {
         defmt::write!(
             f,
-            "MtlTxQxEtsCtrl {{ avalg: {=bool:?}, cc: {=bool:?}, slc: {=u8:?} }}",
+            "MtlTxqEtsCtrl {{ avalg: {=bool:?}, cc: {=bool:?}, slc: {=u8:?} }}",
             self.avalg(),
             self.cc(),
             self.slc()
@@ -5334,8 +5326,8 @@ impl defmt::Format for MtlTxQxEtsCtrl {
 #[doc = "MTL TxQx ETS Status register."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
-pub struct MtlTxQxEtsStat(pub u32);
-impl MtlTxQxEtsStat {
+pub struct MtlTxqEtsStat(pub u32);
+impl MtlTxqEtsStat {
     #[doc = "Average Bits per Slot."]
     #[must_use]
     #[inline(always)]
@@ -5349,30 +5341,30 @@ impl MtlTxQxEtsStat {
         self.0 = (self.0 & !(0x00ff_ffff << 0usize)) | (((val as u32) & 0x00ff_ffff) << 0usize);
     }
 }
-impl Default for MtlTxQxEtsStat {
+impl Default for MtlTxqEtsStat {
     #[inline(always)]
-    fn default() -> MtlTxQxEtsStat {
-        MtlTxQxEtsStat(0)
+    fn default() -> MtlTxqEtsStat {
+        MtlTxqEtsStat(0)
     }
 }
-impl core::fmt::Debug for MtlTxQxEtsStat {
+impl core::fmt::Debug for MtlTxqEtsStat {
     fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("MtlTxQxEtsStat")
+        f.debug_struct("MtlTxqEtsStat")
             .field("abs", &self.abs())
             .finish()
     }
 }
 #[cfg(feature = "defmt")]
-impl defmt::Format for MtlTxQxEtsStat {
+impl defmt::Format for MtlTxqEtsStat {
     fn format(&self, f: defmt::Formatter) {
-        defmt::write!(f, "MtlTxQxEtsStat {{ abs: {=u32:?} }}", self.abs())
+        defmt::write!(f, "MtlTxqEtsStat {{ abs: {=u32:?} }}", self.abs())
     }
 }
 #[doc = "MTL TxQx hiCredit register, only TxQ1 support."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
-pub struct MtlTxQxHiCrdt(pub u32);
-impl MtlTxQxHiCrdt {
+pub struct MtlTxqHiCrdt(pub u32);
+impl MtlTxqHiCrdt {
     #[doc = "hiCredit."]
     #[must_use]
     #[inline(always)]
@@ -5386,30 +5378,30 @@ impl MtlTxQxHiCrdt {
         self.0 = (self.0 & !(0x1fff_ffff << 0usize)) | (((val as u32) & 0x1fff_ffff) << 0usize);
     }
 }
-impl Default for MtlTxQxHiCrdt {
+impl Default for MtlTxqHiCrdt {
     #[inline(always)]
-    fn default() -> MtlTxQxHiCrdt {
-        MtlTxQxHiCrdt(0)
+    fn default() -> MtlTxqHiCrdt {
+        MtlTxqHiCrdt(0)
     }
 }
-impl core::fmt::Debug for MtlTxQxHiCrdt {
+impl core::fmt::Debug for MtlTxqHiCrdt {
     fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("MtlTxQxHiCrdt")
+        f.debug_struct("MtlTxqHiCrdt")
             .field("hc", &self.hc())
             .finish()
     }
 }
 #[cfg(feature = "defmt")]
-impl defmt::Format for MtlTxQxHiCrdt {
+impl defmt::Format for MtlTxqHiCrdt {
     fn format(&self, f: defmt::Formatter) {
-        defmt::write!(f, "MtlTxQxHiCrdt {{ hc: {=u32:?} }}", self.hc())
+        defmt::write!(f, "MtlTxqHiCrdt {{ hc: {=u32:?} }}", self.hc())
     }
 }
 #[doc = "no description available."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
-pub struct MtlTxQxIntctrlStat(pub u32);
-impl MtlTxQxIntctrlStat {
+pub struct MtlTxqIntctrlStat(pub u32);
+impl MtlTxqIntctrlStat {
     #[doc = "Transmit Queue Underflow Interrupt Status This bit indicates that the Transmit Queue had an underflow while transmitting the packet."]
     #[must_use]
     #[inline(always)]
@@ -5483,15 +5475,15 @@ impl MtlTxQxIntctrlStat {
         self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
     }
 }
-impl Default for MtlTxQxIntctrlStat {
+impl Default for MtlTxqIntctrlStat {
     #[inline(always)]
-    fn default() -> MtlTxQxIntctrlStat {
-        MtlTxQxIntctrlStat(0)
+    fn default() -> MtlTxqIntctrlStat {
+        MtlTxqIntctrlStat(0)
     }
 }
-impl core::fmt::Debug for MtlTxQxIntctrlStat {
+impl core::fmt::Debug for MtlTxqIntctrlStat {
     fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("MtlTxQxIntctrlStat")
+        f.debug_struct("MtlTxqIntctrlStat")
             .field("txunfis", &self.txunfis())
             .field("abpsis", &self.abpsis())
             .field("txuie", &self.txuie())
@@ -5502,16 +5494,16 @@ impl core::fmt::Debug for MtlTxQxIntctrlStat {
     }
 }
 #[cfg(feature = "defmt")]
-impl defmt::Format for MtlTxQxIntctrlStat {
+impl defmt::Format for MtlTxqIntctrlStat {
     fn format(&self, f: defmt::Formatter) {
-        defmt :: write ! (f , "MtlTxQxIntctrlStat {{ txunfis: {=bool:?}, abpsis: {=bool:?}, txuie: {=bool:?}, abpsie: {=bool:?}, rxovfis: {=bool:?}, rxoie: {=bool:?} }}" , self . txunfis () , self . abpsis () , self . txuie () , self . abpsie () , self . rxovfis () , self . rxoie ())
+        defmt :: write ! (f , "MtlTxqIntctrlStat {{ txunfis: {=bool:?}, abpsis: {=bool:?}, txuie: {=bool:?}, abpsie: {=bool:?}, rxovfis: {=bool:?}, rxoie: {=bool:?} }}" , self . txunfis () , self . abpsis () , self . txuie () , self . abpsie () , self . rxovfis () , self . rxoie ())
     }
 }
 #[doc = "MTL TxQx loCredit register, only TxQ1 support."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
-pub struct MtlTxQxLoCrdt(pub u32);
-impl MtlTxQxLoCrdt {
+pub struct MtlTxqLoCrdt(pub u32);
+impl MtlTxqLoCrdt {
     #[doc = "loCredit."]
     #[must_use]
     #[inline(always)]
@@ -5525,30 +5517,30 @@ impl MtlTxQxLoCrdt {
         self.0 = (self.0 & !(0x1fff_ffff << 0usize)) | (((val as u32) & 0x1fff_ffff) << 0usize);
     }
 }
-impl Default for MtlTxQxLoCrdt {
+impl Default for MtlTxqLoCrdt {
     #[inline(always)]
-    fn default() -> MtlTxQxLoCrdt {
-        MtlTxQxLoCrdt(0)
+    fn default() -> MtlTxqLoCrdt {
+        MtlTxqLoCrdt(0)
     }
 }
-impl core::fmt::Debug for MtlTxQxLoCrdt {
+impl core::fmt::Debug for MtlTxqLoCrdt {
     fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("MtlTxQxLoCrdt")
+        f.debug_struct("MtlTxqLoCrdt")
             .field("lc", &self.lc())
             .finish()
     }
 }
 #[cfg(feature = "defmt")]
-impl defmt::Format for MtlTxQxLoCrdt {
+impl defmt::Format for MtlTxqLoCrdt {
     fn format(&self, f: defmt::Formatter) {
-        defmt::write!(f, "MtlTxQxLoCrdt {{ lc: {=u32:?} }}", self.lc())
+        defmt::write!(f, "MtlTxqLoCrdt {{ lc: {=u32:?} }}", self.lc())
     }
 }
 #[doc = "MTL TxQx Operation Mode register."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
-pub struct MtlTxQxOpMode(pub u32);
-impl MtlTxQxOpMode {
+pub struct MtlTxqOpMode(pub u32);
+impl MtlTxqOpMode {
     #[doc = "Flush Transmit Queue When this bit is set, the Tx queue controller logic is reset to its default values."]
     #[must_use]
     #[inline(always)]
@@ -5610,15 +5602,15 @@ impl MtlTxQxOpMode {
         self.0 = (self.0 & !(0x07 << 16usize)) | (((val as u32) & 0x07) << 16usize);
     }
 }
-impl Default for MtlTxQxOpMode {
+impl Default for MtlTxqOpMode {
     #[inline(always)]
-    fn default() -> MtlTxQxOpMode {
-        MtlTxQxOpMode(0)
+    fn default() -> MtlTxqOpMode {
+        MtlTxqOpMode(0)
     }
 }
-impl core::fmt::Debug for MtlTxQxOpMode {
+impl core::fmt::Debug for MtlTxqOpMode {
     fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("MtlTxQxOpMode")
+        f.debug_struct("MtlTxqOpMode")
             .field("ftq", &self.ftq())
             .field("tsf", &self.tsf())
             .field("txqen", &self.txqen())
@@ -5628,16 +5620,16 @@ impl core::fmt::Debug for MtlTxQxOpMode {
     }
 }
 #[cfg(feature = "defmt")]
-impl defmt::Format for MtlTxQxOpMode {
+impl defmt::Format for MtlTxqOpMode {
     fn format(&self, f: defmt::Formatter) {
-        defmt :: write ! (f , "MtlTxQxOpMode {{ ftq: {=bool:?}, tsf: {=bool:?}, txqen: {=u8:?}, ttc: {=u8:?}, tqs: {=u8:?} }}" , self . ftq () , self . tsf () , self . txqen () , self . ttc () , self . tqs ())
+        defmt :: write ! (f , "MtlTxqOpMode {{ ftq: {=bool:?}, tsf: {=bool:?}, txqen: {=u8:?}, ttc: {=u8:?}, tqs: {=u8:?} }}" , self . ftq () , self . tsf () , self . txqen () , self . ttc () , self . tqs ())
     }
 }
 #[doc = "no description available."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
-pub struct MtlTxQxQntmWght(pub u32);
-impl MtlTxQxQntmWght {
+pub struct MtlTxqQntmWght(pub u32);
+impl MtlTxqQntmWght {
     #[doc = "Average Bits per Slot."]
     #[must_use]
     #[inline(always)]
@@ -5651,30 +5643,30 @@ impl MtlTxQxQntmWght {
         self.0 = (self.0 & !(0x001f_ffff << 0usize)) | (((val as u32) & 0x001f_ffff) << 0usize);
     }
 }
-impl Default for MtlTxQxQntmWght {
+impl Default for MtlTxqQntmWght {
     #[inline(always)]
-    fn default() -> MtlTxQxQntmWght {
-        MtlTxQxQntmWght(0)
+    fn default() -> MtlTxqQntmWght {
+        MtlTxqQntmWght(0)
     }
 }
-impl core::fmt::Debug for MtlTxQxQntmWght {
+impl core::fmt::Debug for MtlTxqQntmWght {
     fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("MtlTxQxQntmWght")
+        f.debug_struct("MtlTxqQntmWght")
             .field("iscqw", &self.iscqw())
             .finish()
     }
 }
 #[cfg(feature = "defmt")]
-impl defmt::Format for MtlTxQxQntmWght {
+impl defmt::Format for MtlTxqQntmWght {
     fn format(&self, f: defmt::Formatter) {
-        defmt::write!(f, "MtlTxQxQntmWght {{ iscqw: {=u32:?} }}", self.iscqw())
+        defmt::write!(f, "MtlTxqQntmWght {{ iscqw: {=u32:?} }}", self.iscqw())
     }
 }
 #[doc = "MTL TxQx SendSlopCredit register, only TxQ1 support."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
-pub struct MtlTxQxSndslpCrdt(pub u32);
-impl MtlTxQxSndslpCrdt {
+pub struct MtlTxqSndslpCrdt(pub u32);
+impl MtlTxqSndslpCrdt {
     #[doc = "sendSlopeCredit."]
     #[must_use]
     #[inline(always)]
@@ -5688,30 +5680,30 @@ impl MtlTxQxSndslpCrdt {
         self.0 = (self.0 & !(0x3fff << 0usize)) | (((val as u32) & 0x3fff) << 0usize);
     }
 }
-impl Default for MtlTxQxSndslpCrdt {
+impl Default for MtlTxqSndslpCrdt {
     #[inline(always)]
-    fn default() -> MtlTxQxSndslpCrdt {
-        MtlTxQxSndslpCrdt(0)
+    fn default() -> MtlTxqSndslpCrdt {
+        MtlTxqSndslpCrdt(0)
     }
 }
-impl core::fmt::Debug for MtlTxQxSndslpCrdt {
+impl core::fmt::Debug for MtlTxqSndslpCrdt {
     fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("MtlTxQxSndslpCrdt")
+        f.debug_struct("MtlTxqSndslpCrdt")
             .field("ssc", &self.ssc())
             .finish()
     }
 }
 #[cfg(feature = "defmt")]
-impl defmt::Format for MtlTxQxSndslpCrdt {
+impl defmt::Format for MtlTxqSndslpCrdt {
     fn format(&self, f: defmt::Formatter) {
-        defmt::write!(f, "MtlTxQxSndslpCrdt {{ ssc: {=u16:?} }}", self.ssc())
+        defmt::write!(f, "MtlTxqSndslpCrdt {{ ssc: {=u16:?} }}", self.ssc())
     }
 }
 #[doc = "MTL TxQx Underflow register."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
-pub struct MtlTxQxUndrflw(pub u32);
-impl MtlTxQxUndrflw {
+pub struct MtlTxqUndrflw(pub u32);
+impl MtlTxqUndrflw {
     #[doc = "Underflow Packet Counter This field indicates the number of packets aborted by the controller because of Tx Queue Underflow."]
     #[must_use]
     #[inline(always)]
@@ -5737,26 +5729,26 @@ impl MtlTxQxUndrflw {
         self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
     }
 }
-impl Default for MtlTxQxUndrflw {
+impl Default for MtlTxqUndrflw {
     #[inline(always)]
-    fn default() -> MtlTxQxUndrflw {
-        MtlTxQxUndrflw(0)
+    fn default() -> MtlTxqUndrflw {
+        MtlTxqUndrflw(0)
     }
 }
-impl core::fmt::Debug for MtlTxQxUndrflw {
+impl core::fmt::Debug for MtlTxqUndrflw {
     fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("MtlTxQxUndrflw")
+        f.debug_struct("MtlTxqUndrflw")
             .field("uffrmcnt", &self.uffrmcnt())
             .field("ufcntovf", &self.ufcntovf())
             .finish()
     }
 }
 #[cfg(feature = "defmt")]
-impl defmt::Format for MtlTxQxUndrflw {
+impl defmt::Format for MtlTxqUndrflw {
     fn format(&self, f: defmt::Formatter) {
         defmt::write!(
             f,
-            "MtlTxQxUndrflw {{ uffrmcnt: {=u16:?}, ufcntovf: {=bool:?} }}",
+            "MtlTxqUndrflw {{ uffrmcnt: {=u16:?}, ufcntovf: {=bool:?} }}",
             self.uffrmcnt(),
             self.ufcntovf()
         )

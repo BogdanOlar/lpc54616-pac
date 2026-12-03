@@ -2541,6 +2541,14 @@ transforms:
   # USBFSH (OHCI): HcInterruptDisable shares HcInterruptEnable's fieldset.
   - !ModifyRegisters { blocks: usbfsh::Usbfsh, registers: hcinterruptdisable, fieldset: usbfsh::regs::Hcinterruptenable }
   - !DeleteFieldsets { from: "usbfsh::regs::Hcinterruptdisable" }
+  # ENET: chiptool snake-cases the SVD's DMA_CHx_/MTL_TXQx_ prefixes into dma_c_hx_/mtl_tx_qx_, and they repeat the
+  # array's name: dma_ch(n).dma_c_hx_ctrl() -> dma_ch(n).ctrl(), mtl_queue(n).mtl_tx_qx_op_mode() -> tx_op_mode().
+  # Fieldsets DmaCHxCtrl -> DmaChCtrl, MtlTxQxOpMode -> MtlTxqOpMode. The other odd ENET spellings (mac_pmt_crtl_stat,
+  # mac_wd_timerout, ...) are NXP's own names in UM10912 and the SDK, kept.
+  - !RenameRegisters { block: enet::DmaCh, from: "dma_c_hx_(.+)", to: "$1" }
+  - !RenameRegisters { block: enet::MtlQueue, from: "mtl_(tx|rx)_qx_(.+)", to: "${1}_$2" }
+  - !Rename { from: "enet::regs::DmaCHx(.+)", to: "enet::regs::DmaCh$1", type: Fieldset }
+  - !Rename { from: "enet::regs::Mtl(Tx|Rx)Qx(.+)", to: "enet::regs::Mtl${1}q$2", type: Fieldset }
   # ===========================================================================
   # PINT (UM10912 chapter 12), GINT (chapter 14), INPUTMUX (chapter 11)
   # ===========================================================================

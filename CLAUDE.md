@@ -55,7 +55,8 @@ style; `~/Workspace/Projects/sf32lb52-pac/transform/SF32LB52x.yaml` is another e
   YAML tags.
 - `!Add` takes IR keys in `kind/name` form (`fieldset/can::regs::Crel:`), not nested `fieldsets:` maps.
   `!AddRegisters` appends, so follow it with `!Sort` (it changed nothing else in this IR).
-- Regexes in transforms are anchored by chiptool (`^…$` added), so don't write anchors. In a YAML flow map
+- Regexes in transforms are anchored by chiptool (`^…$` added), so don't write anchors. In `to:`, write `${1}_$2`, not
+  `$1_$2`: the Rust regex crate reads `$1_` as a group named `1_` (empty), which gave "Duplicate use of new names". In a YAML flow map
   (`{ … }`), quote any value with `[`, `]` or `,`, including descriptions.
 - `update.sh` deletes `src/lpc54616/` before `chiptool generate`: a transform error leaves the tree without it
   until the next good run.
@@ -237,7 +238,11 @@ ETM, which `cortex-m` provides); `DeleteFieldsets useless`; and `CleanDescriptio
      those whose field description doesn't say what `true` means (Reset/Normal, Up/UpDown, …): revisit per peripheral.
    - Won't fix (user decision): the "LPC5411x …"/"LPC5460x …" prefixes in block and peripheral descriptions, left over
      from older SVDs. Harmless; don't add transforms just to fix another controller's name in a description.
-   - Open: rename SVD typos.
+   - ~~Rename SVD typos~~ (done): the odd spellings (`mac_pmt_crtl_stat`, `mac_wd_timerout`, `d_prftch_dis`,
+     `ap_fs_dev_clk`, …) are NXP's own names in UM10912 and the SDK, kept so the manual stays greppable. The one real
+     defect was chiptool's snake-casing of ENET's array prefixes: `dma_ch(n).dma_c_hx_ctrl()` → `dma_ch(n).ctrl()`,
+     `mtl_queue(n).mtl_tx_qx_op_mode()` → `tx_op_mode()`, fieldsets `DmaCHx*` → `DmaCh*`, `Mtl(Tx|Rx)Qx*` → `Mtl(Tx|Rx)q*`.
+     Description typos in untouched blocks: not chased.
 
 ## footguns.md
 

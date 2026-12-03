@@ -16,107 +16,103 @@ impl DmaCh {
     }
     #[doc = "DMA Channelx Control."]
     #[inline(always)]
-    pub const fn dma_c_hx_ctrl(self) -> crate::common::Reg<regs::DmaCHxCtrl, crate::common::RW> {
+    pub const fn ctrl(self) -> crate::common::Reg<regs::DmaChCtrl, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
     }
     #[doc = "DMA Channelx Transmit Control."]
     #[inline(always)]
-    pub const fn dma_c_hx_tx_ctrl(
-        self,
-    ) -> crate::common::Reg<regs::DmaCHxTxCtrl, crate::common::RW> {
+    pub const fn tx_ctrl(self) -> crate::common::Reg<regs::DmaChTxCtrl, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _) }
     }
     #[doc = "DMA Channelx Receive Control."]
     #[inline(always)]
-    pub const fn dma_c_hx_rx_ctrl(
-        self,
-    ) -> crate::common::Reg<regs::DmaCHxRxCtrl, crate::common::RW> {
+    pub const fn rx_ctrl(self) -> crate::common::Reg<regs::DmaChRxCtrl, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _) }
     }
     #[doc = "no description available."]
     #[inline(always)]
-    pub const fn dma_c_hx_txdesc_list_addr(
+    pub const fn txdesc_list_addr(
         self,
-    ) -> crate::common::Reg<regs::DmaCHxTxdescListAddr, crate::common::RW> {
+    ) -> crate::common::Reg<regs::DmaChTxdescListAddr, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _) }
     }
     #[doc = "no description available."]
     #[inline(always)]
-    pub const fn dma_c_hx_rxdesc_list_addr(
+    pub const fn rxdesc_list_addr(
         self,
-    ) -> crate::common::Reg<regs::DmaCHxRxdescListAddr, crate::common::RW> {
+    ) -> crate::common::Reg<regs::DmaChRxdescListAddr, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _) }
     }
     #[doc = "no description available."]
     #[inline(always)]
-    pub const fn dma_c_hx_txdesc_tail_ptr(
+    pub const fn txdesc_tail_ptr(
         self,
-    ) -> crate::common::Reg<regs::DmaCHxTxdescTailPtr, crate::common::RW> {
+    ) -> crate::common::Reg<regs::DmaChTxdescTailPtr, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _) }
     }
     #[doc = "no description available."]
     #[inline(always)]
-    pub const fn dma_c_hx_rxdesc_tail_ptr(
+    pub const fn rxdesc_tail_ptr(
         self,
-    ) -> crate::common::Reg<regs::DmaCHxRxdescTailPtr, crate::common::RW> {
+    ) -> crate::common::Reg<regs::DmaChRxdescTailPtr, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x28usize) as _) }
     }
     #[doc = "no description available."]
     #[inline(always)]
-    pub const fn dma_c_hx_txdesc_ring_length(
+    pub const fn txdesc_ring_length(
         self,
-    ) -> crate::common::Reg<regs::DmaCHxTxdescRingLength, crate::common::RW> {
+    ) -> crate::common::Reg<regs::DmaChTxdescRingLength, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x2cusize) as _) }
     }
     #[doc = "Channelx Rx descriptor Ring Length."]
     #[inline(always)]
-    pub const fn dma_c_hx_rxdesc_ring_length(
+    pub const fn rxdesc_ring_length(
         self,
-    ) -> crate::common::Reg<regs::DmaCHxRxdescRingLength, crate::common::RW> {
+    ) -> crate::common::Reg<regs::DmaChRxdescRingLength, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x30usize) as _) }
     }
     #[doc = "Channelx Interrupt Enable."]
     #[inline(always)]
-    pub const fn dma_c_hx_int_en(self) -> crate::common::Reg<regs::DmaCHxIntEn, crate::common::RW> {
+    pub const fn int_en(self) -> crate::common::Reg<regs::DmaChIntEn, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x34usize) as _) }
     }
     #[doc = "Receive Interrupt Watchdog Timer."]
     #[inline(always)]
-    pub const fn dma_c_hx_rx_int_wdtimer(
+    pub const fn rx_int_wdtimer(
         self,
-    ) -> crate::common::Reg<regs::DmaCHxRxIntWdtimer, crate::common::RW> {
+    ) -> crate::common::Reg<regs::DmaChRxIntWdtimer, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x38usize) as _) }
     }
     #[doc = "Slot Function Control and Status."]
     #[inline(always)]
-    pub const fn dma_c_hx_slot_func_ctrl_stat(
+    pub const fn slot_func_ctrl_stat(
         self,
-    ) -> crate::common::Reg<regs::DmaCHxSlotFuncCtrlStat, crate::common::RW> {
+    ) -> crate::common::Reg<regs::DmaChSlotFuncCtrlStat, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x3cusize) as _) }
     }
     #[doc = "Channelx Current Host Transmit descriptor."]
     #[inline(always)]
-    pub const fn dma_c_hx_cur_hst_txdesc(self) -> crate::common::Reg<u32, crate::common::R> {
+    pub const fn cur_hst_txdesc(self) -> crate::common::Reg<u32, crate::common::R> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x44usize) as _) }
     }
     #[doc = "no description available."]
     #[inline(always)]
-    pub const fn dma_c_hx_cur_hst_rxdesc(self) -> crate::common::Reg<u32, crate::common::R> {
+    pub const fn cur_hst_rxdesc(self) -> crate::common::Reg<u32, crate::common::R> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x4cusize) as _) }
     }
     #[doc = "no description available."]
     #[inline(always)]
-    pub const fn dma_c_hx_cur_hst_txbuf(self) -> crate::common::Reg<u32, crate::common::R> {
+    pub const fn cur_hst_txbuf(self) -> crate::common::Reg<u32, crate::common::R> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x54usize) as _) }
     }
     #[doc = "Channelx Current Application Receive Buffer Address."]
     #[inline(always)]
-    pub const fn dma_c_hx_cur_hst_rxbuf(self) -> crate::common::Reg<u32, crate::common::R> {
+    pub const fn cur_hst_rxbuf(self) -> crate::common::Reg<u32, crate::common::R> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x5cusize) as _) }
     }
     #[doc = "Channelx DMA status register."]
     #[inline(always)]
-    pub const fn dma_c_hx_stat(self) -> crate::common::Reg<regs::DmaCHxStat, crate::common::RW> {
+    pub const fn stat(self) -> crate::common::Reg<regs::DmaChStat, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x60usize) as _) }
     }
 }
@@ -458,94 +454,78 @@ impl MtlQueue {
     }
     #[doc = "MTL TxQx Operation Mode register."]
     #[inline(always)]
-    pub const fn mtl_tx_qx_op_mode(
-        self,
-    ) -> crate::common::Reg<regs::MtlTxQxOpMode, crate::common::RW> {
+    pub const fn tx_op_mode(self) -> crate::common::Reg<regs::MtlTxqOpMode, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
     }
     #[doc = "MTL TxQx Underflow register."]
     #[inline(always)]
-    pub const fn mtl_tx_qx_undrflw(
-        self,
-    ) -> crate::common::Reg<regs::MtlTxQxUndrflw, crate::common::R> {
+    pub const fn tx_undrflw(self) -> crate::common::Reg<regs::MtlTxqUndrflw, crate::common::R> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _) }
     }
     #[doc = "MTL TxQx Debug register."]
     #[inline(always)]
-    pub const fn mtl_tx_qx_dbg(self) -> crate::common::Reg<regs::MtlTxQxDbg, crate::common::R> {
+    pub const fn tx_dbg(self) -> crate::common::Reg<regs::MtlTxqDbg, crate::common::R> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _) }
     }
     #[doc = "MTL TxQx ETS control register, only TxQ1 support."]
     #[inline(always)]
-    pub const fn mtl_tx_qx_ets_ctrl(
-        self,
-    ) -> crate::common::Reg<regs::MtlTxQxEtsCtrl, crate::common::RW> {
+    pub const fn tx_ets_ctrl(self) -> crate::common::Reg<regs::MtlTxqEtsCtrl, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _) }
     }
     #[doc = "MTL TxQx ETS Status register."]
     #[inline(always)]
-    pub const fn mtl_tx_qx_ets_stat(
-        self,
-    ) -> crate::common::Reg<regs::MtlTxQxEtsStat, crate::common::RW> {
+    pub const fn tx_ets_stat(self) -> crate::common::Reg<regs::MtlTxqEtsStat, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _) }
     }
     #[doc = "no description available."]
     #[inline(always)]
-    pub const fn mtl_tx_qx_qntm_wght(
-        self,
-    ) -> crate::common::Reg<regs::MtlTxQxQntmWght, crate::common::RW> {
+    pub const fn tx_qntm_wght(self) -> crate::common::Reg<regs::MtlTxqQntmWght, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _) }
     }
     #[doc = "MTL TxQx SendSlopCredit register, only TxQ1 support."]
     #[inline(always)]
-    pub const fn mtl_tx_qx_sndslp_crdt(
+    pub const fn tx_sndslp_crdt(
         self,
-    ) -> crate::common::Reg<regs::MtlTxQxSndslpCrdt, crate::common::RW> {
+    ) -> crate::common::Reg<regs::MtlTxqSndslpCrdt, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _) }
     }
     #[doc = "MTL TxQx hiCredit register, only TxQ1 support."]
     #[inline(always)]
-    pub const fn mtl_tx_qx_hi_crdt(
-        self,
-    ) -> crate::common::Reg<regs::MtlTxQxHiCrdt, crate::common::RW> {
+    pub const fn tx_hi_crdt(self) -> crate::common::Reg<regs::MtlTxqHiCrdt, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _) }
     }
     #[doc = "MTL TxQx loCredit register, only TxQ1 support."]
     #[inline(always)]
-    pub const fn mtl_tx_qx_lo_crdt(
-        self,
-    ) -> crate::common::Reg<regs::MtlTxQxLoCrdt, crate::common::RW> {
+    pub const fn tx_lo_crdt(self) -> crate::common::Reg<regs::MtlTxqLoCrdt, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x24usize) as _) }
     }
     #[doc = "no description available."]
     #[inline(always)]
-    pub const fn mtl_tx_qx_intctrl_stat(
+    pub const fn tx_intctrl_stat(
         self,
-    ) -> crate::common::Reg<regs::MtlTxQxIntctrlStat, crate::common::RW> {
+    ) -> crate::common::Reg<regs::MtlTxqIntctrlStat, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x2cusize) as _) }
     }
     #[doc = "MTL RxQx Operation Mode register."]
     #[inline(always)]
-    pub const fn mtl_rx_qx_op_mode(
-        self,
-    ) -> crate::common::Reg<regs::MtlRxQxOpMode, crate::common::RW> {
+    pub const fn rx_op_mode(self) -> crate::common::Reg<regs::MtlRxqOpMode, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x30usize) as _) }
     }
     #[doc = "MTL RxQx Missed Packet Overflow Counter register."]
     #[inline(always)]
-    pub const fn mtl_rx_qx_misspkt_ovrflw_cnt(
+    pub const fn rx_misspkt_ovrflw_cnt(
         self,
-    ) -> crate::common::Reg<regs::MtlRxQxMisspktOvrflwCnt, crate::common::RW> {
+    ) -> crate::common::Reg<regs::MtlRxqMisspktOvrflwCnt, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x34usize) as _) }
     }
     #[doc = "MTL RxQx Debug register."]
     #[inline(always)]
-    pub const fn mtl_rx_qx_dbg(self) -> crate::common::Reg<regs::MtlRxQxDbg, crate::common::RW> {
+    pub const fn rx_dbg(self) -> crate::common::Reg<regs::MtlRxqDbg, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x38usize) as _) }
     }
     #[doc = "MTL RxQx Control register."]
     #[inline(always)]
-    pub const fn mtl_rx_qx_ctrl(self) -> crate::common::Reg<regs::MtlRxQxCtrl, crate::common::RW> {
+    pub const fn rx_ctrl(self) -> crate::common::Reg<regs::MtlRxqCtrl, crate::common::RW> {
         unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x3cusize) as _) }
     }
 }
