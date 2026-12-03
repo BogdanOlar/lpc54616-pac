@@ -704,6 +704,166 @@ transforms:
           fieldset: iocon::regs::Pio
   - !DeleteFieldsets { from: "iocon::regs::Pio[0-5][0-9]+" }
   - !DeleteEnums { from: "iocon::vals::Pio[0-5][0-9]+.+" }
+  # ===========================================================================
+  # USBHSD (USB1 high-speed device, UM10912 chapter 39)
+  # ===========================================================================
+  # Endpoint bits use the physical endpoint index n = 2 * endpoint + (1 for IN): EP0 OUT = 0, EP0 IN = 1 ...
+  # EP5 IN = 11. Field arrays start at bit 0 for all registers, so n is the same everywhere (EPINUSE and
+  # EPBUFCFG bits 0..1 are fixed to 0: EP0 is always single buffered).
+  # ULPIDEBUG (0x3C) is in the SVD only: not in UM10912 nor the SDK header, so it goes (as CAN's RWD).
+  # DEVCMDSTAT.LPM_REWP (bit 20) is in the SVD and the SDK (which reads it), but UM10912 table 935 lists 21:20 as
+  # reserved: kept. EPTOGGLE is 29:0 in UM10912; only 12 physical endpoints exist (the board reads 0x25).
+  # Cross-checked with lpc55-pac (LPC55S69 USBHSD: same layout, no ULPIDEBUG, EPTOGGLE read-only) and lpc55-hal.
+  # Board (Zephyr running): DEVCMDSTAT 0x1081008a (HS, address 10), EPLISTSTART = DATABUFSTART = 0x40100000.
+  - !Add
+      ir:
+        fieldset/usbhsd::regs::Devcmdstat:
+          description: Device command/status.
+          fields:
+            - { name: dev_addr, description: "USB device address. A bus reset sets it to 0. For SET_ADDRESS, write it before completing the status stage.", bit_offset: 0, bit_size: 7 }
+            - { name: dev_en, description: "Device enable: respond to packets for dev_addr.", bit_offset: 7, bit_size: 1 }
+            - { name: setup, description: "SETUP token received. While set, the hardware NAKs all IN and OUT tokens. Write 1 to clear, only after clearing Active and Stall of EP0 OUT and IN in the endpoint list.", bit_offset: 8, bit_size: 1 }
+            - { name: force_needclk, description: "Keep USB1_NEEDCLK at 1: the clock isn't stopped in suspend.", bit_offset: 9, bit_size: 1 }
+            - { name: force_vbus, description: "Ignore the PHY's VBUS detection and treat VBUS as present.", bit_offset: 10, bit_size: 1 }
+            - { name: lpm_sup, description: "LPM (Link Power Management) supported. Set at reset.", bit_offset: 11, bit_size: 1 }
+            - { name: intonnak_ao, description: "Interrupt and bulk OUT endpoints also interrupt on NAKed packets, not only on ACKed ones.", bit_offset: 12, bit_size: 1 }
+            - { name: intonnak_ai, description: "Interrupt and bulk IN endpoints also interrupt on NAKed packets, not only on ACKed ones.", bit_offset: 13, bit_size: 1 }
+            - { name: intonnak_co, description: "Control OUT endpoint also interrupts on NAKed packets, not only on ACKed ones.", bit_offset: 14, bit_size: 1 }
+            - { name: intonnak_ci, description: "Control IN endpoint also interrupts on NAKed packets, not only on ACKed ones.", bit_offset: 15, bit_size: 1 }
+            - { name: dcon, description: "Connect: the D+ pull-up is on while this and vbus_debounced are set.", bit_offset: 16, bit_size: 1 }
+            - { name: dsus, description: "Suspended: set by the hardware after 3 ms without bus activity, cleared on any activity. Writing 0 while suspended and connected signals remote wake-up; writing 1 has no effect.", bit_offset: 17, bit_size: 1 }
+            - { name: lpm_sus, description: "LPM suspended: set after the device acknowledged an LPM request. Writing 0 signals remote wake-up (allowed only when lpm_rewp is set).", bit_offset: 19, bit_size: 1 }
+            - { name: lpm_rewp, description: "LPM remote wake-up enabled by the host. Read-only (UM10912 lists bit 20 as reserved; the SVD and SDK have it).", bit_offset: 20, bit_size: 1 }
+            - { name: speed, description: "Bus speed of the connection. Read-only.", bit_offset: 22, bit_size: 2, enum: usbhsd::vals::Speed }
+            - { name: dcon_c, description: "Connect change: the pull-up was disconnected because VBUS went away. Write 1 to clear.", bit_offset: 24, bit_size: 1 }
+            - { name: dsus_c, description: "Suspend change: dsus toggled (suspend, disconnect or resume). Write 1 to clear.", bit_offset: 25, bit_size: 1 }
+            - { name: dres_c, description: "Reset change: a bus reset was received; the device is back in the default state (address 0, unconfigured). Write 1 to clear.", bit_offset: 26, bit_size: 1 }
+            - { name: vbus_debounced, description: "VBUS present. Rises at once, falls after VBUS has been low for 3 ms. Read-only.", bit_offset: 28, bit_size: 1 }
+            - { name: phy_test_mode, description: "USB 2.0 test mode of the PHY.", bit_offset: 29, bit_size: 3, enum: usbhsd::vals::PhyTestMode }
+        enum/usbhsd::vals::Speed:
+          description: Bus speed. 0 and 3 (SuperSpeed) are reserved.
+          bit_size: 2
+          variants:
+            - { name: Full, value: 1, description: Full speed (12 Mbit/s). }
+            - { name: High, value: 2, description: High speed (480 Mbit/s). }
+        enum/usbhsd::vals::PhyTestMode:
+          description: USB 2.0 test mode (USB 2.0 specification 7.1.20). 6 and 7 are reserved.
+          bit_size: 3
+          variants:
+            - { name: Disabled, value: 0, description: Normal operation. }
+            - { name: TestJ, value: 1, description: Test_J. }
+            - { name: TestK, value: 2, description: Test_K. }
+            - { name: TestSe0Nak, value: 3, description: Test_SE0_NAK. }
+            - { name: TestPacket, value: 4, description: Test_Packet. }
+            - { name: TestForceEnable, value: 5, description: Test_Force_Enable. }
+        fieldset/usbhsd::regs::Info:
+          description: Frame number, last error and controller revision.
+          fields:
+            - { name: frame_nr, description: "Frame number of the last SOF received (if the SOF had a CRC error, the corrupted number).", bit_offset: 0, bit_size: 11 }
+            - { name: err_code, description: Last error., bit_offset: 11, bit_size: 4, enum: usbhsd::vals::ErrCode }
+            - { name: minrev, description: Minor revision (0)., bit_offset: 16, bit_size: 8 }
+            - { name: majrev, description: Major revision (2)., bit_offset: 24, bit_size: 8 }
+        enum/usbhsd::vals::ErrCode:
+          description: Error code.
+          bit_size: 4
+          variants:
+            - { name: NoError, value: 0, description: No error. }
+            - { name: PidEncoding, value: 1, description: PID encoding error. }
+            - { name: PidUnknown, value: 2, description: Unknown PID. }
+            - { name: UnexpectedPacket, value: 3, description: Unexpected packet. }
+            - { name: TokenCrc, value: 4, description: Token CRC error. }
+            - { name: DataCrc, value: 5, description: Data CRC error. }
+            - { name: Timeout, value: 6, description: Time-out. }
+            - { name: Babble, value: 7, description: Babble. }
+            - { name: TruncatedEop, value: 8, description: Truncated EOP. }
+            - { name: Nak, value: 9, description: NAK sent or received. }
+            - { name: SentStall, value: 10, description: STALL sent. }
+            - { name: Overrun, value: 11, description: Overrun. }
+            - { name: SentEmptyPacket, value: 12, description: Empty packet sent. }
+            - { name: Bitstuff, value: 13, description: Bit stuffing error. }
+            - { name: Sync, value: 14, description: Sync error. }
+            - { name: WrongDataToggle, value: 15, description: Wrong data toggle. }
+        fieldset/usbhsd::regs::Epliststart:
+          description: "Address of the endpoint command/status list: 256-byte aligned, in USB RAM (0x4010_0000)."
+          fields:
+            - { name: ep_list_prg, description: Address bits 19:8., bit_offset: 8, bit_size: 12 }
+            - { name: ep_list_fixed, description: "Address bits 31:20, fixed to 0x401. Read-only.", bit_offset: 20, bit_size: 12 }
+        fieldset/usbhsd::regs::Databufstart:
+          description: "Base address of the endpoint data buffers. The buffer addresses in the endpoint list hold address bits 16:6 relative to it."
+          fields:
+            - { name: da_buf, description: Address bits 31:18., bit_offset: 18, bit_size: 14 }
+        fieldset/usbhsd::regs::Lpm:
+          description: Link Power Management.
+          fields:
+            - { name: hird_hw, description: "HIRD (Host Initiated Resume Duration) of the last LPM token received. Read-only.", bit_offset: 0, bit_size: 4 }
+            - { name: hird_sw, description: "Time the device needs to come out of LPM suspend after a host-initiated resume.", bit_offset: 4, bit_size: 4 }
+            - { name: data_pending, description: "While set (and DEVCMDSTAT.lpm_sup), LPM tokens get NYET instead of ACK. Set it while data is pending.", bit_offset: 8, bit_size: 1 }
+        fieldset/usbhsd::regs::Epskip:
+          description: "Endpoint skip, one bit per physical endpoint n (2 * endpoint, +1 for IN)."
+          fields:
+            - { name: skip, description: "Write 1 to deactivate the endpoint's active buffer and give it back to software. The hardware clears the bit when done (but leaves EPINUSE alone) and raises the endpoint interrupt. With double buffering, only the buffer selected by EPINUSE is deactivated.", bit_offset: 0, bit_size: 1, array: { len: 12, stride: 1 } }
+        fieldset/usbhsd::regs::Epinuse:
+          description: "Buffer in use, one bit per physical endpoint n (2 * endpoint, +1 for IN). n = 0 and 1 (EP0) are fixed to 0."
+          fields:
+            - { name: buf, description: "Buffer the hardware uses: false = buffer 0, true = buffer 1.", bit_offset: 0, bit_size: 1, array: { len: 12, stride: 1 } }
+        fieldset/usbhsd::regs::Epbufcfg:
+          description: "Buffer configuration, one bit per physical endpoint n (2 * endpoint, +1 for IN). n = 0 and 1 (EP0) are fixed to 0 (single buffered)."
+          fields:
+            - { name: buf_sb, description: "Double buffering: false = single buffer, true = double buffer. When double buffered, the hardware toggles EPINUSE.buf(n) each time it clears a buffer's Active bit.", bit_offset: 0, bit_size: 1, array: { len: 12, stride: 1 } }
+        fieldset/usbhsd::regs::Intstat:
+          description: "Interrupt status. ep_int(n) is per physical endpoint n (2 * endpoint, +1 for IN)."
+          fields:
+            - { name: ep_int, description: "Endpoint interrupt: the hardware cleared the buffer's Active bit (NBytes reached 0, a short packet or a skip), or, for EP0 OUT, a SETUP packet arrived. With the matching DEVCMDSTAT.intonnak_* bit, also on NAK.", bit_offset: 0, bit_size: 1, array: { len: 12, stride: 1 } }
+            - { name: frame_int, description: "Frame interrupt: set every millisecond while vbus_debounced and dcon are set (for isochronous endpoints).", bit_offset: 30, bit_size: 1 }
+            - { name: dev_int, description: "Device status interrupt: one of DEVCMDSTAT's change bits (dcon_c, dsus_c, dres_c) is set.", bit_offset: 31, bit_size: 1 }
+        fieldset/usbhsd::regs::Inten:
+          description: "Interrupt enable, same layout as INTSTAT."
+          fields:
+            - { name: ep_int_en, description: Endpoint interrupt enable., bit_offset: 0, bit_size: 1, array: { len: 12, stride: 1 } }
+            - { name: frame_int_en, description: Frame interrupt enable., bit_offset: 30, bit_size: 1 }
+            - { name: dev_int_en, description: Device status interrupt enable., bit_offset: 31, bit_size: 1 }
+        fieldset/usbhsd::regs::Intsetstat:
+          description: "Set interrupt status, same layout as INTSTAT. Write 1 to set a flag; reads return INTSTAT."
+          fields:
+            - { name: ep_set_int, description: Set the endpoint interrupt flag., bit_offset: 0, bit_size: 1, array: { len: 12, stride: 1 } }
+            - { name: frame_set_int, description: Set the frame interrupt flag., bit_offset: 30, bit_size: 1 }
+            - { name: dev_set_int, description: Set the device status interrupt flag., bit_offset: 31, bit_size: 1 }
+        fieldset/usbhsd::regs::Eptoggle:
+          description: "Current data toggle, one bit per physical endpoint n (2 * endpoint, +1 for IN). Set it through the TR/TV bits of the endpoint list."
+          fields:
+            - { name: toggle, description: Data toggle (false = DATA0, true = DATA1)., bit_offset: 0, bit_size: 1, array: { len: 12, stride: 1 } }
+  - !DeleteRegisters { block: usbhsd::Usbhsd, from: ".+" }
+  - !DeleteFieldsets { from: usbhsd::regs::Ulpidebug }
+  - !AddRegisters
+      block: usbhsd::Usbhsd
+      registers:
+        - name: devcmdstat
+          description: "Device command/status.<br><br>**WARNING:** setup, dcon_c, dsus_c and dres_c are write-1-to-clear: in `modify()`, set them to false unless they are to be cleared. Writing dsus = 0 while suspended signals remote wake-up, so a `write()` (which starts from 0) can wake the host, and so can a `modify()` if the device suspends between its read and its write."
+          byte_offset: 0x00
+          fieldset: usbhsd::regs::Devcmdstat
+        - { name: info, description: "Info: frame number, last error and revision.", byte_offset: 0x04, access: Read, fieldset: usbhsd::regs::Info }
+        - { name: epliststart, description: Endpoint command/status list start address., byte_offset: 0x08, fieldset: usbhsd::regs::Epliststart }
+        - { name: databufstart, description: Data buffer start address., byte_offset: 0x0c, fieldset: usbhsd::regs::Databufstart }
+        - { name: lpm, description: Link Power Management., byte_offset: 0x10, fieldset: usbhsd::regs::Lpm }
+        - name: epskip
+          description: "Endpoint skip.<br><br>**WARNING:** Write 1 to request a skip; the hardware clears the bit when done. Use `write()` with only the endpoints to skip: a `modify()` that reads a pending skip writes it back and can skip the endpoint's next buffer too."
+          byte_offset: 0x14
+          fieldset: usbhsd::regs::Epskip
+        - name: epinuse
+          description: "Endpoint buffer in use. The hardware toggles the bits of double-buffered endpoints: change a bit only while the endpoint has no active buffer."
+          byte_offset: 0x18
+          fieldset: usbhsd::regs::Epinuse
+        - { name: epbufcfg, description: Endpoint buffer configuration., byte_offset: 0x1c, fieldset: usbhsd::regs::Epbufcfg }
+        - name: intstat
+          description: "Interrupt status.<br><br>**WARNING:** Write 1 to clear, 0 has no effect: use `write()`, never `modify()`, which would also clear every other pending flag."
+          byte_offset: 0x20
+          fieldset: usbhsd::regs::Intstat
+        - { name: inten, description: Interrupt enable., byte_offset: 0x24, fieldset: usbhsd::regs::Inten }
+        - name: intsetstat
+          description: "Set interrupt status.<br><br>**WARNING:** Write 1 to set, 0 has no effect, and reads return INTSTAT: use `write()`. A `modify()` sets again every flag that was pending at its read, including one cleared in between."
+          byte_offset: 0x28
+          fieldset: usbhsd::regs::Intsetstat
+        - { name: eptoggle, description: Endpoint data toggle., byte_offset: 0x34, access: Read, fieldset: usbhsd::regs::Eptoggle }
   - !Sort
 
   - !DeleteFieldsets

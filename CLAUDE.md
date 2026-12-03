@@ -147,8 +147,15 @@ ETM, which `cortex-m` provides); `DeleteFieldsets useless`; and `CleanDescriptio
    fieldset `Pio` for pin types D/A/I (user's rule: all D fields, then A fields that don't overlap (none), then I fields that don't overlap (only `i2cslew`); I2CDRIVE/I2CFILTEROFF are WARNINGs on `slew`/`od`) and enums `Func`,
    `Mode`, `Digimode`, `Slew`; other one-bit fields are bools. Removed 192 fieldsets and 1334 enums. The SVD has
    P0_11/12 as type D; UM10912 and the data sheet say A (noted in the YAML comment).
-4. **USBHSD:** check DEVCMDSTAT / INTSTAT / EPSKIP / EPINUSE / EPBUFCFG / EPTOGGLE fields against UM10912 and
-   `lpc55-hal`'s driver. Bit-per-endpoint fields → field arrays.
+4. **USBHSD:** done: all fieldsets rewritten from UM10912 ch. 39 (`!Add` replaces existing keys). Per-endpoint
+   bits are field arrays indexed by the physical endpoint n = 2 * ep + IN (`intstat.ep_int(n)`, `inten.ep_int_en(n)`,
+   `intsetstat.ep_set_int(n)`, `epskip.skip(n)`, `epinuse.buf(n)`, `epbufcfg.buf_sb(n)`, `eptoggle.toggle(n)`), all
+   starting at bit 0. Enums `Speed`, `PhyTestMode`, `ErrCode`; `databufstart` got a fieldset; `eptoggle` read-only;
+   ULPIDEBUG (0x3C, SVD only) deleted; WARNINGs on `devcmdstat`, `intstat`, `epskip`, `intsetstat`. Cross-checked
+   against lpc55-pac (LPC55S69 SVD: same layout, no ULPIDEBUG, EPTOGGLE and LPM_REWP read-only, no FORCE_VBUS but
+   a FORCE_FS at bit 21 the LPC546 UM doesn't have) and lpc55-hal (uses only DEVCMDSTAT/INTSTAT/INTEN/EPLISTSTART/
+   DATABUFSTART; single buffering only). USB0 (FS device, same IP) is in item 6: lpc55-pac widens EPLISTSTART to
+   one 24-bit `ep_list` for it, and lpc55-hal says FS also has 1 + 5 endpoints despite the UM.
 5. **GPIO** (`B`/`W` byte/word pin blocks, DIR/MASK/PIN/MPIN/SET/CLR/NOT per port), **CTIMER** (MR/CCR arrays),
    **MRT** (channel cluster), **FLEXCOMM/USART**, **WWDT**, **FMC**, **EEPROM**.
 6. Everything else (ENET, EMC, SDIF, SCT0, DMIC, SPIFI, SMARTCARD, USB0/USBFSH/USBHSH, ADC): generic duplicate
