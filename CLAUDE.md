@@ -94,7 +94,7 @@ ETM, which `cortex-m` provides); `DeleteFieldsets useless`; and `CleanDescriptio
 
 **IR counts:** 48 blocks, 766 fieldsets, 1694 enums. About 132k lines of Rust. After CAN/SYSCON/IOCON (3 Dec):
 49 blocks, 561 fieldsets, 373 enums, about 62k lines. After PINT/GINT/INPUTMUX (3 Dec): 46 blocks, 544 fieldsets,
-160 enums. After DMA/USB0: 553 fieldsets, 158 enums.
+160 enums. After DMA/USB0: 553 fieldsets, 158 enums. After SPI/I2C: 549 fieldsets, 150 enums.
 
 **Where the bulk is:**
 - **IOCON:** 192 registers (`pio00` … `pio531`), 192 fieldsets, **1334 enums**. That's 79 % of all enums and the
@@ -168,8 +168,15 @@ ETM, which `cortex-m` provides); `DeleteFieldsets useless`; and `CleanDescriptio
    **FLEXCOMM/USART:** done: both blocks rewritten from UM10912 ch. 24/25. `intenclr`/`fifointenclr` share the SET
    fieldsets, `fifordnopop` shares `Fiford`, `fifowr` write-only; enums kept only for `Datalen`, `Paritysel`,
    `Stoplen`, `Clkpol`, `Syncmst`, `Persel` (31 one-bit enums → bools). WARNINGs on `cfg` (only CFG writable while
-   disabled), `stat`, `fifostat`, `fiford`, `pselid`. SPI/I2C/I2S overlays not done yet (item 6). Board: FC0 =
+   disabled), `stat`, `fifostat`, `fiford`, `pselid`. Board: FC0 =
    Zephyr console USART at 115200 (12 MHz / 13 / 8).
+   **SPI/I2C:** done (UM10912 ch. 26/27), USART style (`intenclr`/`fifointenclr` share the SET fieldsets, `fifordnopop`
+   shares `Fiford`, `fifowr` write-only). SPI: `cfg.spol(n)`, `fifowr.txssel_n(n)`/`fiford.rxssel_n(n)` with
+   `Ssel::{Asserted, NotAsserted}`, `Cpha::{CaptureOnFirst = 0, CaptureOnSecond = 1}` (the UM's Change/Capture invite
+   the inverse; embassy-nxp's LPC55 driver looks inverted), `Master`, `Cpol`, `Spol`. I2C: `slvadr(n)` array, `Clocks`
+   (merged SCL low/high), `Qualmode`, `Automatchread::{Write, Read}`, `Slvstate`, `Mststate`, `Hscapable`; `slvidx` a
+   number. WARNINGs on `stat` (both), `spi::fifostat`/`fiford`, `i2c::mstctl` (not self-clearing start/stop),
+   `slvctl` (erratum I2C.1), `monrxdat`. I2S overlay left for item 6.
    **WWDT:** done: rewritten from UM10912 ch. 18, MOD enums → bools, `feed` write-only; WARNINGs on `mod_` (set-once bits,
    W0C `wdtof` vs W1C `wdint`), `tc` (wdprotect) and `feed` (no WWDT access between 0xAA and 0x55).
    **FMC:** done: signature generator only (wait states are SYSCON FLASHCFG); `fmstatclr` shares `Fmstat`, WARNINGs on
@@ -198,7 +205,7 @@ ETM, which `cortex-m` provides); `DeleteFieldsets useless`; and `CleanDescriptio
    UM10912 says 0x0501_0000), `err_code` writable so `info` stays RW, field widths as in UM10912, undocumented word at
    0x30 = 0xE8 (left out). USBHSD's `info` is read-only in the PAC (UM10912 overview: RO) though its `err_code` is
    also listed R/W: untested, USB1 is Zephyr's live link.
-6. Everything else (ENET, EMC, SDIF, SCT0, DMIC, SPIFI, SMARTCARD, USBFSH/USBHSH, ADC): generic duplicate
+6. Everything else (I2S, ENET, EMC, SDIF, SCT0, DMIC, SPIFI, SMARTCARD, USBFSH/USBHSH, ADC): generic duplicate
    merging (`FindDuplicateEnums` / `FindDuplicateFieldsets` help find candidates), then field arrays where obvious.
 7. Generic passes:
    - ~~Flag-like one-bit enums → bools~~ (done: 63 `!DeleteEnumsWithVariants` patterns, one per variant pair, before

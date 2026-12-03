@@ -1101,6 +1101,338 @@ transforms:
   - !DeleteEnums { from: "flexcomm::vals::(Lock|Usartpresent|Spipresent|I2cpresent|I2spresent)" }
   - !RenameEnumVariants { enum: flexcomm::vals::Persel, from: NoPeriphSelected, to: None }
   # ===========================================================================
+  # SPI (UM10912 chapter 26), Flexcomm function
+  # ===========================================================================
+  # Rewritten like the USART: INTENCLR and FIFOINTENCLR share the SET fieldsets, FIFORDNOPOP shares Fiford, FIFOWR is
+  # write-only. Per-SSEL bits become field arrays: cfg.spol(n) (Spol), fifowr.txssel_n(n) and fiford.rxssel_n(n)
+  # (Ssel::{Asserted, NotAsserted}). CPHA's SVD variants Change/Capture are renamed CaptureOnFirst/CaptureOnSecond:
+  # UM10912 table 452 says 0 = "Change" captures data on the FIRST clock edge (SPI mode 0/2) and 1 = "Capture" on the
+  # second, and the old names invite the opposite mapping (embassy-nxp's LPC55 driver maps CaptureOnFirstTransition to
+  # Cpha::Capture). FIFOWR's control halfword at 0xE22 (16-bit write: change the control bits without pushing data) is
+  # not modelled; the SDK doesn't use it either. DLY, DIV, INTSTAT, FIFOSTAT, FIFOTRIG, FIFOINTSTAT and ID keep the SVD
+  # fieldsets.
+  - !Add
+      ir:
+        block/spi::Spi:
+          description: "SPI function of a Flexcomm Interface."
+          items:
+            - name: cfg
+              description: "Configuration. Change it only while the SPI is disabled and idle (stat.mstidle). Setup order (UM10912 26.6.1): disable the FIFOs (fifocfg), write CFG with enable = 0, enable the FIFOs, then set enable."
+              byte_offset: 0x400
+              fieldset: spi::regs::Cfg
+            - { name: dly, description: "Master-mode delays, in SPI clocks.", byte_offset: 0x404, fieldset: spi::regs::Dly }
+            - name: stat
+              description: "Status.<br><br>**WARNING:** ssa and ssd are write-1-to-clear and writing 1 to endtransfer ends the current transfer: write only the bits to act on with `write()`, never `modify()`, which would clear both flags and could end a transfer."
+              byte_offset: 0x408
+              fieldset: spi::regs::Stat
+            - { name: intenset, description: "Interrupt enables. Read: the enables. Write: 1 sets an enable, 0 does nothing (use `write()`).", byte_offset: 0x40c, fieldset: spi::regs::Intenset }
+            - { name: intenclr, description: "Interrupt enable clear: 1 clears the enable in intenset, 0 does nothing.", byte_offset: 0x410, access: Write, fieldset: spi::regs::Intenset }
+            - { name: div, description: "Master clock divider: SCK = FCLK / (divval + 1).", byte_offset: 0x424, fieldset: spi::regs::Div }
+            - { name: intstat, description: "Pending interrupts that are also enabled.", byte_offset: 0x428, access: Read, fieldset: spi::regs::Intstat }
+            - { name: fifocfg, description: "FIFO configuration. Select the function in PSELID first.", byte_offset: 0xe00, fieldset: spi::regs::Fifocfg }
+            - name: fifostat
+              description: "FIFO status.<br><br>**WARNING:** txerr and rxerr are write-1-to-clear, the rest is read-only: clear with `write()`."
+              byte_offset: 0xe04
+              fieldset: spi::regs::Fifostat
+            - { name: fifotrig, description: FIFO level triggers for interrupts., byte_offset: 0xe08, fieldset: spi::regs::Fifotrig }
+            - { name: fifointenset, description: "FIFO interrupt enables. Read: the enables. Write: 1 sets an enable, 0 does nothing (use `write()`).", byte_offset: 0xe10, fieldset: spi::regs::Fifointenset }
+            - { name: fifointenclr, description: "FIFO interrupt enable clear: 1 clears the enable, 0 does nothing. Reads return the enables.", byte_offset: 0xe14, fieldset: spi::regs::Fifointenset }
+            - { name: fifointstat, description: "Pending FIFO and peripheral interrupts that are also enabled.", byte_offset: 0xe18, access: Read, fieldset: spi::regs::Fifointstat }
+            - name: fifowr
+              description: "Push data and its control bits into the TX FIFO. Every word, halfword or byte write pushes; a word write with a non-zero upper halfword also replaces the control bits (all of them), otherwise the current ones are reused. A receive-only slave still needs one write to make the control bits active."
+              byte_offset: 0xe20
+              access: Write
+              fieldset: spi::regs::Fifowr
+            - name: fiford
+              description: "Pop received data from the RX FIFO, with the SSEL states.<br><br>**WARNING:** Every CPU read pops the FIFO, so read it once per entry. Debugger reads pop only if fifocfg.popdbg is set; fifordnopop reads without popping."
+              byte_offset: 0xe30
+              access: Read
+              fieldset: spi::regs::Fiford
+            - { name: fifordnopop, description: "The next RX entry without popping it.", byte_offset: 0xe40, access: Read, fieldset: spi::regs::Fiford }
+            - { name: id, description: "Module identification (0xE020).", byte_offset: 0xffc, access: Read, fieldset: spi::regs::Id }
+        fieldset/spi::regs::Cfg:
+          description: Configuration.
+          fields:
+            - { name: enable, description: "Enable. 0 resets the SPI state machine and counters; configuration bits are kept.", bit_offset: 0, bit_size: 1 }
+            - { name: master, description: "Master or slave mode (master: SCK, MOSI and SSEL are outputs).", bit_offset: 2, bit_size: 1, enum: spi::vals::Master }
+            - { name: lsbf, description: "LSB first (false: MSB first).", bit_offset: 3, bit_size: 1 }
+            - { name: cpha, description: "Clock phase.", bit_offset: 4, bit_size: 1, enum: spi::vals::Cpha }
+            - { name: cpol, description: "Clock polarity: rest level of SCK.", bit_offset: 5, bit_size: 1, enum: spi::vals::Cpol }
+            - { name: loop_, description: "Loopback (master mode only): transmit data is received internally.", bit_offset: 7, bit_size: 1 }
+            - { name: spol, description: "Active level of SSELn.", bit_offset: 8, bit_size: 1, array: { len: 4, stride: 1 }, enum: spi::vals::Spol }
+        enum/spi::vals::Master:
+          description: SPI mode.
+          bit_size: 1
+          variants:
+            - { name: Slave, value: 0, description: "Slave: SCK, MOSI and SSEL are inputs, MISO is an output." }
+            - { name: Master, value: 1, description: "Master: SCK, MOSI and SSEL are outputs, MISO is an input." }
+        enum/spi::vals::Cpha:
+          description: "Clock phase. With Cpol: mode 0 = (Low, CaptureOnFirst), 1 = (Low, CaptureOnSecond), 2 = (High, CaptureOnFirst), 3 = (High, CaptureOnSecond)."
+          bit_size: 1
+          variants:
+            - { name: CaptureOnFirst, value: 0, description: "Capture data on the first SCK edge of a transfer (away from the rest level), change it on the following edge. UM10912/SVD name: Change." }
+            - { name: CaptureOnSecond, value: 1, description: "Change data on the first SCK edge, capture it on the following edge. UM10912/SVD name: Capture." }
+        enum/spi::vals::Cpol:
+          description: Clock polarity.
+          bit_size: 1
+          variants:
+            - { name: Low, value: 0, description: SCK rests low. }
+            - { name: High, value: 1, description: SCK rests high. }
+        enum/spi::vals::Spol:
+          description: SSEL polarity.
+          bit_size: 1
+          variants:
+            - { name: Low, value: 0, description: Active low. }
+            - { name: High, value: 1, description: Active high. }
+        fieldset/spi::regs::Stat:
+          description: Status.
+          fields:
+            - { name: ssa, description: "Slave select asserted: some SSEL went from deasserted to asserted (master and slave mode). Write 1 to clear.", bit_offset: 4, bit_size: 1 }
+            - { name: ssd, description: "Slave select deasserted: all asserted SSELs went deasserted (master and slave mode). Write 1 to clear.", bit_offset: 5, bit_size: 1 }
+            - { name: stalled, description: "The SPI is stalled (waiting for TX data or RX space). Read-only.", bit_offset: 6, bit_size: 1 }
+            - { name: endtransfer, description: "Write 1 to end the current transfer once the transmitter is done, as if the last data had eot set (inserting frame_delay and transfer_delay). Reads 1 until the transmitter is idle.", bit_offset: 7, bit_size: 1 }
+            - { name: mstidle, description: "Master idle: the TX holding register is empty and nothing is being sent. Read-only.", bit_offset: 8, bit_size: 1 }
+        fieldset/spi::regs::Intenset:
+          description: "Interrupt enables, at the positions of the STAT flags."
+          fields:
+            - { name: ssaen, description: Slave select asserted., bit_offset: 4, bit_size: 1 }
+            - { name: ssden, description: Slave select deasserted., bit_offset: 5, bit_size: 1 }
+            - { name: mstidleen, description: Master idle., bit_offset: 8, bit_size: 1 }
+        fieldset/spi::regs::Fifocfg:
+          description: FIFO configuration.
+          fields:
+            - { name: enabletx, description: Enable the TX FIFO., bit_offset: 0, bit_size: 1 }
+            - { name: enablerx, description: Enable the RX FIFO., bit_offset: 1, bit_size: 1 }
+            - { name: size, description: "FIFO size: 1 = 8 entries of 16 bits (the only SPI value). Read-only.", bit_offset: 4, bit_size: 2 }
+            - { name: dmatx, description: "Request TX DMA while the TX FIFO is not full.", bit_offset: 12, bit_size: 1 }
+            - { name: dmarx, description: "Request RX DMA while the RX FIFO is not empty.", bit_offset: 13, bit_size: 1 }
+            - { name: waketx, description: "Wake the device for DMA when the TX FIFO level reaches fifotrig.txlvl, even with the txlvl interrupt disabled.", bit_offset: 14, bit_size: 1 }
+            - { name: wakerx, description: "Wake the device for DMA when the RX FIFO level reaches fifotrig.rxlvl, even with the rxlvl interrupt disabled.", bit_offset: 15, bit_size: 1 }
+            - { name: emptytx, description: "Write 1 to empty the TX FIFO. Write-only.", bit_offset: 16, bit_size: 1 }
+            - { name: emptyrx, description: "Write 1 to empty the RX FIFO. Write-only.", bit_offset: 17, bit_size: 1 }
+            - { name: popdbg, description: "Debugger reads of fiford pop the FIFO too (false: they don't). In the SVD and SDK; UM10912 lists bit 18 as reserved.", bit_offset: 18, bit_size: 1 }
+        fieldset/spi::regs::Fifointenset:
+          description: FIFO interrupt enables.
+          fields:
+            - { name: txerr, description: "TX FIFO error (fifostat.txerr).", bit_offset: 0, bit_size: 1 }
+            - { name: rxerr, description: "RX FIFO overflow (fifostat.rxerr).", bit_offset: 1, bit_size: 1 }
+            - { name: txlvl, description: "TX FIFO level reached fifotrig.txlvl (needs fifotrig.txlvlena).", bit_offset: 2, bit_size: 1 }
+            - { name: rxlvl, description: "RX FIFO level reached fifotrig.rxlvl (needs fifotrig.rxlvlena).", bit_offset: 3, bit_size: 1 }
+        fieldset/spi::regs::Fifowr:
+          description: TX FIFO data and control.
+          fields:
+            - { name: txdata, description: Data to send., bit_offset: 0, bit_size: 16 }
+            - { name: txssel_n, description: "SSELn state during this data (master mode). Its pin level follows cfg.spol(n).", bit_offset: 16, bit_size: 1, array: { len: 4, stride: 1 }, enum: spi::vals::Ssel }
+            - { name: eot, description: "End of transfer: deassert SSEL after this data, for at least dly.transfer_delay.", bit_offset: 20, bit_size: 1 }
+            - { name: eof, description: "End of frame: insert dly.frame_delay after this data.", bit_offset: 21, bit_size: 1 }
+            - { name: rxignore, description: "Don't store received data (no RX FIFO entry, no receive flags), so transmitting doesn't wait for reads. false: received data must be read, or the master stalls when the RX FIFO is full (a slave overruns).", bit_offset: 22, bit_size: 1 }
+            - { name: len, description: "Data length in bits minus 1: 3..=15 (4 to 16 bits); 0..=2 are reserved. Longer transfers use several entries.", bit_offset: 24, bit_size: 4 }
+        enum/spi::vals::Ssel:
+          description: Slave select state (the pin level follows cfg.spol(n)).
+          bit_size: 1
+          variants:
+            - { name: Asserted, value: 0, description: Asserted. }
+            - { name: NotAsserted, value: 1, description: Not asserted. }
+        fieldset/spi::regs::Fiford:
+          description: RX FIFO data and SSEL states.
+          fields:
+            - { name: rxdata, description: Received data., bit_offset: 0, bit_size: 16 }
+            - { name: rxssel_n, description: "State of SSELn when the data was received (master and slave mode).", bit_offset: 16, bit_size: 1, array: { len: 4, stride: 1 }, enum: spi::vals::Ssel }
+            - { name: sot, description: "Start of transfer: the first data after the SSELs were asserted (identifies the first entry of transfers longer than 16 bits).", bit_offset: 20, bit_size: 1 }
+  - !DeleteFieldsets { from: "spi::regs::(Intenclr|Fifointenclr|Fifordnopop)" }
+  - !DeleteEnums { from: "spi::vals::(Spol[0-3]|Txssel[0-3]N)" }
+  # ===========================================================================
+  # I2C (UM10912 chapter 27), Flexcomm function
+  # ===========================================================================
+  # Rewritten: INTENCLR shares Intenset, write-only. Enums: Mstscllow/Mstsclhigh merge into Clocks (multiplier 2..9),
+  # Qualmode0 -> Qualmode, Automatchread variants Write/Read, Slvstate variants Address/Receive/Transmit; Slvidx becomes a
+  # number. CLKDIV, MSTDAT, SLVDAT and ID keep the SVD fieldsets. Erratum I2C.1: AUTOACK is unreliable when the CPU clock
+  # is 3x the Flexcomm clock (FCLK) or more.
+  - !Add
+      ir:
+        block/i2c::I2c:
+          description: "I2C function of a Flexcomm Interface (master, slave and monitor)."
+          items:
+            - { name: cfg, description: "Configuration of the master, slave and monitor functions.", byte_offset: 0x800, fieldset: i2c::regs::Cfg }
+            - name: stat
+              description: "Status of the master, slave and monitor functions.<br><br>**WARNING:** Mixes read-only state with write-1-to-clear flags (mstarbloss, mstststperr, slvdesel, monov, monidle, eventtimeout, scltimeout): clear with `write()`, never `modify()`, which would clear every pending flag."
+              byte_offset: 0x804
+              fieldset: i2c::regs::Stat
+            - { name: intenset, description: "Interrupt enables. Read: the enables. Write: 1 sets an enable, 0 does nothing (use `write()`).", byte_offset: 0x808, fieldset: i2c::regs::Intenset }
+            - { name: intenclr, description: "Interrupt enable clear: 1 clears the enable in intenset, 0 does nothing.", byte_offset: 0x80c, access: Write, fieldset: i2c::regs::Intenset }
+            - name: timeout
+              description: "Time-out for stat.eventtimeout and stat.scltimeout. To change it while running: disable time-outs (cfg.timeouten), write, re-enable."
+              byte_offset: 0x810
+              fieldset: i2c::regs::Timeout
+            - { name: clkdiv, description: "I2C function clock = FCLK / (divval + 1): the time base of msttime, timeout and some slave timing.", byte_offset: 0x814, fieldset: i2c::regs::Clkdiv }
+            - { name: intstat, description: "Pending interrupts that are also enabled.", byte_offset: 0x818, access: Read, fieldset: i2c::regs::Intstat }
+            - name: mstctl
+              description: "Master control. Write it only while stat.mstpending is set (or to clear mstdma after a DMA transfer).<br><br>**WARNING:** Always `write()` the complete value, never `modify()`: mststart and mststop are not self-clearing, so OR-ing new bits in can repeat a Start or Stop. In the idle and NACK states, set mstdma together with or after mstcontinue."
+              byte_offset: 0x820
+              fieldset: i2c::regs::Mstctl
+            - { name: msttime, description: "Master SCL low and high times, in I2C function clocks.", byte_offset: 0x824, fieldset: i2c::regs::Msttime }
+            - { name: mstdat, description: "Master data: read the last byte received, write the byte to send.", byte_offset: 0x828, fieldset: i2c::regs::Mstdat }
+            - name: slvctl
+              description: "Slave control. Write it only while stat.slvpending is set. In the address state, set slvdma together with or after slvcontinue.<br><br>**WARNING:** Erratum I2C.1: autoack is unreliable when the CPU clock is 3x the Flexcomm clock (FCLK) or more (keep FCLK equal to or half the CPU clock)."
+              byte_offset: 0x840
+              fieldset: i2c::regs::Slvctl
+            - { name: slvdat, description: "Slave data: read the last byte received, write the byte to send.", byte_offset: 0x844, fieldset: i2c::regs::Slvdat }
+            - { name: slvadr, description: "Slave address n (0 to 3). Only slvadr(0) has autonack and the qualifier (slvqual0). Use address 0 for the general call.", byte_offset: 0x848, array: { len: 4, stride: 4 }, fieldset: i2c::regs::Slvadr }
+            - { name: slvqual0, description: Qualifier for slave address 0., byte_offset: 0x858, fieldset: i2c::regs::Slvqual0 }
+            - name: monrxdat
+              description: "Monitor data: every byte on the bus, with Start, repeated Start and NACK.<br><br>**WARNING:** A read clears stat.monrdy (a debugger view of the register too)."
+              byte_offset: 0x880
+              access: Read
+              fieldset: i2c::regs::Monrxdat
+            - { name: id, description: "Module identification (0xE030).", byte_offset: 0xffc, access: Read, fieldset: i2c::regs::Id }
+        fieldset/i2c::regs::Cfg:
+          description: Configuration.
+          fields:
+            - { name: msten, description: "Master enable. 0 resets the master function; its configuration is kept.", bit_offset: 0, bit_size: 1 }
+            - { name: slven, description: "Slave enable. 0 resets the slave function; its configuration is kept.", bit_offset: 1, bit_size: 1 }
+            - { name: monen, description: "Monitor enable. 0 resets the monitor function; its configuration is kept.", bit_offset: 2, bit_size: 1 }
+            - { name: timeouten, description: "Time-out enable (both time-outs). 0 resets the time-out function.", bit_offset: 3, bit_size: 1 }
+            - { name: monclkstr, description: "The monitor stretches SCL until monrxdat is read, so no data is lost (but the monitor becomes intrusive).", bit_offset: 4, bit_size: 1 }
+            - { name: hscapable, description: "Supported bus modes (applies to master, slave and monitor).", bit_offset: 5, bit_size: 1, enum: i2c::vals::Hscapable }
+        enum/i2c::vals::Hscapable:
+          description: Supported bus modes.
+          bit_size: 1
+          variants:
+            - { name: FastModePlus, value: 0, description: "Standard, Fast and Fast-mode Plus (pin drive and filtering set in IOCON)." }
+            - { name: HighSpeed, value: 1, description: "Also High-speed mode: addresses are then acknowledged by the hardware." }
+        fieldset/i2c::regs::Stat:
+          description: Status.
+          fields:
+            - { name: mstpending, description: "Master pending: the master is idle or waits for software (see mststate). Not set for events handled by DMA (mstctl.mstdma). Read-only.", bit_offset: 0, bit_size: 1 }
+            - { name: mststate, description: "Master state, valid while mstpending is set. Read-only.", bit_offset: 1, bit_size: 3, enum: i2c::vals::Mststate }
+            - { name: mstarbloss, description: "Master lost arbitration (and went idle). Write 1 to clear; mstctl.mstcontinue clears it too.", bit_offset: 4, bit_size: 1 }
+            - { name: mstststperr, description: "Master saw a Start or Stop where the I2C specification doesn't allow one (and went idle). Write 1 to clear; mstctl.mstcontinue clears it too.", bit_offset: 6, bit_size: 1 }
+            - { name: slvpending, description: "Slave pending: the slave waits for software (see slvstate). Not set for events handled by DMA (slvctl.slvdma). Cleared by slvctl.slvcontinue. Read-only.", bit_offset: 8, bit_size: 1 }
+            - { name: slvstate, description: "Slave state, valid while slvpending is set. Read-only.", bit_offset: 9, bit_size: 2, enum: i2c::vals::Slvstate }
+            - { name: slvnotstr, description: "The slave isn't stretching SCL (deep-sleep may be entered). Read-only.", bit_offset: 11, bit_size: 1 }
+            - { name: slvidx, description: "Slave address (0..=3, slvadr(n)) that matched. Read-only.", bit_offset: 12, bit_size: 2 }
+            - { name: slvsel, description: "Slave selected: set after an address match is acknowledged; cleared by a non-matching address, a NACKed address, a Stop, or the master NACKing slave data. Read-only.", bit_offset: 14, bit_size: 1 }
+            - { name: slvdesel, description: "Slave deselected: slvsel went from 1 to 0. Write 1 to clear.", bit_offset: 15, bit_size: 1 }
+            - { name: monrdy, description: "Monitor data waiting in monrxdat; cleared by reading it. Read-only.", bit_offset: 16, bit_size: 1 }
+            - { name: monov, description: "Monitor overrun (only without cfg.monclkstr). Write 1 to clear.", bit_offset: 17, bit_size: 1 }
+            - { name: monactive, description: "The monitor sees the bus active (a Start more recent than a Stop). Read-only.", bit_offset: 18, bit_size: 1 }
+            - { name: monidle, description: "The bus went from active to idle. Write 1 to clear.", bit_offset: 19, bit_size: 1 }
+            - { name: eventtimeout, description: "Time between bus events (Start, SCL edges, Stop) exceeded timeout, while the bus wasn't idle. Write 1 to clear.", bit_offset: 24, bit_size: 1 }
+            - { name: scltimeout, description: "SCL stayed low longer than timeout (SMBus). Write 1 to clear.", bit_offset: 25, bit_size: 1 }
+        enum/i2c::vals::Mststate:
+          description: Master state. 5 to 7 are reserved.
+          bit_size: 3
+          variants:
+            - { name: Idle, value: 0, description: "Idle: send a Start, or disable the mstpending interrupt." }
+            - { name: ReceiveReady, value: 1, description: "Received data available (address + read was acknowledged): read it, then continue, Stop or repeated Start. DMA allowed." }
+            - { name: TransmitReady, value: 2, description: "Data can be sent (address + write was acknowledged): write it and continue, or Stop or repeated Start. DMA allowed." }
+            - { name: NackAddress, value: 3, description: "The slave NACKed the address: Stop or repeated Start." }
+            - { name: NackData, value: 4, description: "The slave NACKed sent data: Stop or repeated Start." }
+        enum/i2c::vals::Slvstate:
+          description: Slave state. 3 is reserved.
+          bit_size: 2
+          variants:
+            - { name: Address, value: 0, description: "Address + R/W received and matched: ACK (slvcontinue) or NACK (slvnack) it." }
+            - { name: Receive, value: 1, description: "Received data available: read it, then ACK or NACK. DMA allowed." }
+            - { name: Transmit, value: 2, description: "Data can be sent: write it. DMA allowed. A master NACK deselects the slave." }
+        fieldset/i2c::regs::Intenset:
+          description: "Interrupt enables, at the positions of the STAT flags."
+          fields:
+            - { name: mstpendingen, description: Master pending., bit_offset: 0, bit_size: 1 }
+            - { name: mstarblossen, description: Master arbitration loss., bit_offset: 4, bit_size: 1 }
+            - { name: mstststperren, description: Master Start/Stop error., bit_offset: 6, bit_size: 1 }
+            - { name: slvpendingen, description: Slave pending., bit_offset: 8, bit_size: 1 }
+            - { name: slvnotstren, description: Slave not stretching., bit_offset: 11, bit_size: 1 }
+            - { name: slvdeselen, description: Slave deselected., bit_offset: 15, bit_size: 1 }
+            - { name: monrdyen, description: Monitor data ready., bit_offset: 16, bit_size: 1 }
+            - { name: monoven, description: Monitor overrun., bit_offset: 17, bit_size: 1 }
+            - { name: monidleen, description: Monitor idle., bit_offset: 19, bit_size: 1 }
+            - { name: eventtimeouten, description: Event time-out., bit_offset: 24, bit_size: 1 }
+            - { name: scltimeouten, description: SCL time-out., bit_offset: 25, bit_size: 1 }
+        fieldset/i2c::regs::Intstat:
+          description: "Pending and enabled interrupts, at the positions of the STAT flags."
+          fields:
+            - { name: mstpending, description: Master pending., bit_offset: 0, bit_size: 1 }
+            - { name: mstarbloss, description: Master arbitration loss., bit_offset: 4, bit_size: 1 }
+            - { name: mstststperr, description: Master Start/Stop error., bit_offset: 6, bit_size: 1 }
+            - { name: slvpending, description: Slave pending., bit_offset: 8, bit_size: 1 }
+            - { name: slvnotstr, description: Slave not stretching., bit_offset: 11, bit_size: 1 }
+            - { name: slvdesel, description: Slave deselected., bit_offset: 15, bit_size: 1 }
+            - { name: monrdy, description: Monitor data ready., bit_offset: 16, bit_size: 1 }
+            - { name: monov, description: Monitor overrun., bit_offset: 17, bit_size: 1 }
+            - { name: monidle, description: Monitor idle., bit_offset: 19, bit_size: 1 }
+            - { name: eventtimeout, description: Event time-out., bit_offset: 24, bit_size: 1 }
+            - { name: scltimeout, description: SCL time-out., bit_offset: 25, bit_size: 1 }
+        fieldset/i2c::regs::Timeout:
+          description: Time-out value.
+          fields:
+            - { name: tomin, description: "Bits 3:0 of the time-out, fixed to 0xF. Read-only.", bit_offset: 0, bit_size: 4 }
+            - { name: to, description: "Time-out after 16 * (to + 1) I2C function clocks (0xFFF at reset: 65536).", bit_offset: 4, bit_size: 12 }
+        fieldset/i2c::regs::Mstctl:
+          description: Master control.
+          fields:
+            - { name: mstcontinue, description: "Write 1 to continue with the next operation (after writing or reading data, etc.). Write-only.", bit_offset: 0, bit_size: 1 }
+            - { name: mststart, description: "Write 1 to send a Start (or repeated Start) at the next allowed time.", bit_offset: 1, bit_size: 1 }
+            - { name: mststop, description: "Write 1 to send a Stop at the next allowed time (after a NACK when receiving).", bit_offset: 2, bit_size: 1 }
+            - { name: mstdma, description: "DMA handles master data (and the ACKs when receiving); Start, address and Stop stay with software. Clear it after a DMA transfer, before the next Start or Stop.", bit_offset: 3, bit_size: 1 }
+        fieldset/i2c::regs::Msttime:
+          description: Master timing.
+          fields:
+            - { name: mstscllow, description: "Minimum SCL low time (tLOW; also tBUF and tSU;STA).", bit_offset: 0, bit_size: 3, enum: i2c::vals::Clocks }
+            - { name: mstsclhigh, description: "Minimum SCL high time (tHIGH; also tSU;STO and tHD;STA).", bit_offset: 4, bit_size: 3, enum: i2c::vals::Clocks }
+        enum/i2c::vals::Clocks:
+          description: "SCL low or high time multiplier, in I2C function clocks (UM10912 27.7.2.1)."
+          bit_size: 3
+          variants:
+            - { name: Clocks2, value: 0, description: 2 clocks. }
+            - { name: Clocks3, value: 1, description: 3 clocks. }
+            - { name: Clocks4, value: 2, description: 4 clocks. }
+            - { name: Clocks5, value: 3, description: 5 clocks. }
+            - { name: Clocks6, value: 4, description: 6 clocks. }
+            - { name: Clocks7, value: 5, description: 7 clocks. }
+            - { name: Clocks8, value: 6, description: 8 clocks. }
+            - { name: Clocks9, value: 7, description: "9 clocks (reset value)." }
+        fieldset/i2c::regs::Slvctl:
+          description: Slave control.
+          fields:
+            - { name: slvcontinue, description: "Write 1 to continue (clears stat.slvpending): ACKs an address or received data. Only while slvpending is set.", bit_offset: 0, bit_size: 1 }
+            - { name: slvnack, description: "Write 1 to NACK the address or the received data.", bit_offset: 1, bit_size: 1 }
+            - { name: slvdma, description: "DMA handles slave data.", bit_offset: 3, bit_size: 1 }
+            - { name: autoack, description: "Automatically ACK the next header that matches slvadr(0) in the direction automatchread, so DMA can take over (cleared by that ACK). Otherwise slvadr(0).autonack decides. See erratum I2C.1.", bit_offset: 8, bit_size: 1 }
+            - { name: automatchread, description: "Direction autoack expects.", bit_offset: 9, bit_size: 1, enum: i2c::vals::Automatchread }
+        enum/i2c::vals::Automatchread:
+          description: Transfer direction for autoack.
+          bit_size: 1
+          variants:
+            - { name: Write, value: 0, description: The master writes. }
+            - { name: Read, value: 1, description: The master reads. }
+        fieldset/i2c::regs::Slvadr:
+          description: Slave address.
+          fields:
+            - { name: sadisable, description: "Address disabled (reset value): the address is ignored.", bit_offset: 0, bit_size: 1 }
+            - { name: slvadr, description: 7-bit slave address., bit_offset: 1, bit_size: 7 }
+            - { name: autonack, description: "slvadr(0) only: NACK all addresses unless autoack is set and the header matches slvadr(0) and automatchread.", bit_offset: 15, bit_size: 1 }
+        fieldset/i2c::regs::Slvqual0:
+          description: Qualifier for slave address 0.
+          fields:
+            - { name: qualmode0, description: How slvqual0 qualifies slvadr(0)., bit_offset: 0, bit_size: 1, enum: i2c::vals::Qualmode }
+            - { name: slvqual0, description: "Mask or upper address (0: slvadr(0) is used as is).", bit_offset: 1, bit_size: 7 }
+        enum/i2c::vals::Qualmode:
+          description: Slave address 0 qualifier mode.
+          bit_size: 1
+          variants:
+            - { name: Mask, value: 0, description: "Mask: address bits set in slvqual0 always match." }
+            - { name: Extend, value: 1, description: "Range: addresses from slvadr(0) to slvqual0 match." }
+        fieldset/i2c::regs::Monrxdat:
+          description: Monitor data.
+          fields:
+            - { name: monrxdat, description: Byte seen on the bus., bit_offset: 0, bit_size: 8 }
+            - { name: monstart, description: A Start preceded it., bit_offset: 8, bit_size: 1 }
+            - { name: monrestart, description: A repeated Start preceded it., bit_offset: 9, bit_size: 1 }
+            - { name: monnack, description: No receiver acknowledged it., bit_offset: 10, bit_size: 1 }
+  - !DeleteFieldsets { from: "i2c::regs::Intenclr" }
+  - !DeleteEnums { from: "i2c::vals::(Mstscllow|Mstsclhigh|Qualmode0|Slvidx)" }
+  # ===========================================================================
   # WWDT (UM10912 chapter 18)
   # ===========================================================================
   # Rewritten from UM10912: MOD's one-bit enums become bools. MOD mixes set-once bits (wden, wdreset, wdprotect, lock),

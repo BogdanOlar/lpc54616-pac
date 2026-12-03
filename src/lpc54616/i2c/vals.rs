@@ -1,11 +1,12 @@
+#[doc = "Transfer direction for autoack."]
 #[repr(u8)]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub enum Automatchread {
-    #[doc = "The expected next operation in Automatic Mode is an I2C write."]
-    I2cWrite = 0x0,
-    #[doc = "The expected next operation in Automatic Mode is an I2C read."]
-    I2cRead = 0x01,
+    #[doc = "The master writes."]
+    Write = 0x0,
+    #[doc = "The master reads."]
+    Read = 0x01,
 }
 impl Automatchread {
     #[inline(always)]
@@ -29,13 +30,58 @@ impl From<Automatchread> for u8 {
         Automatchread::to_bits(val)
     }
 }
+#[doc = "SCL low or high time multiplier, in I2C function clocks (UM10912 27.7.2.1)."]
+#[repr(u8)]
+#[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+#[cfg_attr(feature = "defmt", derive(defmt::Format))]
+pub enum Clocks {
+    #[doc = "2 clocks."]
+    Clocks2 = 0x0,
+    #[doc = "3 clocks."]
+    Clocks3 = 0x01,
+    #[doc = "4 clocks."]
+    Clocks4 = 0x02,
+    #[doc = "5 clocks."]
+    Clocks5 = 0x03,
+    #[doc = "6 clocks."]
+    Clocks6 = 0x04,
+    #[doc = "7 clocks."]
+    Clocks7 = 0x05,
+    #[doc = "8 clocks."]
+    Clocks8 = 0x06,
+    #[doc = "9 clocks (reset value)."]
+    Clocks9 = 0x07,
+}
+impl Clocks {
+    #[inline(always)]
+    pub const fn from_bits(val: u8) -> Clocks {
+        unsafe { core::mem::transmute(val & 0x07) }
+    }
+    #[inline(always)]
+    pub const fn to_bits(self) -> u8 {
+        unsafe { core::mem::transmute(self) }
+    }
+}
+impl From<u8> for Clocks {
+    #[inline(always)]
+    fn from(val: u8) -> Clocks {
+        Clocks::from_bits(val)
+    }
+}
+impl From<Clocks> for u8 {
+    #[inline(always)]
+    fn from(val: Clocks) -> u8 {
+        Clocks::to_bits(val)
+    }
+}
+#[doc = "Supported bus modes."]
 #[repr(u8)]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub enum Hscapable {
-    #[doc = "Fast-mode plus. The I 2C interface will support Standard-mode, Fast-mode, and Fast-mode Plus, to the extent that the pin electronics support these modes. Any changes that need to be made to the pin controls, such as changing the drive strength or filtering, must be made by software via the IOCON register associated with each I2C pin,."]
+    #[doc = "Standard, Fast and Fast-mode Plus (pin drive and filtering set in IOCON)."]
     FastModePlus = 0x0,
-    #[doc = "High-speed. In addition to Standard-mode, Fast-mode, and Fast-mode Plus, the I 2C interface will support High-speed mode to the extent that the pin electronics support these modes. See Section 25.7.2.2 for more information."]
+    #[doc = "Also High-speed mode: addresses are then acknowledged by the hardware."]
     HighSpeed = 0x01,
 }
 impl Hscapable {
@@ -60,105 +106,20 @@ impl From<Hscapable> for u8 {
         Hscapable::to_bits(val)
     }
 }
-#[repr(u8)]
-#[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
-#[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum Mstsclhigh {
-    #[doc = "2 clocks. Minimum SCL high time is 2 clock of the I2C clock pre-divider."]
-    Clocks2 = 0x0,
-    #[doc = "3 clocks. Minimum SCL high time is 3 clocks of the I2C clock pre-divider."]
-    Clocks3 = 0x01,
-    #[doc = "4 clocks. Minimum SCL high time is 4 clock of the I2C clock pre-divider."]
-    Clocks4 = 0x02,
-    #[doc = "5 clocks. Minimum SCL high time is 5 clock of the I2C clock pre-divider."]
-    Clocks5 = 0x03,
-    #[doc = "6 clocks. Minimum SCL high time is 6 clock of the I2C clock pre-divider."]
-    Clocks6 = 0x04,
-    #[doc = "7 clocks. Minimum SCL high time is 7 clock of the I2C clock pre-divider."]
-    Clocks7 = 0x05,
-    #[doc = "8 clocks. Minimum SCL high time is 8 clock of the I2C clock pre-divider."]
-    Clocks8 = 0x06,
-    #[doc = "9 clocks. Minimum SCL high time is 9 clocks of the I2C clock pre-divider."]
-    Clocks9 = 0x07,
-}
-impl Mstsclhigh {
-    #[inline(always)]
-    pub const fn from_bits(val: u8) -> Mstsclhigh {
-        unsafe { core::mem::transmute(val & 0x07) }
-    }
-    #[inline(always)]
-    pub const fn to_bits(self) -> u8 {
-        unsafe { core::mem::transmute(self) }
-    }
-}
-impl From<u8> for Mstsclhigh {
-    #[inline(always)]
-    fn from(val: u8) -> Mstsclhigh {
-        Mstsclhigh::from_bits(val)
-    }
-}
-impl From<Mstsclhigh> for u8 {
-    #[inline(always)]
-    fn from(val: Mstsclhigh) -> u8 {
-        Mstsclhigh::to_bits(val)
-    }
-}
-#[repr(u8)]
-#[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
-#[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum Mstscllow {
-    #[doc = "2 clocks. Minimum SCL low time is 2 clocks of the I2C clock pre-divider."]
-    Clocks2 = 0x0,
-    #[doc = "3 clocks. Minimum SCL low time is 3 clocks of the I2C clock pre-divider."]
-    Clocks3 = 0x01,
-    #[doc = "4 clocks. Minimum SCL low time is 4 clocks of the I2C clock pre-divider."]
-    Clocks4 = 0x02,
-    #[doc = "5 clocks. Minimum SCL low time is 5 clocks of the I2C clock pre-divider."]
-    Clocks5 = 0x03,
-    #[doc = "6 clocks. Minimum SCL low time is 6 clocks of the I2C clock pre-divider."]
-    Clocks6 = 0x04,
-    #[doc = "7 clocks. Minimum SCL low time is 7 clocks of the I2C clock pre-divider."]
-    Clocks7 = 0x05,
-    #[doc = "8 clocks. Minimum SCL low time is 8 clocks of the I2C clock pre-divider."]
-    Clocks8 = 0x06,
-    #[doc = "9 clocks. Minimum SCL low time is 9 clocks of the I2C clock pre-divider."]
-    Clocks9 = 0x07,
-}
-impl Mstscllow {
-    #[inline(always)]
-    pub const fn from_bits(val: u8) -> Mstscllow {
-        unsafe { core::mem::transmute(val & 0x07) }
-    }
-    #[inline(always)]
-    pub const fn to_bits(self) -> u8 {
-        unsafe { core::mem::transmute(self) }
-    }
-}
-impl From<u8> for Mstscllow {
-    #[inline(always)]
-    fn from(val: u8) -> Mstscllow {
-        Mstscllow::from_bits(val)
-    }
-}
-impl From<Mstscllow> for u8 {
-    #[inline(always)]
-    fn from(val: Mstscllow) -> u8 {
-        Mstscllow::to_bits(val)
-    }
-}
+#[doc = "Master state. 5 to 7 are reserved."]
 #[repr(u8)]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub enum Mststate {
-    #[doc = "Idle. The Master function is available to be used for a new transaction."]
+    #[doc = "Idle: send a Start, or disable the mstpending interrupt."]
     Idle = 0x0,
-    #[doc = "Receive ready. Received data available (Master Receiver mode). Address plus Read was previously sent and Acknowledged by slave."]
+    #[doc = "Received data available (address + read was acknowledged): read it, then continue, Stop or repeated Start. DMA allowed."]
     ReceiveReady = 0x01,
-    #[doc = "Transmit ready. Data can be transmitted (Master Transmitter mode). Address plus Write was previously sent and Acknowledged by slave."]
+    #[doc = "Data can be sent (address + write was acknowledged): write it and continue, or Stop or repeated Start. DMA allowed."]
     TransmitReady = 0x02,
-    #[doc = "NACK Address. Slave NACKed address."]
+    #[doc = "The slave NACKed the address: Stop or repeated Start."]
     NackAddress = 0x03,
-    #[doc = "NACK Data. Slave NACKed transmitted data."]
+    #[doc = "The slave NACKed sent data: Stop or repeated Start."]
     NackData = 0x04,
     _RESERVED_5 = 0x05,
     _RESERVED_6 = 0x06,
@@ -186,18 +147,19 @@ impl From<Mststate> for u8 {
         Mststate::to_bits(val)
     }
 }
+#[doc = "Slave address 0 qualifier mode."]
 #[repr(u8)]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum Qualmode0 {
-    #[doc = "Mask. The SLVQUAL0 field is used as a logical mask for matching address 0."]
+pub enum Qualmode {
+    #[doc = "Mask: address bits set in slvqual0 always match."]
     Mask = 0x0,
-    #[doc = "Extend. The SLVQUAL0 field is used to extend address 0 matching in a range of addresses."]
+    #[doc = "Range: addresses from slvadr(0) to slvqual0 match."]
     Extend = 0x01,
 }
-impl Qualmode0 {
+impl Qualmode {
     #[inline(always)]
-    pub const fn from_bits(val: u8) -> Qualmode0 {
+    pub const fn from_bits(val: u8) -> Qualmode {
         unsafe { core::mem::transmute(val & 0x01) }
     }
     #[inline(always)]
@@ -205,63 +167,29 @@ impl Qualmode0 {
         unsafe { core::mem::transmute(self) }
     }
 }
-impl From<u8> for Qualmode0 {
+impl From<u8> for Qualmode {
     #[inline(always)]
-    fn from(val: u8) -> Qualmode0 {
-        Qualmode0::from_bits(val)
+    fn from(val: u8) -> Qualmode {
+        Qualmode::from_bits(val)
     }
 }
-impl From<Qualmode0> for u8 {
+impl From<Qualmode> for u8 {
     #[inline(always)]
-    fn from(val: Qualmode0) -> u8 {
-        Qualmode0::to_bits(val)
+    fn from(val: Qualmode) -> u8 {
+        Qualmode::to_bits(val)
     }
 }
-#[repr(u8)]
-#[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
-#[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum Slvidx {
-    #[doc = "Address 0. Slave address 0 was matched."]
-    Address0 = 0x0,
-    #[doc = "Address 1. Slave address 1 was matched."]
-    Address1 = 0x01,
-    #[doc = "Address 2. Slave address 2 was matched."]
-    Address2 = 0x02,
-    #[doc = "Address 3. Slave address 3 was matched."]
-    Address3 = 0x03,
-}
-impl Slvidx {
-    #[inline(always)]
-    pub const fn from_bits(val: u8) -> Slvidx {
-        unsafe { core::mem::transmute(val & 0x03) }
-    }
-    #[inline(always)]
-    pub const fn to_bits(self) -> u8 {
-        unsafe { core::mem::transmute(self) }
-    }
-}
-impl From<u8> for Slvidx {
-    #[inline(always)]
-    fn from(val: u8) -> Slvidx {
-        Slvidx::from_bits(val)
-    }
-}
-impl From<Slvidx> for u8 {
-    #[inline(always)]
-    fn from(val: Slvidx) -> u8 {
-        Slvidx::to_bits(val)
-    }
-}
+#[doc = "Slave state. 3 is reserved."]
 #[repr(u8)]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub enum Slvstate {
-    #[doc = "Slave address. Address plus R/W received. At least one of the four slave addresses has been matched by hardware."]
-    SlaveAddress = 0x0,
-    #[doc = "Slave receive. Received data is available (Slave Receiver mode)."]
-    SlaveReceive = 0x01,
-    #[doc = "Slave transmit. Data can be transmitted (Slave Transmitter mode)."]
-    SlaveTransmit = 0x02,
+    #[doc = "Address + R/W received and matched: ACK (slvcontinue) or NACK (slvnack) it."]
+    Address = 0x0,
+    #[doc = "Received data available: read it, then ACK or NACK. DMA allowed."]
+    Receive = 0x01,
+    #[doc = "Data can be sent: write it. DMA allowed. A master NACK deselects the slave."]
+    Transmit = 0x02,
     _RESERVED_3 = 0x03,
 }
 impl Slvstate {

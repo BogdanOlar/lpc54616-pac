@@ -1,11 +1,12 @@
+#[doc = "Clock phase. With Cpol: mode 0 = (Low, CaptureOnFirst), 1 = (Low, CaptureOnSecond), 2 = (High, CaptureOnFirst), 3 = (High, CaptureOnSecond)."]
 #[repr(u8)]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub enum Cpha {
-    #[doc = "Change. The SPI captures serial data on the first clock transition of the transfer (when the clock changes away from the rest state). Data is changed on the following edge."]
-    Change = 0x0,
-    #[doc = "Capture. The SPI changes serial data on the first clock transition of the transfer (when the clock changes away from the rest state). Data is captured on the following edge."]
-    Capture = 0x01,
+    #[doc = "Capture data on the first SCK edge of a transfer (away from the rest level), change it on the following edge. UM10912/SVD name: Change."]
+    CaptureOnFirst = 0x0,
+    #[doc = "Change data on the first SCK edge, capture it on the following edge. UM10912/SVD name: Capture."]
+    CaptureOnSecond = 0x01,
 }
 impl Cpha {
     #[inline(always)]
@@ -29,13 +30,14 @@ impl From<Cpha> for u8 {
         Cpha::to_bits(val)
     }
 }
+#[doc = "Clock polarity."]
 #[repr(u8)]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub enum Cpol {
-    #[doc = "Low. The rest state of the clock (between transfers) is low."]
+    #[doc = "SCK rests low."]
     Low = 0x0,
-    #[doc = "High. The rest state of the clock (between transfers) is high."]
+    #[doc = "SCK rests high."]
     High = 0x01,
 }
 impl Cpol {
@@ -60,14 +62,15 @@ impl From<Cpol> for u8 {
         Cpol::to_bits(val)
     }
 }
+#[doc = "SPI mode."]
 #[repr(u8)]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub enum Master {
-    #[doc = "Slave mode. The SPI will operate in slave mode. SCK, MOSI, and the SSEL signals are inputs, MISO is an output."]
-    SlaveMode = 0x0,
-    #[doc = "Master mode. The SPI will operate in master mode. SCK, MOSI, and the SSEL signals are outputs, MISO is an input."]
-    MasterMode = 0x01,
+    #[doc = "Slave: SCK, MOSI and SSEL are inputs, MISO is an output."]
+    Slave = 0x0,
+    #[doc = "Master: SCK, MOSI and SSEL are outputs, MISO is an input."]
+    Master = 0x01,
 }
 impl Master {
     #[inline(always)]
@@ -91,18 +94,19 @@ impl From<Master> for u8 {
         Master::to_bits(val)
     }
 }
+#[doc = "SSEL polarity."]
 #[repr(u8)]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum Spol0 {
-    #[doc = "Low. The SSEL0 pin is active low."]
+pub enum Spol {
+    #[doc = "Active low."]
     Low = 0x0,
-    #[doc = "High. The SSEL0 pin is active high."]
+    #[doc = "Active high."]
     High = 0x01,
 }
-impl Spol0 {
+impl Spol {
     #[inline(always)]
-    pub const fn from_bits(val: u8) -> Spol0 {
+    pub const fn from_bits(val: u8) -> Spol {
         unsafe { core::mem::transmute(val & 0x01) }
     }
     #[inline(always)]
@@ -110,123 +114,31 @@ impl Spol0 {
         unsafe { core::mem::transmute(self) }
     }
 }
-impl From<u8> for Spol0 {
+impl From<u8> for Spol {
     #[inline(always)]
-    fn from(val: u8) -> Spol0 {
-        Spol0::from_bits(val)
+    fn from(val: u8) -> Spol {
+        Spol::from_bits(val)
     }
 }
-impl From<Spol0> for u8 {
+impl From<Spol> for u8 {
     #[inline(always)]
-    fn from(val: Spol0) -> u8 {
-        Spol0::to_bits(val)
+    fn from(val: Spol) -> u8 {
+        Spol::to_bits(val)
     }
 }
+#[doc = "Slave select state (the pin level follows cfg.spol(n))."]
 #[repr(u8)]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum Spol1 {
-    #[doc = "Low. The SSEL1 pin is active low."]
-    Low = 0x0,
-    #[doc = "High. The SSEL1 pin is active high."]
-    High = 0x01,
-}
-impl Spol1 {
-    #[inline(always)]
-    pub const fn from_bits(val: u8) -> Spol1 {
-        unsafe { core::mem::transmute(val & 0x01) }
-    }
-    #[inline(always)]
-    pub const fn to_bits(self) -> u8 {
-        unsafe { core::mem::transmute(self) }
-    }
-}
-impl From<u8> for Spol1 {
-    #[inline(always)]
-    fn from(val: u8) -> Spol1 {
-        Spol1::from_bits(val)
-    }
-}
-impl From<Spol1> for u8 {
-    #[inline(always)]
-    fn from(val: Spol1) -> u8 {
-        Spol1::to_bits(val)
-    }
-}
-#[repr(u8)]
-#[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
-#[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum Spol2 {
-    #[doc = "Low. The SSEL2 pin is active low."]
-    Low = 0x0,
-    #[doc = "High. The SSEL2 pin is active high."]
-    High = 0x01,
-}
-impl Spol2 {
-    #[inline(always)]
-    pub const fn from_bits(val: u8) -> Spol2 {
-        unsafe { core::mem::transmute(val & 0x01) }
-    }
-    #[inline(always)]
-    pub const fn to_bits(self) -> u8 {
-        unsafe { core::mem::transmute(self) }
-    }
-}
-impl From<u8> for Spol2 {
-    #[inline(always)]
-    fn from(val: u8) -> Spol2 {
-        Spol2::from_bits(val)
-    }
-}
-impl From<Spol2> for u8 {
-    #[inline(always)]
-    fn from(val: Spol2) -> u8 {
-        Spol2::to_bits(val)
-    }
-}
-#[repr(u8)]
-#[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
-#[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum Spol3 {
-    #[doc = "Low. The SSEL3 pin is active low."]
-    Low = 0x0,
-    #[doc = "High. The SSEL3 pin is active high."]
-    High = 0x01,
-}
-impl Spol3 {
-    #[inline(always)]
-    pub const fn from_bits(val: u8) -> Spol3 {
-        unsafe { core::mem::transmute(val & 0x01) }
-    }
-    #[inline(always)]
-    pub const fn to_bits(self) -> u8 {
-        unsafe { core::mem::transmute(self) }
-    }
-}
-impl From<u8> for Spol3 {
-    #[inline(always)]
-    fn from(val: u8) -> Spol3 {
-        Spol3::from_bits(val)
-    }
-}
-impl From<Spol3> for u8 {
-    #[inline(always)]
-    fn from(val: Spol3) -> u8 {
-        Spol3::to_bits(val)
-    }
-}
-#[repr(u8)]
-#[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
-#[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum Txssel0N {
-    #[doc = "SSEL0 asserted."]
+pub enum Ssel {
+    #[doc = "Asserted."]
     Asserted = 0x0,
-    #[doc = "SSEL0 not asserted."]
+    #[doc = "Not asserted."]
     NotAsserted = 0x01,
 }
-impl Txssel0N {
+impl Ssel {
     #[inline(always)]
-    pub const fn from_bits(val: u8) -> Txssel0N {
+    pub const fn from_bits(val: u8) -> Ssel {
         unsafe { core::mem::transmute(val & 0x01) }
     }
     #[inline(always)]
@@ -234,108 +146,15 @@ impl Txssel0N {
         unsafe { core::mem::transmute(self) }
     }
 }
-impl From<u8> for Txssel0N {
+impl From<u8> for Ssel {
     #[inline(always)]
-    fn from(val: u8) -> Txssel0N {
-        Txssel0N::from_bits(val)
+    fn from(val: u8) -> Ssel {
+        Ssel::from_bits(val)
     }
 }
-impl From<Txssel0N> for u8 {
+impl From<Ssel> for u8 {
     #[inline(always)]
-    fn from(val: Txssel0N) -> u8 {
-        Txssel0N::to_bits(val)
-    }
-}
-#[repr(u8)]
-#[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
-#[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum Txssel1N {
-    #[doc = "SSEL1 asserted."]
-    Asserted = 0x0,
-    #[doc = "SSEL1 not asserted."]
-    NotAsserted = 0x01,
-}
-impl Txssel1N {
-    #[inline(always)]
-    pub const fn from_bits(val: u8) -> Txssel1N {
-        unsafe { core::mem::transmute(val & 0x01) }
-    }
-    #[inline(always)]
-    pub const fn to_bits(self) -> u8 {
-        unsafe { core::mem::transmute(self) }
-    }
-}
-impl From<u8> for Txssel1N {
-    #[inline(always)]
-    fn from(val: u8) -> Txssel1N {
-        Txssel1N::from_bits(val)
-    }
-}
-impl From<Txssel1N> for u8 {
-    #[inline(always)]
-    fn from(val: Txssel1N) -> u8 {
-        Txssel1N::to_bits(val)
-    }
-}
-#[repr(u8)]
-#[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
-#[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum Txssel2N {
-    #[doc = "SSEL2 asserted."]
-    Asserted = 0x0,
-    #[doc = "SSEL2 not asserted."]
-    NotAsserted = 0x01,
-}
-impl Txssel2N {
-    #[inline(always)]
-    pub const fn from_bits(val: u8) -> Txssel2N {
-        unsafe { core::mem::transmute(val & 0x01) }
-    }
-    #[inline(always)]
-    pub const fn to_bits(self) -> u8 {
-        unsafe { core::mem::transmute(self) }
-    }
-}
-impl From<u8> for Txssel2N {
-    #[inline(always)]
-    fn from(val: u8) -> Txssel2N {
-        Txssel2N::from_bits(val)
-    }
-}
-impl From<Txssel2N> for u8 {
-    #[inline(always)]
-    fn from(val: Txssel2N) -> u8 {
-        Txssel2N::to_bits(val)
-    }
-}
-#[repr(u8)]
-#[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
-#[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum Txssel3N {
-    #[doc = "SSEL3 asserted."]
-    Asserted = 0x0,
-    #[doc = "SSEL3 not asserted."]
-    NotAsserted = 0x01,
-}
-impl Txssel3N {
-    #[inline(always)]
-    pub const fn from_bits(val: u8) -> Txssel3N {
-        unsafe { core::mem::transmute(val & 0x01) }
-    }
-    #[inline(always)]
-    pub const fn to_bits(self) -> u8 {
-        unsafe { core::mem::transmute(self) }
-    }
-}
-impl From<u8> for Txssel3N {
-    #[inline(always)]
-    fn from(val: u8) -> Txssel3N {
-        Txssel3N::from_bits(val)
-    }
-}
-impl From<Txssel3N> for u8 {
-    #[inline(always)]
-    fn from(val: Txssel3N) -> u8 {
-        Txssel3N::to_bits(val)
+    fn from(val: Ssel) -> u8 {
+        Ssel::to_bits(val)
     }
 }

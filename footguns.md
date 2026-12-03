@@ -32,6 +32,9 @@ Safe pattern: `write()` with only the bits to clear.
 | `mrt::channel(n).stat` | `intflag` and `inuse` are both W1C; `modify()` clears a pending interrupt or releases the channel. (The SDK's `MRT_ReleaseChannel` writes `~INTFLAG` instead of masking: harmless, but don't copy it.) | warned |
 | `usart::stat` | Mixed: read-only state (`rxidle`, `txidle`, `cts`, `txdisstat`, `rxbrk`) plus seven W1C flags. | warned |
 | `usart::fifostat` | `txerr`, `rxerr` W1C; the rest read-only. | warned |
+| `spi::stat` | `ssa`, `ssd` W1C; writing 1 to `endtransfer` ends the current transfer. A `modify()` clears both flags, and ends a transfer if `endtransfer` reads 1 (it does until the transmitter is idle). | warned |
+| `spi::fifostat` | `txerr`, `rxerr` W1C; the rest read-only. | warned |
+| `i2c::stat` | Mixed: read-only state (`mstpending`, `mststate`, `slvpending`, `slvstate`, `slvidx`, `slvsel`, `monrdy`, …) plus seven W1C flags (`mstarbloss`, `mstststperr`, `slvdesel`, `monov`, `monidle`, `eventtimeout`, `scltimeout`). | warned |
 | `wwdt::mod_` | `wdint` is W1C, but `wdtof` is **write-0-to-clear**: `modify()` clears a pending warning interrupt, `write()` clears the time-out flag (the only record of a watchdog reset besides SYSRSTSTAT). | warned |
 | `pint::rise`, `pint::fall` | Edges detected on other pin interrupts are lost. | warned |
 | `gint::ctrl` | Mixed: `comb`/`trig` configuration plus the W1C `int`. A `modify()` of the configuration clears a pending group interrupt; a `write()` that clears `int` must repeat `comb` and `trig`. | warned |
@@ -48,6 +51,8 @@ Safe pattern: `write()` with only the bits to request.
 | `usbhsd::epskip`, `usb0::epskip` | The hardware clears the bit when the skip is done. A `modify()` that reads a pending skip writes it back and can skip the next buffer too. UM10912 doesn't say whether writing 0 cancels a pending skip. | warned |
 | `usbhsd::intsetstat`, `usb0::intsetstat` | Reads return INTSTAT, so `modify()` sets again every flag pending at its read, including one an ISR cleared in between. | warned |
 | `usart::intenset`, `usart::fifointenset` | Reads return the enables, so `modify()` re-enables anything another context just disabled through the CLR register. | noted |
+| `spi::intenset`, `spi::fifointenset`, `i2c::intenset` | Same as USART. | noted |
+| `i2c::mstctl` | `mststart` and `mststop` are not self-clearing: a `modify()` (read, OR in `mstcontinue`) repeats the last Start or Stop. Always `write()` the complete value. | warned |
 | `gpio::set(p)` | Reads return the output bits, so `modify()` sets again every output that was high at its read, undoing a `clr()` from another context in between. | warned |
 | `dma::enableset`, `dma::intenset` | Reads return the enables, so `modify()` re-enables every channel (or interrupt) another context disabled through `enableclr`/`intenclr` in between. | warned |
 
@@ -61,6 +66,8 @@ Safe pattern: read once per event into a local, take the fields from there.
 | `can::ecr` | `cel` is cleared. | warned |
 | `mrt::idle_ch` | With `modcfg.multitask` set, a read reserves the returned channel (sets its `inuse`). A debugger view of the register does the same. | warned |
 | `usart::fiford` | Every CPU read pops a character, `fiford().read().rxdata()` and a second read for the error flags lose data. Debugger reads don't pop while `fifocfg.popdbg` = 0; `fifordnopop` never pops. | warned |
+| `spi::fiford` | Same as USART: every CPU read pops an entry (data, `rxssel_n`, `sot` come from the same read). | warned |
+| `i2c::monrxdat` | A read clears `stat.monrdy`, a debugger view included. | warned |
 
 ## 4. `write()` destroys bits that must keep their value
 
@@ -109,6 +116,8 @@ Writes do nothing, so a "clear" or "set" silently has no effect.
 | `can::` `txbrp`, `txbto`, `txbcf`, `txfqs`, `rxf0s` (per Bosch) | enforced |
 | `syscon::` `usb0clkstat`, `usb1clkstat`, `syspllstat`, `usbpllstat`, `audpllstat` (per UM10912) | enforced |
 | `usart::fifowr` (write-only per UM10912) | enforced |
+| `spi::fifowr` (write-only per UM10912) | enforced |
+| `i2c::timeout.tomin` (fixed 0xF) | documented |
 | `usbhsd::eptoggle`, `usb0::eptoggle` (per UM10912 and the SDK) | enforced |
 
 ## 8. Values the SVD and SDK offer that the hardware doesn't support
@@ -128,6 +137,9 @@ Writes do nothing, so a "clear" or "set" silently has no effect.
 | `gpio::dirset/dirclr/dirnot(p)` | UM10912 marks bits 31:29 reserved and the SDK masks them (`0x1FFFFFFF`), but on the board DIRSET4/DIRCLR4 set and cleared bit 30 (P4_30, no pad on LQFP100). The PAC documents all 32 bits. DIRNOT untested. | noted (YAML comment) |
 | `pint::ist` | Writing 1 clears the edge detection of an **edge-mode** interrupt, but **toggles the active level** (`ienf`) of a **level-mode** one. A `modify()`, or a clear-all `write()`, flips the level of every requesting level interrupt. The SDK writes only edge-mode bits. | warned |
 | `pint::ienf` | Falling-edge enable in edge mode, active level (`true` = HIGH) in level mode, per `isel.pmode(n)`. `ienr` likewise: rising-edge enable or level enable. | noted |
+| `spi::cfg.cpha` | UM10912/SVD/SDK call 0 "Change" and 1 "Capture", but 0 **captures on the first edge** (modes 0/2). The PAC renames them `CaptureOnFirst` = 0 / `CaptureOnSecond` = 1. embassy-nxp's LPC55 driver maps `CaptureOnFirstTransition` to `Cpha::Capture` (1), apparently inverted. | enforced (renamed) |
+| `spi::fifowr.txssel_n(n)`, `spi::fiford.rxssel_n(n)` | `Asserted` = 0, whatever the pin polarity (`cfg.spol(n)`); "_N" is not the pin level. | enforced (enum) |
+| `i2c::slvadr(n).sadisable` | `true` = address **disabled**; resets to 1, so a `write()` of only `slvadr` enables the address, a `modify()` that sets only `slvadr` leaves it disabled. | documented |
 
 ## 10. Sequencing the HAL has to get right
 
@@ -142,6 +154,12 @@ Writes do nothing, so a "clear" or "set" silently has no effect.
 | `usart::` | Only 32-bit writes are supported (UM10912 25.7.1); the PAC always writes words. |
 | `usart::brg` | Change only while `cfg.enable` = 0, after the transmitter and receiver are idle. |
 | `usart::ctl.txbrken` | Set `txdis` and wait for `stat.txdisstat` first, or the character being sent is corrupted. |
+| `spi::cfg` | Setup order (UM10912 26.6.1): disable the FIFOs, write CFG with `enable` = 0, enable the FIFOs, then `enable`. Change CFG only while disabled and idle. |
+| `spi::fifowr` | A word write with a non-zero upper half replaces **all** control bits (SSEL, eot, eof, rxignore, len); a zero upper half (or a byte/halfword write) keeps the previous ones. `rxignore` = false means every received word must be read, or the master stalls on a full RX FIFO. A receive-only slave still needs one write to load the control bits. |
+| `i2c::mstctl`, `i2c::slvctl` | Write only while `stat.mstpending` / `stat.slvpending` is set (or to clear `mstdma`/`slvdma` after DMA). Set `mstdma`/`slvdma` together with or after `mstcontinue`/`slvcontinue`. |
+| `i2c::timeout` | Changing it with time-outs enabled can trigger a false time-out: clear `cfg.timeouten`, write, set it again. |
+| `i2c::slvctl.autoack` | Erratum I2C.1: unreliable when the CPU clock is 3× the I2C peripheral clock (the Flexcomm FCLK) or more. Keep FCLK equal to or half the CPU clock, or don't use autoack. |
+| `usart::` RX timeout, `rxidle` interrupt | Errata USART.1/USART.2: not supported on this silicon. |
 | `wwdt::feed` | 0xAA then 0x55 with **no other WWDT access in between** (an interrupt handler or a debugger view touching WWDT registers counts): otherwise an immediate watchdog event. Feed in a critical section. Setting `wden` alone doesn't start the watchdog: the first feed does. Feeding while TV > `window`, or writing TC early with `wdprotect`, is also a watchdog event. |
 | `wwdt::tv` | Lags the counter by up to 6 WDCLK + 6 APB clocks. |
 | EEPROM programming | Write 1..32 words of one page at `0x4010_8000 + 128 * page`, then `cmd` = `EraseProgram` (or use `autoprog`). The page programmed is the one of the **last AHB transfer**: no EEPROM reads between the page writes and the command. Each word may be written once per page cycle; written data can't be read back until programmed. While programming (< 3 ms) any AHB access to the EEPROM and any APB write to the controller returns a **bus error** (HardFault): wait for `intstat.prog_done` (polling `intstat` is fine: only APB *writes* fault), or enable `intenset.prog_done` and IRQ 52 (`EEPROM`). The last page (trim data) isn't writable. This crate's firmware only reads the EEPROM. |
