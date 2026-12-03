@@ -165,7 +165,7 @@ ETM, which `cortex-m` provides); `DeleteFieldsets useless`; and `CleanDescriptio
 
 ## footguns.md
 
-`footguns.md` (crate root, git-ignored for now) lists every register footgun found so far, grouped by kind (W1C,
+`footguns.md` (crate root) lists every register footgun found so far, grouped by kind (W1C,
 W1S, read side effects, `write()` clobbering, races, ignored writes, wrong access, bad enum values, sequencing).
 Add to it whenever a peripheral's audit finds one.
 

@@ -1,0 +1,116 @@
+# Footguns
+
+Register behaviour on the LPC54616 that breaks code that looks correct, grouped by kind. The PAC column says
+what this crate does about it:
+
+- **enforced:** the PAC's access type (or a removed enum variant) makes the wrong use a compile error.
+- **warned:** the accessor's doc has a `**WARNING:**` paragraph, which shows on hover.
+- **noted:** a plain note in the accessor's doc.
+- **HAL:** the PAC can't express it; the HAL has to get it right.
+
+Sources: UM10912 Rev 2.4 (the latest), Bosch M_CAN User's Manual 3.3.1, ES_LPC546XX errata, the NXP SDK, and
+reads on the board.
+
+Background: chiptool's `modify(f)` reads the whole register, applies `f` and writes the whole register back. It
+isn't atomic. `write(f)` starts from all zeros, not from the register's current contents. Every read is 32 bits
+wide, including reads by a debugger memory view or RTT dump.
+
+## 1. Write-1-to-clear: `modify()` clears every other pending flag
+
+Safe pattern: `write()` with only the bits to clear.
+
+| Register | Notes | PAC |
+|---|---|---|
+| `can::ir` | Lost interrupts (TC, RF1N, BO…). | warned |
+| `can::ndat(n)` | Unread dedicated Rx buffers are never read. | warned |
+| `syscon::sysrststat` | Other reset-cause flags are lost. | warned |
+| `syscon::bodctrl` | Mixed: configuration plus two W1C flags, `bodrststat` and `bodintstat`. Changing a BOD level with `modify()` clears a pending BOD flag, unless the closure sets both to `false`. | warned |
+| `usbhsd::devcmdstat` | Mixed: configuration plus four W1C flags, `setup`, `dcon_c`, `dsus_c` and `dres_c`. A `modify()` that sets `dcon` clears a pending bus reset or SETUP flag unless the closure sets all four to `false` (the SDK masks them the same way). lpc55-hal gets this wrong: its svd2rust `modify()` writes them back, so `set_address` or clearing `dres_c` also clears a pending `setup`. | warned |
+| `usbhsd::intstat` | Lost endpoint, frame or device interrupts. | warned |
+
+## 2. Write-1-to-request: `modify()` repeats pending requests
+
+Safe pattern: `write()` with only the bits to request.
+
+| Register | Notes | PAC |
+|---|---|---|
+| `can::txbar` | If preempted while a frame finishes, that buffer is sent twice. | warned |
+| `can::txbcr` | If the buffer was refilled and added in between, the new frame is cancelled. | warned |
+| `usbhsd::epskip` | The hardware clears the bit when the skip is done. A `modify()` that reads a pending skip writes it back and can skip the next buffer too. UM10912 doesn't say whether writing 0 cancels a pending skip. | warned |
+| `usbhsd::intsetstat` | Reads return INTSTAT, so `modify()` sets again every flag pending at its read, including one an ISR cleared in between. | warned |
+
+## 3. Reading changes the register
+
+Safe pattern: read once per event into a local, take the fields from there.
+
+| Register | Side effect of a read | PAC |
+|---|---|---|
+| `can::psr` | `lec` and `dlec` become `NoChange`; `pxe`, `rfdf`, `rbrs` and `resi` are cleared. `psr().read().bo()` also throws away the last error code. | warned |
+| `can::ecr` | `cel` is cleared. | warned |
+
+## 4. `write()` destroys bits that must keep their value
+
+Safe pattern: `modify()`, or the SET/CLR registers.
+
+| Register | Notes | PAC |
+|---|---|---|
+| `syscon::froctrl` | Boot code loads the factory trim into `trim[13:0]` (undocumented since UM10912 Rev 1.1; the board reads `0x1764`) and `freqtrim`. A `write()` zeroes both and the FRO runs off frequency. | warned |
+| `syscon::pdruncfg0/1` | UM10912: never write them, because reserved bits must keep their reset values. Use `pdruncfgsetN` (power down) and `pdruncfgclrN` (power up). | enforced (read-only in the PAC, although the hardware accepts writes) |
+| `usbhsd::devcmdstat` | Writing `dsus = 0` while suspended signals remote wake-up (`lpm_sus = 0` likewise in LPM suspend), so a `write()` wakes the host, even one it didn't allow to. | warned |
+
+## 5. Shared registers: `modify()` races
+
+Another context's change between the read and the write is lost. Safe pattern: the SET/CLR registers, e.g.
+`ahbclkctrlset1().write(|w| w.set_mcan0(true))`, or a critical section.
+
+| Register | PAC |
+|---|---|
+| `syscon::ahbclkctrlN`, `presetctrlN`, `starterN` | noted |
+| `usbhsd::devcmdstat` (`dsus`: a `modify()` that reads 0 and writes 0 after the device suspended signals remote wake-up; no way around it, the SDK has the same race) | warned |
+| `usbhsd::epinuse` (the hardware toggles the bits of double-buffered endpoints) | noted |
+
+## 6. Writes silently ignored
+
+| Register | Condition for writes to take effect | PAC |
+|---|---|---|
+| `can::` `dbtp`, `nbtp`, `tscc`, `tocc`, `tdcr`, `gfc`, `sidfc`, `xidfc`, `xidam`, `rxf0c`, `rxbc`, `rxf1c`, `rxesc`, `txbc`, `txesc`, `txefc` | `CCCR.CCE = 1` and `CCCR.INIT = 1` | noted |
+| `can::test` | Also `CCCR.TEST = 1` | noted |
+| `can::cccr` | NISO, TXP, EFBI, PXHD, BRSE, FDOE and DAR are writable, and TEST, MON and ASM only settable, while CCE = INIT = 1; CCE only while INIT = 1. INIT takes effect after clock-domain synchronisation: read it back before writing it again. | noted |
+
+## 7. Read-only, but RW in the SVD
+
+Writes do nothing, so a "clear" or "set" silently has no effect.
+
+| Register | PAC |
+|---|---|
+| `can::` `txbrp`, `txbto`, `txbcf`, `txfqs`, `rxf0s` (per Bosch) | enforced |
+| `syscon::` `usb0clkstat`, `usb1clkstat`, `syspllstat`, `usbpllstat`, `audpllstat` (per UM10912) | enforced |
+| `usbhsd::eptoggle` (per UM10912 and the SDK) | enforced |
+
+## 8. Values the SVD and SDK offer that the hardware doesn't support
+
+| Field | Notes | PAC |
+|---|---|---|
+| `syscon::syspllclksel.sel` = 2, watchdog oscillator | Removed as a PLL source in UM10912 Rev 1.1. The SDK still has `kWDT_OSC_to_SYS_PLL`. | enforced (variant removed) |
+
+## 9. Field meaning depends on the pin, or is inverted
+
+| Register | Notes | PAC |
+|---|---|---|
+| `iocon::pin(n)` | One fieldset for all pin types: type D's fields, plus `i2cslew` (bit 6) from type I. On type I pins (P0_13, P0_14, P3_23, P3_24) bit 10 `slew` is I2CDRIVE (`Fast` = 20 mA) and bit 11 `od` is I2CFILTEROFF; they have no `mode`. Type A pins have no `slew` (bit 10 reserved). The HAL must know each pin's type. The SVD gets P0_11/P0_12 wrong (type D); UM10912 and the data sheet say type A. | warned (on `slew`/`od`) |
+| `iocon::pin(n).od` on type I pins | I2CFILTEROFF (I2CFILTER in the SVD/SDK): `true` **disables** the I2C glitch filter, the same sense as `filteroff`. | warned |
+| `iocon::pin(160..191)` | Only PIO5_0..10 exist (`pin(160..170)`); `pin(171..191)` are reserved. On the 100-pin package many more pins don't exist (data sheet table 4). | noted |
+
+## 10. Sequencing the HAL has to get right
+
+| Where | Notes |
+|---|---|
+| `syscon::*clkdiv` | `halt` is set at reset for most dividers, so a `write()` that only sets `div` also starts the divider. To change a divider's source without a glitch: set `halt`, switch the source, clear `halt`. After changing `div`, wait for `reqflag` to clear. |
+| `syscon::froctrl` | Don't change `trim` or `freqtrim` while `usbclkadj = 1`. |
+| System PLL and audio PLL | Erratum PLL.1: a P-divider of 4 can give the wrong output frequency. Avoid P = 4. |
+| `iocon::pin(11/12)` (P0_11/12) | Reset to FUNC 6, SWCLK/SWDIO. Reconfiguring them cuts off the debugger (recover by holding ISP at reset). |
+| `can::tscv`, `can::etscv` | Any write resets (`tscv`) or loads (`etscv`) the counter, whatever the value. |
+| `usbhsd::devcmdstat.setup` | Clear it only after clearing Active and Stall of EP0 OUT and EP0 IN in the endpoint list (UM10912 fig. 174); while it is set, all IN and OUT tokens are NAKed. |
+| `usbhsd::devcmdstat.dev_addr` | For SET_ADDRESS, write it before completing the status stage. |
+| USB1 endpoint list (RAM) | Not registers, HAL only: don't change a word while its Active bit is set (use `epskip`); EP0's Active isn't cleared by the hardware; after a bus reset set the Disabled bit of every endpoint. |
+| USB1 endpoint list (RAM) | lpc55-hal saw an IN endpoint's `ep_int` set while its Active bit was still 1 ("WHYY is this sometimes still active?"): check Active before treating an IN interrupt as completion. |
