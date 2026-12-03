@@ -30,6 +30,8 @@ Safe pattern: `write()` with only the bits to clear.
 | `ctimer::ir` | Lost match or capture interrupts (and, for MR0/MR1, their DMA requests). | warned |
 | `mrt::irq_flag` | Lost interrupts of other channels. | warned |
 | `mrt::channel(n).stat` | `intflag` and `inuse` are both W1C; `modify()` clears a pending interrupt or releases the channel. (The SDK's `MRT_ReleaseChannel` writes `~INTFLAG` instead of masking: harmless, but don't copy it.) | warned |
+| `usart::stat` | Mixed: read-only state (`rxidle`, `txidle`, `cts`, `txdisstat`, `rxbrk`) plus seven W1C flags. | warned |
+| `usart::fifostat` | `txerr`, `rxerr` W1C; the rest read-only. | warned |
 
 ## 2. Write-1-to-request: `modify()` repeats pending requests
 
@@ -41,6 +43,7 @@ Safe pattern: `write()` with only the bits to request.
 | `can::txbcr` | If the buffer was refilled and added in between, the new frame is cancelled. | warned |
 | `usbhsd::epskip` | The hardware clears the bit when the skip is done. A `modify()` that reads a pending skip writes it back and can skip the next buffer too. UM10912 doesn't say whether writing 0 cancels a pending skip. | warned |
 | `usbhsd::intsetstat` | Reads return INTSTAT, so `modify()` sets again every flag pending at its read, including one an ISR cleared in between. | warned |
+| `usart::intenset`, `usart::fifointenset` | Reads return the enables, so `modify()` re-enables anything another context just disabled through the CLR register. | noted |
 | `gpio::set(p)` | Reads return the output bits, so `modify()` sets again every output that was high at its read, undoing a `clr()` from another context in between. | warned |
 
 ## 3. Reading changes the register
@@ -52,6 +55,7 @@ Safe pattern: read once per event into a local, take the fields from there.
 | `can::psr` | `lec` and `dlec` become `NoChange`; `pxe`, `rfdf`, `rbrs` and `resi` are cleared. `psr().read().bo()` also throws away the last error code. | warned |
 | `can::ecr` | `cel` is cleared. | warned |
 | `mrt::idle_ch` | With `modcfg.multitask` set, a read reserves the returned channel (sets its `inuse`). A debugger view of the register does the same. | warned |
+| `usart::fiford` | Every CPU read pops a character, `fiford().read().rxdata()` and a second read for the error flags lose data. Debugger reads don't pop while `fifocfg.popdbg` = 0; `fifordnopop` never pops. | warned |
 
 ## 4. `write()` destroys bits that must keep their value
 
@@ -82,6 +86,7 @@ Another context's change between the read and the write is lost. Safe pattern: t
 |---|---|---|
 | `can::` `dbtp`, `nbtp`, `tscc`, `tocc`, `tdcr`, `gfc`, `sidfc`, `xidfc`, `xidam`, `rxf0c`, `rxbc`, `rxf1c`, `rxesc`, `txbc`, `txesc`, `txefc` | `CCCR.CCE = 1` and `CCCR.INIT = 1` | noted |
 | `can::test` | Also `CCCR.TEST = 1` | noted |
+| `usart::` all but `cfg` | While `cfg.enable` = 0 only CFG is writable (UM10912 25.6.1): configuring BRG, CTL etc. before enabling is silently lost. Write CFG with enable = 1 first. | warned (on `cfg`) |
 | `can::cccr` | NISO, TXP, EFBI, PXHD, BRSE, FDOE and DAR are writable, and TEST, MON and ASM only settable, while CCE = INIT = 1; CCE only while INIT = 1. INIT takes effect after clock-domain synchronisation: read it back before writing it again. | noted |
 
 ## 7. Read-only, but RW in the SVD
@@ -92,6 +97,7 @@ Writes do nothing, so a "clear" or "set" silently has no effect.
 |---|---|
 | `can::` `txbrp`, `txbto`, `txbcf`, `txfqs`, `rxf0s` (per Bosch) | enforced |
 | `syscon::` `usb0clkstat`, `usb1clkstat`, `syspllstat`, `usbpllstat`, `audpllstat` (per UM10912) | enforced |
+| `usart::fifowr` (write-only per UM10912) | enforced |
 | `usbhsd::eptoggle` (per UM10912 and the SDK) | enforced |
 
 ## 8. Values the SVD and SDK offer that the hardware doesn't support
@@ -119,6 +125,10 @@ Writes do nothing, so a "clear" or "set" silently has no effect.
 | System PLL and audio PLL | Erratum PLL.1: a P-divider of 4 can give the wrong output frequency. Avoid P = 4. |
 | `iocon::pin(11/12)` (P0_11/12) | Reset to FUNC 6, SWCLK/SWDIO. Reconfiguring them cuts off the debugger (recover by holding ISP at reset). |
 | `can::tscv`, `can::etscv` | Any write resets (`tscv`) or loads (`etscv`) the counter, whatever the value. |
+| `flexcomm::pselid` | Select the function before touching FIFOCFG. `lock` is sticky until the Flexcomm is reset. |
+| `usart::` | Only 32-bit writes are supported (UM10912 25.7.1); the PAC always writes words. |
+| `usart::brg` | Change only while `cfg.enable` = 0, after the transmitter and receiver are idle. |
+| `usart::ctl.txbrken` | Set `txdis` and wait for `stat.txdisstat` first, or the character being sent is corrupted. |
 | `ctimer::tcr.crst` | Holds TC and PC at 0 until written back to 0: a reset is two writes. It also reloads `mr(n)` from `msr(n)` where `mcr.mrrl(n)` is set. |
 | `ctimer::mr(n)` (time driver) | A match fires only when TC *equals* `mr(n)`: an alarm written after TC has passed it fires one wrap (2^32 ticks) later. Write `mr(n)`, then re-read `tc` and handle the alarm yourself if it is already due. TC wraps silently: catch the wrap (or half-wraps) with another match channel. |
 | CTIMER clocks and resets | CTIMER0/1/2 are in AHBCLKCTRL1/PRESETCTRL1 (bits 26, 27, 22); CTIMER3/4 in ASYNCAPBCLKCTRL/ASYNCPRESETCTRL (bits 13, 14), behind the async APB bridge. UM10912 17.3 gets the reset registers wrong (it puts CTIMER0/1 in ASYNCPRESETCTRL); the SDK has them as above. |

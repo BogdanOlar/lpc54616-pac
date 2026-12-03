@@ -72,214 +72,214 @@ impl defmt::Format for Brg {
         defmt::write!(f, "Brg {{ brgval: {=u16:?} }}", self.brgval())
     }
 }
-#[doc = "USART Configuration register. Basic USART configuration settings that typically are not changed during operation."]
+#[doc = "Configuration."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
 pub struct Cfg(pub u32);
 impl Cfg {
-    #[doc = "USART Enable."]
+    #[doc = "Enable. 0 resets the USART state machine and counters and disables its interrupts and DMA; configuration bits are kept."]
     #[must_use]
     #[inline(always)]
-    pub const fn enable(&self) -> super::vals::Enable {
+    pub const fn enable(&self) -> bool {
         let val = (self.0 >> 0usize) & 0x01;
-        super::vals::Enable::from_bits(val as u8)
+        val != 0
     }
-    #[doc = "USART Enable."]
+    #[doc = "Enable. 0 resets the USART state machine and counters and disables its interrupts and DMA; configuration bits are kept."]
     #[inline(always)]
-    pub const fn set_enable(&mut self, val: super::vals::Enable) {
-        self.0 = (self.0 & !(0x01 << 0usize)) | (((val.to_bits() as u32) & 0x01) << 0usize);
+    pub const fn set_enable(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
     }
-    #[doc = "Selects the data size for the USART."]
+    #[doc = "Data length."]
     #[must_use]
     #[inline(always)]
     pub const fn datalen(&self) -> super::vals::Datalen {
         let val = (self.0 >> 2usize) & 0x03;
         super::vals::Datalen::from_bits(val as u8)
     }
-    #[doc = "Selects the data size for the USART."]
+    #[doc = "Data length."]
     #[inline(always)]
     pub const fn set_datalen(&mut self, val: super::vals::Datalen) {
         self.0 = (self.0 & !(0x03 << 2usize)) | (((val.to_bits() as u32) & 0x03) << 2usize);
     }
-    #[doc = "Selects what type of parity is used by the USART."]
+    #[doc = "Parity."]
     #[must_use]
     #[inline(always)]
     pub const fn paritysel(&self) -> super::vals::Paritysel {
         let val = (self.0 >> 4usize) & 0x03;
         super::vals::Paritysel::from_bits(val as u8)
     }
-    #[doc = "Selects what type of parity is used by the USART."]
+    #[doc = "Parity."]
     #[inline(always)]
     pub const fn set_paritysel(&mut self, val: super::vals::Paritysel) {
         self.0 = (self.0 & !(0x03 << 4usize)) | (((val.to_bits() as u32) & 0x03) << 4usize);
     }
-    #[doc = "Number of stop bits appended to transmitted data. Only a single stop bit is required for received data."]
+    #[doc = "Stop bits sent (one is enough to receive). Use 2 only in asynchronous mode."]
     #[must_use]
     #[inline(always)]
     pub const fn stoplen(&self) -> super::vals::Stoplen {
         let val = (self.0 >> 6usize) & 0x01;
         super::vals::Stoplen::from_bits(val as u8)
     }
-    #[doc = "Number of stop bits appended to transmitted data. Only a single stop bit is required for received data."]
+    #[doc = "Stop bits sent (one is enough to receive). Use 2 only in asynchronous mode."]
     #[inline(always)]
     pub const fn set_stoplen(&mut self, val: super::vals::Stoplen) {
         self.0 = (self.0 & !(0x01 << 6usize)) | (((val.to_bits() as u32) & 0x01) << 6usize);
     }
-    #[doc = "Selects standard or 32 kHz clocking mode."]
+    #[doc = "Clock the BRG from the 32 kHz RTC oscillator, with special bit timing."]
     #[must_use]
     #[inline(always)]
-    pub const fn mode32k(&self) -> super::vals::Mode32k {
+    pub const fn mode32k(&self) -> bool {
         let val = (self.0 >> 7usize) & 0x01;
-        super::vals::Mode32k::from_bits(val as u8)
+        val != 0
     }
-    #[doc = "Selects standard or 32 kHz clocking mode."]
+    #[doc = "Clock the BRG from the 32 kHz RTC oscillator, with special bit timing."]
     #[inline(always)]
-    pub const fn set_mode32k(&mut self, val: super::vals::Mode32k) {
-        self.0 = (self.0 & !(0x01 << 7usize)) | (((val.to_bits() as u32) & 0x01) << 7usize);
+    pub const fn set_mode32k(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
     }
-    #[doc = "LIN break mode enable."]
+    #[doc = "LIN break detection and generation."]
     #[must_use]
     #[inline(always)]
-    pub const fn linmode(&self) -> super::vals::Linmode {
+    pub const fn linmode(&self) -> bool {
         let val = (self.0 >> 8usize) & 0x01;
-        super::vals::Linmode::from_bits(val as u8)
+        val != 0
     }
-    #[doc = "LIN break mode enable."]
+    #[doc = "LIN break detection and generation."]
     #[inline(always)]
-    pub const fn set_linmode(&mut self, val: super::vals::Linmode) {
-        self.0 = (self.0 & !(0x01 << 8usize)) | (((val.to_bits() as u32) & 0x01) << 8usize);
+    pub const fn set_linmode(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
     }
-    #[doc = "CTS Enable. Determines whether CTS is used for flow control. CTS can be from the input pin, or from the USART's own RTS if loopback mode is enabled."]
+    #[doc = "Hardware flow control: the transmitter waits for CTS (or its own RTS in loopback)."]
     #[must_use]
     #[inline(always)]
-    pub const fn ctsen(&self) -> super::vals::Ctsen {
+    pub const fn ctsen(&self) -> bool {
         let val = (self.0 >> 9usize) & 0x01;
-        super::vals::Ctsen::from_bits(val as u8)
+        val != 0
     }
-    #[doc = "CTS Enable. Determines whether CTS is used for flow control. CTS can be from the input pin, or from the USART's own RTS if loopback mode is enabled."]
+    #[doc = "Hardware flow control: the transmitter waits for CTS (or its own RTS in loopback)."]
     #[inline(always)]
-    pub const fn set_ctsen(&mut self, val: super::vals::Ctsen) {
-        self.0 = (self.0 & !(0x01 << 9usize)) | (((val.to_bits() as u32) & 0x01) << 9usize);
+    pub const fn set_ctsen(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
     }
-    #[doc = "Selects synchronous or asynchronous operation."]
+    #[doc = "Synchronous mode (false: asynchronous)."]
     #[must_use]
     #[inline(always)]
-    pub const fn syncen(&self) -> super::vals::Syncen {
+    pub const fn syncen(&self) -> bool {
         let val = (self.0 >> 11usize) & 0x01;
-        super::vals::Syncen::from_bits(val as u8)
+        val != 0
     }
-    #[doc = "Selects synchronous or asynchronous operation."]
+    #[doc = "Synchronous mode (false: asynchronous)."]
     #[inline(always)]
-    pub const fn set_syncen(&mut self, val: super::vals::Syncen) {
-        self.0 = (self.0 & !(0x01 << 11usize)) | (((val.to_bits() as u32) & 0x01) << 11usize);
+    pub const fn set_syncen(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
     }
-    #[doc = "Selects the clock polarity and sampling edge of received data in synchronous mode."]
+    #[doc = "Edge of SCLK that samples RXD in synchronous mode."]
     #[must_use]
     #[inline(always)]
     pub const fn clkpol(&self) -> super::vals::Clkpol {
         let val = (self.0 >> 12usize) & 0x01;
         super::vals::Clkpol::from_bits(val as u8)
     }
-    #[doc = "Selects the clock polarity and sampling edge of received data in synchronous mode."]
+    #[doc = "Edge of SCLK that samples RXD in synchronous mode."]
     #[inline(always)]
     pub const fn set_clkpol(&mut self, val: super::vals::Clkpol) {
         self.0 = (self.0 & !(0x01 << 12usize)) | (((val.to_bits() as u32) & 0x01) << 12usize);
     }
-    #[doc = "Synchronous mode Master select."]
+    #[doc = "Synchronous master or slave."]
     #[must_use]
     #[inline(always)]
     pub const fn syncmst(&self) -> super::vals::Syncmst {
         let val = (self.0 >> 14usize) & 0x01;
         super::vals::Syncmst::from_bits(val as u8)
     }
-    #[doc = "Synchronous mode Master select."]
+    #[doc = "Synchronous master or slave."]
     #[inline(always)]
     pub const fn set_syncmst(&mut self, val: super::vals::Syncmst) {
         self.0 = (self.0 & !(0x01 << 14usize)) | (((val.to_bits() as u32) & 0x01) << 14usize);
     }
-    #[doc = "Selects data loopback mode."]
+    #[doc = "Loopback: TXD is connected to RXD internally (and RTS to CTS); TXD and RTS still appear on the pins."]
     #[must_use]
     #[inline(always)]
-    pub const fn loop_(&self) -> super::vals::Loop {
+    pub const fn loop_(&self) -> bool {
         let val = (self.0 >> 15usize) & 0x01;
-        super::vals::Loop::from_bits(val as u8)
+        val != 0
     }
-    #[doc = "Selects data loopback mode."]
+    #[doc = "Loopback: TXD is connected to RXD internally (and RTS to CTS); TXD and RTS still appear on the pins."]
     #[inline(always)]
-    pub const fn set_loop_(&mut self, val: super::vals::Loop) {
-        self.0 = (self.0 & !(0x01 << 15usize)) | (((val.to_bits() as u32) & 0x01) << 15usize);
+    pub const fn set_loop_(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
     }
-    #[doc = "Output Enable Turnaround time enable for RS-485 operation."]
+    #[doc = "RS-485: keep the output enable asserted one more character time after the last stop bit."]
     #[must_use]
     #[inline(always)]
-    pub const fn oeta(&self) -> super::vals::Oeta {
+    pub const fn oeta(&self) -> bool {
         let val = (self.0 >> 18usize) & 0x01;
-        super::vals::Oeta::from_bits(val as u8)
+        val != 0
     }
-    #[doc = "Output Enable Turnaround time enable for RS-485 operation."]
+    #[doc = "RS-485: keep the output enable asserted one more character time after the last stop bit."]
     #[inline(always)]
-    pub const fn set_oeta(&mut self, val: super::vals::Oeta) {
-        self.0 = (self.0 & !(0x01 << 18usize)) | (((val.to_bits() as u32) & 0x01) << 18usize);
+    pub const fn set_oeta(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
     }
-    #[doc = "Automatic Address matching enable."]
+    #[doc = "Hardware address matching against addr (with ctl.addrdet); false: software matching."]
     #[must_use]
     #[inline(always)]
-    pub const fn autoaddr(&self) -> super::vals::Autoaddr {
+    pub const fn autoaddr(&self) -> bool {
         let val = (self.0 >> 19usize) & 0x01;
-        super::vals::Autoaddr::from_bits(val as u8)
+        val != 0
     }
-    #[doc = "Automatic Address matching enable."]
+    #[doc = "Hardware address matching against addr (with ctl.addrdet); false: software matching."]
     #[inline(always)]
-    pub const fn set_autoaddr(&mut self, val: super::vals::Autoaddr) {
-        self.0 = (self.0 & !(0x01 << 19usize)) | (((val.to_bits() as u32) & 0x01) << 19usize);
+    pub const fn set_autoaddr(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
     }
-    #[doc = "Output Enable Select."]
+    #[doc = "RTS is the RS-485 transceiver output enable (false: RTS is flow control)."]
     #[must_use]
     #[inline(always)]
-    pub const fn oesel(&self) -> super::vals::Oesel {
+    pub const fn oesel(&self) -> bool {
         let val = (self.0 >> 20usize) & 0x01;
-        super::vals::Oesel::from_bits(val as u8)
+        val != 0
     }
-    #[doc = "Output Enable Select."]
+    #[doc = "RTS is the RS-485 transceiver output enable (false: RTS is flow control)."]
     #[inline(always)]
-    pub const fn set_oesel(&mut self, val: super::vals::Oesel) {
-        self.0 = (self.0 & !(0x01 << 20usize)) | (((val.to_bits() as u32) & 0x01) << 20usize);
+    pub const fn set_oesel(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
     }
-    #[doc = "Output Enable Polarity."]
+    #[doc = "RS-485 output enable is active high (false: active low)."]
     #[must_use]
     #[inline(always)]
-    pub const fn oepol(&self) -> super::vals::Oepol {
+    pub const fn oepol(&self) -> bool {
         let val = (self.0 >> 21usize) & 0x01;
-        super::vals::Oepol::from_bits(val as u8)
+        val != 0
     }
-    #[doc = "Output Enable Polarity."]
+    #[doc = "RS-485 output enable is active high (false: active low)."]
     #[inline(always)]
-    pub const fn set_oepol(&mut self, val: super::vals::Oepol) {
-        self.0 = (self.0 & !(0x01 << 21usize)) | (((val.to_bits() as u32) & 0x01) << 21usize);
+    pub const fn set_oepol(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
     }
-    #[doc = "Receive data polarity."]
+    #[doc = "Invert RX (rest level 0)."]
     #[must_use]
     #[inline(always)]
-    pub const fn rxpol(&self) -> super::vals::Rxpol {
+    pub const fn rxpol(&self) -> bool {
         let val = (self.0 >> 22usize) & 0x01;
-        super::vals::Rxpol::from_bits(val as u8)
+        val != 0
     }
-    #[doc = "Receive data polarity."]
+    #[doc = "Invert RX (rest level 0)."]
     #[inline(always)]
-    pub const fn set_rxpol(&mut self, val: super::vals::Rxpol) {
-        self.0 = (self.0 & !(0x01 << 22usize)) | (((val.to_bits() as u32) & 0x01) << 22usize);
+    pub const fn set_rxpol(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
     }
-    #[doc = "Transmit data polarity."]
+    #[doc = "Invert TX (rest level 0)."]
     #[must_use]
     #[inline(always)]
-    pub const fn txpol(&self) -> super::vals::Txpol {
+    pub const fn txpol(&self) -> bool {
         let val = (self.0 >> 23usize) & 0x01;
-        super::vals::Txpol::from_bits(val as u8)
+        val != 0
     }
-    #[doc = "Transmit data polarity."]
+    #[doc = "Invert TX (rest level 0)."]
     #[inline(always)]
-    pub const fn set_txpol(&mut self, val: super::vals::Txpol) {
-        self.0 = (self.0 & !(0x01 << 23usize)) | (((val.to_bits() as u32) & 0x01) << 23usize);
+    pub const fn set_txpol(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
     }
 }
 impl Default for Cfg {
@@ -314,85 +314,85 @@ impl core::fmt::Debug for Cfg {
 #[cfg(feature = "defmt")]
 impl defmt::Format for Cfg {
     fn format(&self, f: defmt::Formatter) {
-        defmt :: write ! (f , "Cfg {{ enable: {:?}, datalen: {:?}, paritysel: {:?}, stoplen: {:?}, mode32k: {:?}, linmode: {:?}, ctsen: {:?}, syncen: {:?}, clkpol: {:?}, syncmst: {:?}, loop_: {:?}, oeta: {:?}, autoaddr: {:?}, oesel: {:?}, oepol: {:?}, rxpol: {:?}, txpol: {:?} }}" , self . enable () , self . datalen () , self . paritysel () , self . stoplen () , self . mode32k () , self . linmode () , self . ctsen () , self . syncen () , self . clkpol () , self . syncmst () , self . loop_ () , self . oeta () , self . autoaddr () , self . oesel () , self . oepol () , self . rxpol () , self . txpol ())
+        defmt :: write ! (f , "Cfg {{ enable: {=bool:?}, datalen: {:?}, paritysel: {:?}, stoplen: {:?}, mode32k: {=bool:?}, linmode: {=bool:?}, ctsen: {=bool:?}, syncen: {=bool:?}, clkpol: {:?}, syncmst: {:?}, loop_: {=bool:?}, oeta: {=bool:?}, autoaddr: {=bool:?}, oesel: {=bool:?}, oepol: {=bool:?}, rxpol: {=bool:?}, txpol: {=bool:?} }}" , self . enable () , self . datalen () , self . paritysel () , self . stoplen () , self . mode32k () , self . linmode () , self . ctsen () , self . syncen () , self . clkpol () , self . syncmst () , self . loop_ () , self . oeta () , self . autoaddr () , self . oesel () , self . oepol () , self . rxpol () , self . txpol ())
     }
 }
-#[doc = "USART Control register. USART control settings that are more likely to change during operation."]
+#[doc = "Control."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
 pub struct Ctl(pub u32);
 impl Ctl {
-    #[doc = "Break Enable."]
+    #[doc = "Send a continuous break until cleared. To avoid corrupting a character, set txdis first and wait for stat.txdisstat."]
     #[must_use]
     #[inline(always)]
-    pub const fn txbrken(&self) -> super::vals::Txbrken {
+    pub const fn txbrken(&self) -> bool {
         let val = (self.0 >> 1usize) & 0x01;
-        super::vals::Txbrken::from_bits(val as u8)
+        val != 0
     }
-    #[doc = "Break Enable."]
+    #[doc = "Send a continuous break until cleared. To avoid corrupting a character, set txdis first and wait for stat.txdisstat."]
     #[inline(always)]
-    pub const fn set_txbrken(&mut self, val: super::vals::Txbrken) {
-        self.0 = (self.0 & !(0x01 << 1usize)) | (((val.to_bits() as u32) & 0x01) << 1usize);
+    pub const fn set_txbrken(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
     }
-    #[doc = "Enable address detect mode."]
+    #[doc = "Address detect: ignore received data whose MSB (9th bit) is 0. Software clears it once its address is seen."]
     #[must_use]
     #[inline(always)]
-    pub const fn addrdet(&self) -> super::vals::Addrdet {
+    pub const fn addrdet(&self) -> bool {
         let val = (self.0 >> 2usize) & 0x01;
-        super::vals::Addrdet::from_bits(val as u8)
+        val != 0
     }
-    #[doc = "Enable address detect mode."]
+    #[doc = "Address detect: ignore received data whose MSB (9th bit) is 0. Software clears it once its address is seen."]
     #[inline(always)]
-    pub const fn set_addrdet(&mut self, val: super::vals::Addrdet) {
-        self.0 = (self.0 & !(0x01 << 2usize)) | (((val.to_bits() as u32) & 0x01) << 2usize);
+    pub const fn set_addrdet(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
     }
-    #[doc = "Transmit Disable."]
+    #[doc = "Disable the transmitter after the current character (software flow control). stat.txdisstat says when it is idle."]
     #[must_use]
     #[inline(always)]
-    pub const fn txdis(&self) -> super::vals::Txdis {
+    pub const fn txdis(&self) -> bool {
         let val = (self.0 >> 6usize) & 0x01;
-        super::vals::Txdis::from_bits(val as u8)
+        val != 0
     }
-    #[doc = "Transmit Disable."]
+    #[doc = "Disable the transmitter after the current character (software flow control). stat.txdisstat says when it is idle."]
     #[inline(always)]
-    pub const fn set_txdis(&mut self, val: super::vals::Txdis) {
-        self.0 = (self.0 & !(0x01 << 6usize)) | (((val.to_bits() as u32) & 0x01) << 6usize);
+    pub const fn set_txdis(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
     }
-    #[doc = "Continuous Clock generation. By default, SCLK is only output while data is being transmitted in synchronous mode."]
+    #[doc = "Synchronous mode: run SCLK continuously, so data can be received without sending."]
     #[must_use]
     #[inline(always)]
-    pub const fn cc(&self) -> super::vals::Cc {
+    pub const fn cc(&self) -> bool {
         let val = (self.0 >> 8usize) & 0x01;
-        super::vals::Cc::from_bits(val as u8)
+        val != 0
     }
-    #[doc = "Continuous Clock generation. By default, SCLK is only output while data is being transmitted in synchronous mode."]
+    #[doc = "Synchronous mode: run SCLK continuously, so data can be received without sending."]
     #[inline(always)]
-    pub const fn set_cc(&mut self, val: super::vals::Cc) {
-        self.0 = (self.0 & !(0x01 << 8usize)) | (((val.to_bits() as u32) & 0x01) << 8usize);
+    pub const fn set_cc(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
     }
-    #[doc = "Clear Continuous Clock."]
+    #[doc = "Clear cc (and this bit) automatically after a complete character is received."]
     #[must_use]
     #[inline(always)]
-    pub const fn clrcconrx(&self) -> super::vals::Clrcconrx {
+    pub const fn clrcconrx(&self) -> bool {
         let val = (self.0 >> 9usize) & 0x01;
-        super::vals::Clrcconrx::from_bits(val as u8)
+        val != 0
     }
-    #[doc = "Clear Continuous Clock."]
+    #[doc = "Clear cc (and this bit) automatically after a complete character is received."]
     #[inline(always)]
-    pub const fn set_clrcconrx(&mut self, val: super::vals::Clrcconrx) {
-        self.0 = (self.0 & !(0x01 << 9usize)) | (((val.to_bits() as u32) & 0x01) << 9usize);
+    pub const fn set_clrcconrx(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
     }
-    #[doc = "Autobaud enable."]
+    #[doc = "Autobaud: measure the next start bit and set BRG from it. Set only while the receiver is idle; cleared by the hardware when done or on stat.aberr."]
     #[must_use]
     #[inline(always)]
-    pub const fn autobaud(&self) -> super::vals::Autobaud {
+    pub const fn autobaud(&self) -> bool {
         let val = (self.0 >> 16usize) & 0x01;
-        super::vals::Autobaud::from_bits(val as u8)
+        val != 0
     }
-    #[doc = "Autobaud enable."]
+    #[doc = "Autobaud: measure the next start bit and set BRG from it. Set only while the receiver is idle; cleared by the hardware when done or on stat.aberr."]
     #[inline(always)]
-    pub const fn set_autobaud(&mut self, val: super::vals::Autobaud) {
-        self.0 = (self.0 & !(0x01 << 16usize)) | (((val.to_bits() as u32) & 0x01) << 16usize);
+    pub const fn set_autobaud(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
     }
 }
 impl Default for Ctl {
@@ -416,133 +416,133 @@ impl core::fmt::Debug for Ctl {
 #[cfg(feature = "defmt")]
 impl defmt::Format for Ctl {
     fn format(&self, f: defmt::Formatter) {
-        defmt :: write ! (f , "Ctl {{ txbrken: {:?}, addrdet: {:?}, txdis: {:?}, cc: {:?}, clrcconrx: {:?}, autobaud: {:?} }}" , self . txbrken () , self . addrdet () , self . txdis () , self . cc () , self . clrcconrx () , self . autobaud ())
+        defmt :: write ! (f , "Ctl {{ txbrken: {=bool:?}, addrdet: {=bool:?}, txdis: {=bool:?}, cc: {=bool:?}, clrcconrx: {=bool:?}, autobaud: {=bool:?} }}" , self . txbrken () , self . addrdet () , self . txdis () , self . cc () , self . clrcconrx () , self . autobaud ())
     }
 }
-#[doc = "FIFO configuration and enable register."]
+#[doc = "FIFO configuration."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
 pub struct Fifocfg(pub u32);
 impl Fifocfg {
-    #[doc = "Enable the transmit FIFO."]
+    #[doc = "Enable the TX FIFO."]
     #[must_use]
     #[inline(always)]
-    pub const fn enabletx(&self) -> super::vals::Enabletx {
+    pub const fn enabletx(&self) -> bool {
         let val = (self.0 >> 0usize) & 0x01;
-        super::vals::Enabletx::from_bits(val as u8)
+        val != 0
     }
-    #[doc = "Enable the transmit FIFO."]
+    #[doc = "Enable the TX FIFO."]
     #[inline(always)]
-    pub const fn set_enabletx(&mut self, val: super::vals::Enabletx) {
-        self.0 = (self.0 & !(0x01 << 0usize)) | (((val.to_bits() as u32) & 0x01) << 0usize);
+    pub const fn set_enabletx(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
     }
-    #[doc = "Enable the receive FIFO."]
+    #[doc = "Enable the RX FIFO."]
     #[must_use]
     #[inline(always)]
-    pub const fn enablerx(&self) -> super::vals::Enablerx {
+    pub const fn enablerx(&self) -> bool {
         let val = (self.0 >> 1usize) & 0x01;
-        super::vals::Enablerx::from_bits(val as u8)
+        val != 0
     }
-    #[doc = "Enable the receive FIFO."]
+    #[doc = "Enable the RX FIFO."]
     #[inline(always)]
-    pub const fn set_enablerx(&mut self, val: super::vals::Enablerx) {
-        self.0 = (self.0 & !(0x01 << 1usize)) | (((val.to_bits() as u32) & 0x01) << 1usize);
+    pub const fn set_enablerx(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
     }
-    #[doc = "FIFO size configuration. This is a read-only field. 0x0 = FIFO is configured as 16 entries of 8 bits. 0x1, 0x2, 0x3 = not applicable to USART."]
+    #[doc = "FIFO size: 0 = 16 entries of 8 bits (the only USART value). Read-only."]
     #[must_use]
     #[inline(always)]
     pub const fn size(&self) -> u8 {
         let val = (self.0 >> 4usize) & 0x03;
         val as u8
     }
-    #[doc = "FIFO size configuration. This is a read-only field. 0x0 = FIFO is configured as 16 entries of 8 bits. 0x1, 0x2, 0x3 = not applicable to USART."]
+    #[doc = "FIFO size: 0 = 16 entries of 8 bits (the only USART value). Read-only."]
     #[inline(always)]
     pub const fn set_size(&mut self, val: u8) {
         self.0 = (self.0 & !(0x03 << 4usize)) | (((val as u32) & 0x03) << 4usize);
     }
-    #[doc = "DMA configuration for transmit."]
+    #[doc = "Request TX DMA while the TX FIFO is not full."]
     #[must_use]
     #[inline(always)]
-    pub const fn dmatx(&self) -> super::vals::Dmatx {
+    pub const fn dmatx(&self) -> bool {
         let val = (self.0 >> 12usize) & 0x01;
-        super::vals::Dmatx::from_bits(val as u8)
+        val != 0
     }
-    #[doc = "DMA configuration for transmit."]
+    #[doc = "Request TX DMA while the TX FIFO is not full."]
     #[inline(always)]
-    pub const fn set_dmatx(&mut self, val: super::vals::Dmatx) {
-        self.0 = (self.0 & !(0x01 << 12usize)) | (((val.to_bits() as u32) & 0x01) << 12usize);
+    pub const fn set_dmatx(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
     }
-    #[doc = "DMA configuration for receive."]
+    #[doc = "Request RX DMA while the RX FIFO is not empty."]
     #[must_use]
     #[inline(always)]
-    pub const fn dmarx(&self) -> super::vals::Dmarx {
+    pub const fn dmarx(&self) -> bool {
         let val = (self.0 >> 13usize) & 0x01;
-        super::vals::Dmarx::from_bits(val as u8)
+        val != 0
     }
-    #[doc = "DMA configuration for receive."]
+    #[doc = "Request RX DMA while the RX FIFO is not empty."]
     #[inline(always)]
-    pub const fn set_dmarx(&mut self, val: super::vals::Dmarx) {
-        self.0 = (self.0 & !(0x01 << 13usize)) | (((val.to_bits() as u32) & 0x01) << 13usize);
+    pub const fn set_dmarx(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
     }
-    #[doc = "Wake-up for transmit FIFO level. This allows the device to be woken from reduced power modes (up to power-down, as long as the peripheral function works in that power mode) without enabling the TXLVL interrupt. Only DMA wakes up, processes data, and goes back to sleep. The CPU will remain stopped until woken by another cause, such as DMA completion. See Hardware Wake-up control register."]
+    #[doc = "Wake the device for DMA when the TX FIFO level reaches fifotrig.txlvl, even with the txlvl interrupt disabled."]
     #[must_use]
     #[inline(always)]
-    pub const fn waketx(&self) -> super::vals::Waketx {
+    pub const fn waketx(&self) -> bool {
         let val = (self.0 >> 14usize) & 0x01;
-        super::vals::Waketx::from_bits(val as u8)
+        val != 0
     }
-    #[doc = "Wake-up for transmit FIFO level. This allows the device to be woken from reduced power modes (up to power-down, as long as the peripheral function works in that power mode) without enabling the TXLVL interrupt. Only DMA wakes up, processes data, and goes back to sleep. The CPU will remain stopped until woken by another cause, such as DMA completion. See Hardware Wake-up control register."]
+    #[doc = "Wake the device for DMA when the TX FIFO level reaches fifotrig.txlvl, even with the txlvl interrupt disabled."]
     #[inline(always)]
-    pub const fn set_waketx(&mut self, val: super::vals::Waketx) {
-        self.0 = (self.0 & !(0x01 << 14usize)) | (((val.to_bits() as u32) & 0x01) << 14usize);
+    pub const fn set_waketx(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
     }
-    #[doc = "Wake-up for receive FIFO level. This allows the device to be woken from reduced power modes (up to power-down, as long as the peripheral function works in that power mode) without enabling the TXLVL interrupt. Only DMA wakes up, processes data, and goes back to sleep. The CPU will remain stopped until woken by another cause, such as DMA completion. See Hardware Wake-up control register."]
+    #[doc = "Wake the device for DMA when the RX FIFO level reaches fifotrig.rxlvl, even with the rxlvl interrupt disabled."]
     #[must_use]
     #[inline(always)]
-    pub const fn wakerx(&self) -> super::vals::Wakerx {
+    pub const fn wakerx(&self) -> bool {
         let val = (self.0 >> 15usize) & 0x01;
-        super::vals::Wakerx::from_bits(val as u8)
+        val != 0
     }
-    #[doc = "Wake-up for receive FIFO level. This allows the device to be woken from reduced power modes (up to power-down, as long as the peripheral function works in that power mode) without enabling the TXLVL interrupt. Only DMA wakes up, processes data, and goes back to sleep. The CPU will remain stopped until woken by another cause, such as DMA completion. See Hardware Wake-up control register."]
+    #[doc = "Wake the device for DMA when the RX FIFO level reaches fifotrig.rxlvl, even with the rxlvl interrupt disabled."]
     #[inline(always)]
-    pub const fn set_wakerx(&mut self, val: super::vals::Wakerx) {
-        self.0 = (self.0 & !(0x01 << 15usize)) | (((val.to_bits() as u32) & 0x01) << 15usize);
+    pub const fn set_wakerx(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
     }
-    #[doc = "Empty command for the transmit FIFO. When a 1 is written to this bit, the TX FIFO is emptied."]
+    #[doc = "Write 1 to empty the TX FIFO. Write-only."]
     #[must_use]
     #[inline(always)]
     pub const fn emptytx(&self) -> bool {
         let val = (self.0 >> 16usize) & 0x01;
         val != 0
     }
-    #[doc = "Empty command for the transmit FIFO. When a 1 is written to this bit, the TX FIFO is emptied."]
+    #[doc = "Write 1 to empty the TX FIFO. Write-only."]
     #[inline(always)]
     pub const fn set_emptytx(&mut self, val: bool) {
         self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
     }
-    #[doc = "Empty command for the receive FIFO. When a 1 is written to this bit, the RX FIFO is emptied."]
+    #[doc = "Write 1 to empty the RX FIFO. Write-only."]
     #[must_use]
     #[inline(always)]
     pub const fn emptyrx(&self) -> bool {
         let val = (self.0 >> 17usize) & 0x01;
         val != 0
     }
-    #[doc = "Empty command for the receive FIFO. When a 1 is written to this bit, the RX FIFO is emptied."]
+    #[doc = "Write 1 to empty the RX FIFO. Write-only."]
     #[inline(always)]
     pub const fn set_emptyrx(&mut self, val: bool) {
         self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
     }
-    #[doc = "Pop FIFO for debug reads."]
+    #[doc = "Debugger reads of fiford pop the FIFO too (false: they don't). In the SVD and SDK; UM10912 lists bit 18 as reserved."]
     #[must_use]
     #[inline(always)]
-    pub const fn popdbg(&self) -> super::vals::Popdbg {
+    pub const fn popdbg(&self) -> bool {
         let val = (self.0 >> 18usize) & 0x01;
-        super::vals::Popdbg::from_bits(val as u8)
+        val != 0
     }
-    #[doc = "Pop FIFO for debug reads."]
+    #[doc = "Debugger reads of fiford pop the FIFO too (false: they don't). In the SVD and SDK; UM10912 lists bit 18 as reserved."]
     #[inline(always)]
-    pub const fn set_popdbg(&mut self, val: super::vals::Popdbg) {
-        self.0 = (self.0 & !(0x01 << 18usize)) | (((val.to_bits() as u32) & 0x01) << 18usize);
+    pub const fn set_popdbg(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
     }
 }
 impl Default for Fifocfg {
@@ -570,137 +570,61 @@ impl core::fmt::Debug for Fifocfg {
 #[cfg(feature = "defmt")]
 impl defmt::Format for Fifocfg {
     fn format(&self, f: defmt::Formatter) {
-        defmt :: write ! (f , "Fifocfg {{ enabletx: {:?}, enablerx: {:?}, size: {=u8:?}, dmatx: {:?}, dmarx: {:?}, waketx: {:?}, wakerx: {:?}, emptytx: {=bool:?}, emptyrx: {=bool:?}, popdbg: {:?} }}" , self . enabletx () , self . enablerx () , self . size () , self . dmatx () , self . dmarx () , self . waketx () , self . wakerx () , self . emptytx () , self . emptyrx () , self . popdbg ())
+        defmt :: write ! (f , "Fifocfg {{ enabletx: {=bool:?}, enablerx: {=bool:?}, size: {=u8:?}, dmatx: {=bool:?}, dmarx: {=bool:?}, waketx: {=bool:?}, wakerx: {=bool:?}, emptytx: {=bool:?}, emptyrx: {=bool:?}, popdbg: {=bool:?} }}" , self . enabletx () , self . enablerx () , self . size () , self . dmatx () , self . dmarx () , self . waketx () , self . wakerx () , self . emptytx () , self . emptyrx () , self . popdbg ())
     }
 }
-#[doc = "FIFO interrupt enable clear (disable) and read register."]
+#[doc = "FIFO interrupt enables."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
-pub struct Fifointenclr(pub u32);
-impl Fifointenclr {
-    #[doc = "Writing one clears the corresponding bits in the FIFOINTENSET register."]
+pub struct Fifointenset(pub u32);
+impl Fifointenset {
+    #[doc = "TX FIFO error (fifostat.txerr)."]
     #[must_use]
     #[inline(always)]
     pub const fn txerr(&self) -> bool {
         let val = (self.0 >> 0usize) & 0x01;
         val != 0
     }
-    #[doc = "Writing one clears the corresponding bits in the FIFOINTENSET register."]
+    #[doc = "TX FIFO error (fifostat.txerr)."]
     #[inline(always)]
     pub const fn set_txerr(&mut self, val: bool) {
         self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
     }
-    #[doc = "Writing one clears the corresponding bits in the FIFOINTENSET register."]
+    #[doc = "RX FIFO overflow (fifostat.rxerr)."]
     #[must_use]
     #[inline(always)]
     pub const fn rxerr(&self) -> bool {
         let val = (self.0 >> 1usize) & 0x01;
         val != 0
     }
-    #[doc = "Writing one clears the corresponding bits in the FIFOINTENSET register."]
+    #[doc = "RX FIFO overflow (fifostat.rxerr)."]
     #[inline(always)]
     pub const fn set_rxerr(&mut self, val: bool) {
         self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
     }
-    #[doc = "Writing one clears the corresponding bits in the FIFOINTENSET register."]
+    #[doc = "TX FIFO level reached fifotrig.txlvl (needs fifotrig.txlvlena)."]
     #[must_use]
     #[inline(always)]
     pub const fn txlvl(&self) -> bool {
         let val = (self.0 >> 2usize) & 0x01;
         val != 0
     }
-    #[doc = "Writing one clears the corresponding bits in the FIFOINTENSET register."]
+    #[doc = "TX FIFO level reached fifotrig.txlvl (needs fifotrig.txlvlena)."]
     #[inline(always)]
     pub const fn set_txlvl(&mut self, val: bool) {
         self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
     }
-    #[doc = "Writing one clears the corresponding bits in the FIFOINTENSET register."]
+    #[doc = "RX FIFO level reached fifotrig.rxlvl (needs fifotrig.rxlvlena)."]
     #[must_use]
     #[inline(always)]
     pub const fn rxlvl(&self) -> bool {
         let val = (self.0 >> 3usize) & 0x01;
         val != 0
     }
-    #[doc = "Writing one clears the corresponding bits in the FIFOINTENSET register."]
+    #[doc = "RX FIFO level reached fifotrig.rxlvl (needs fifotrig.rxlvlena)."]
     #[inline(always)]
     pub const fn set_rxlvl(&mut self, val: bool) {
         self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
-    }
-}
-impl Default for Fifointenclr {
-    #[inline(always)]
-    fn default() -> Fifointenclr {
-        Fifointenclr(0)
-    }
-}
-impl core::fmt::Debug for Fifointenclr {
-    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("Fifointenclr")
-            .field("txerr", &self.txerr())
-            .field("rxerr", &self.rxerr())
-            .field("txlvl", &self.txlvl())
-            .field("rxlvl", &self.rxlvl())
-            .finish()
-    }
-}
-#[cfg(feature = "defmt")]
-impl defmt::Format for Fifointenclr {
-    fn format(&self, f: defmt::Formatter) {
-        defmt :: write ! (f , "Fifointenclr {{ txerr: {=bool:?}, rxerr: {=bool:?}, txlvl: {=bool:?}, rxlvl: {=bool:?} }}" , self . txerr () , self . rxerr () , self . txlvl () , self . rxlvl ())
-    }
-}
-#[doc = "FIFO interrupt enable set (enable) and read register."]
-#[repr(transparent)]
-#[derive(Copy, Clone, Eq, PartialEq)]
-pub struct Fifointenset(pub u32);
-impl Fifointenset {
-    #[doc = "Determines whether an interrupt occurs when a transmit error occurs, based on the TXERR flag in the FIFOSTAT register."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn txerr(&self) -> super::vals::Txerr {
-        let val = (self.0 >> 0usize) & 0x01;
-        super::vals::Txerr::from_bits(val as u8)
-    }
-    #[doc = "Determines whether an interrupt occurs when a transmit error occurs, based on the TXERR flag in the FIFOSTAT register."]
-    #[inline(always)]
-    pub const fn set_txerr(&mut self, val: super::vals::Txerr) {
-        self.0 = (self.0 & !(0x01 << 0usize)) | (((val.to_bits() as u32) & 0x01) << 0usize);
-    }
-    #[doc = "Determines whether an interrupt occurs when a receive error occurs, based on the RXERR flag in the FIFOSTAT register."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn rxerr(&self) -> super::vals::Rxerr {
-        let val = (self.0 >> 1usize) & 0x01;
-        super::vals::Rxerr::from_bits(val as u8)
-    }
-    #[doc = "Determines whether an interrupt occurs when a receive error occurs, based on the RXERR flag in the FIFOSTAT register."]
-    #[inline(always)]
-    pub const fn set_rxerr(&mut self, val: super::vals::Rxerr) {
-        self.0 = (self.0 & !(0x01 << 1usize)) | (((val.to_bits() as u32) & 0x01) << 1usize);
-    }
-    #[doc = "Determines whether an interrupt occurs when a the transmit FIFO reaches the level specified by the TXLVL field in the FIFOTRIG register."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn txlvl(&self) -> super::vals::Txlvl {
-        let val = (self.0 >> 2usize) & 0x01;
-        super::vals::Txlvl::from_bits(val as u8)
-    }
-    #[doc = "Determines whether an interrupt occurs when a the transmit FIFO reaches the level specified by the TXLVL field in the FIFOTRIG register."]
-    #[inline(always)]
-    pub const fn set_txlvl(&mut self, val: super::vals::Txlvl) {
-        self.0 = (self.0 & !(0x01 << 2usize)) | (((val.to_bits() as u32) & 0x01) << 2usize);
-    }
-    #[doc = "Determines whether an interrupt occurs when a the receive FIFO reaches the level specified by the TXLVL field in the FIFOTRIG register."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn rxlvl(&self) -> super::vals::Rxlvl {
-        let val = (self.0 >> 3usize) & 0x01;
-        super::vals::Rxlvl::from_bits(val as u8)
-    }
-    #[doc = "Determines whether an interrupt occurs when a the receive FIFO reaches the level specified by the TXLVL field in the FIFOTRIG register."]
-    #[inline(always)]
-    pub const fn set_rxlvl(&mut self, val: super::vals::Rxlvl) {
-        self.0 = (self.0 & !(0x01 << 3usize)) | (((val.to_bits() as u32) & 0x01) << 3usize);
     }
 }
 impl Default for Fifointenset {
@@ -722,14 +646,7 @@ impl core::fmt::Debug for Fifointenset {
 #[cfg(feature = "defmt")]
 impl defmt::Format for Fifointenset {
     fn format(&self, f: defmt::Formatter) {
-        defmt::write!(
-            f,
-            "Fifointenset {{ txerr: {:?}, rxerr: {:?}, txlvl: {:?}, rxlvl: {:?} }}",
-            self.txerr(),
-            self.rxerr(),
-            self.txlvl(),
-            self.rxlvl()
-        )
+        defmt :: write ! (f , "Fifointenset {{ txerr: {=bool:?}, rxerr: {=bool:?}, txlvl: {=bool:?}, rxlvl: {=bool:?} }}" , self . txerr () , self . rxerr () , self . txlvl () , self . rxlvl ())
     }
 }
 #[doc = "FIFO interrupt status register."]
@@ -897,82 +814,6 @@ impl defmt::Format for Fiford {
         defmt :: write ! (f , "Fiford {{ rxdata: {=u16:?}, framerr: {=bool:?}, parityerr: {=bool:?}, rxnoise: {=bool:?} }}" , self . rxdata () , self . framerr () , self . parityerr () , self . rxnoise ())
     }
 }
-#[doc = "FIFO data read with no FIFO pop."]
-#[repr(transparent)]
-#[derive(Copy, Clone, Eq, PartialEq)]
-pub struct Fifordnopop(pub u32);
-impl Fifordnopop {
-    #[doc = "Received data from the FIFO. The number of bits used depends on the DATALEN and PARITYSEL settings."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn rxdata(&self) -> u16 {
-        let val = (self.0 >> 0usize) & 0x01ff;
-        val as u16
-    }
-    #[doc = "Received data from the FIFO. The number of bits used depends on the DATALEN and PARITYSEL settings."]
-    #[inline(always)]
-    pub const fn set_rxdata(&mut self, val: u16) {
-        self.0 = (self.0 & !(0x01ff << 0usize)) | (((val as u32) & 0x01ff) << 0usize);
-    }
-    #[doc = "Framing Error status flag. This bit reflects the status for the data it is read along with from the FIFO, and indicates that the character was received with a missing stop bit at the expected location. This could be an indication of a baud rate or configuration mismatch with the transmitting source."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn framerr(&self) -> bool {
-        let val = (self.0 >> 13usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Framing Error status flag. This bit reflects the status for the data it is read along with from the FIFO, and indicates that the character was received with a missing stop bit at the expected location. This could be an indication of a baud rate or configuration mismatch with the transmitting source."]
-    #[inline(always)]
-    pub const fn set_framerr(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
-    }
-    #[doc = "Parity Error status flag. This bit reflects the status for the data it is read along with from the FIFO. This bit will be set when a parity error is detected in a received character."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn parityerr(&self) -> bool {
-        let val = (self.0 >> 14usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Parity Error status flag. This bit reflects the status for the data it is read along with from the FIFO. This bit will be set when a parity error is detected in a received character."]
-    #[inline(always)]
-    pub const fn set_parityerr(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
-    }
-    #[doc = "Received Noise flag. See description of the RxNoiseInt bit in Table 354."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn rxnoise(&self) -> bool {
-        let val = (self.0 >> 15usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Received Noise flag. See description of the RxNoiseInt bit in Table 354."]
-    #[inline(always)]
-    pub const fn set_rxnoise(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
-    }
-}
-impl Default for Fifordnopop {
-    #[inline(always)]
-    fn default() -> Fifordnopop {
-        Fifordnopop(0)
-    }
-}
-impl core::fmt::Debug for Fifordnopop {
-    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("Fifordnopop")
-            .field("rxdata", &self.rxdata())
-            .field("framerr", &self.framerr())
-            .field("parityerr", &self.parityerr())
-            .field("rxnoise", &self.rxnoise())
-            .finish()
-    }
-}
-#[cfg(feature = "defmt")]
-impl defmt::Format for Fifordnopop {
-    fn format(&self, f: defmt::Formatter) {
-        defmt :: write ! (f , "Fifordnopop {{ rxdata: {=u16:?}, framerr: {=bool:?}, parityerr: {=bool:?}, rxnoise: {=bool:?} }}" , self . rxdata () , self . framerr () , self . parityerr () , self . rxnoise ())
-    }
-}
 #[doc = "FIFO status register."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
@@ -1122,26 +963,26 @@ impl Fifotrig {
     #[doc = "Transmit FIFO level trigger enable. This trigger will become an interrupt if enabled in FIFOINTENSET, or a DMA trigger if DMATX in FIFOCFG is set."]
     #[must_use]
     #[inline(always)]
-    pub const fn txlvlena(&self) -> super::vals::Txlvlena {
+    pub const fn txlvlena(&self) -> bool {
         let val = (self.0 >> 0usize) & 0x01;
-        super::vals::Txlvlena::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Transmit FIFO level trigger enable. This trigger will become an interrupt if enabled in FIFOINTENSET, or a DMA trigger if DMATX in FIFOCFG is set."]
     #[inline(always)]
-    pub const fn set_txlvlena(&mut self, val: super::vals::Txlvlena) {
-        self.0 = (self.0 & !(0x01 << 0usize)) | (((val.to_bits() as u32) & 0x01) << 0usize);
+    pub const fn set_txlvlena(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
     }
     #[doc = "Receive FIFO level trigger enable. This trigger will become an interrupt if enabled in FIFOINTENSET, or a DMA trigger if DMARX in FIFOCFG is set."]
     #[must_use]
     #[inline(always)]
-    pub const fn rxlvlena(&self) -> super::vals::Rxlvlena {
+    pub const fn rxlvlena(&self) -> bool {
         let val = (self.0 >> 1usize) & 0x01;
-        super::vals::Rxlvlena::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Receive FIFO level trigger enable. This trigger will become an interrupt if enabled in FIFOINTENSET, or a DMA trigger if DMARX in FIFOCFG is set."]
     #[inline(always)]
-    pub const fn set_rxlvlena(&mut self, val: super::vals::Rxlvlena) {
-        self.0 = (self.0 & !(0x01 << 1usize)) | (((val.to_bits() as u32) & 0x01) << 1usize);
+    pub const fn set_rxlvlena(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
     }
     #[doc = "Transmit FIFO level trigger point. This field is used only when TXLVLENA = 1. If enabled to do so, the FIFO level can wake up the device just enough to perform DMA, then return to the reduced power mode. See Hardware Wake-up control register. 0 = trigger when the TX FIFO becomes empty. 1 = trigger when the TX FIFO level decreases to one entry. 15 = trigger when the TX FIFO level decreases to 15 entries (is no longer full)."]
     #[must_use]
@@ -1187,14 +1028,7 @@ impl core::fmt::Debug for Fifotrig {
 #[cfg(feature = "defmt")]
 impl defmt::Format for Fifotrig {
     fn format(&self, f: defmt::Formatter) {
-        defmt::write!(
-            f,
-            "Fifotrig {{ txlvlena: {:?}, rxlvlena: {:?}, txlvl: {=u8:?}, rxlvl: {=u8:?} }}",
-            self.txlvlena(),
-            self.rxlvlena(),
-            self.txlvl(),
-            self.rxlvl()
-        )
+        defmt :: write ! (f , "Fifotrig {{ txlvlena: {=bool:?}, rxlvlena: {=bool:?}, txlvl: {=u8:?}, rxlvl: {=u8:?} }}" , self . txlvlena () , self . rxlvlena () , self . txlvl () , self . rxlvl ())
     }
 }
 #[doc = "FIFO write data."]
@@ -1317,256 +1151,115 @@ impl defmt::Format for Id {
         )
     }
 }
-#[doc = "Interrupt Enable Clear register. Allows clearing any combination of bits in the INTENSET register. Writing a 1 to any implemented bit position causes the corresponding bit to be cleared."]
-#[repr(transparent)]
-#[derive(Copy, Clone, Eq, PartialEq)]
-pub struct Intenclr(pub u32);
-impl Intenclr {
-    #[doc = "Writing 1 clears the corresponding bit in the INTENSET register."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn txidleclr(&self) -> bool {
-        let val = (self.0 >> 3usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Writing 1 clears the corresponding bit in the INTENSET register."]
-    #[inline(always)]
-    pub const fn set_txidleclr(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
-    }
-    #[doc = "Writing 1 clears the corresponding bit in the INTENSET register."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn deltactsclr(&self) -> bool {
-        let val = (self.0 >> 5usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Writing 1 clears the corresponding bit in the INTENSET register."]
-    #[inline(always)]
-    pub const fn set_deltactsclr(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
-    }
-    #[doc = "Writing 1 clears the corresponding bit in the INTENSET register."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn txdisclr(&self) -> bool {
-        let val = (self.0 >> 6usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Writing 1 clears the corresponding bit in the INTENSET register."]
-    #[inline(always)]
-    pub const fn set_txdisclr(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
-    }
-    #[doc = "Writing 1 clears the corresponding bit in the INTENSET register."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn deltarxbrkclr(&self) -> bool {
-        let val = (self.0 >> 11usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Writing 1 clears the corresponding bit in the INTENSET register."]
-    #[inline(always)]
-    pub const fn set_deltarxbrkclr(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
-    }
-    #[doc = "Writing 1 clears the corresponding bit in the INTENSET register."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn startclr(&self) -> bool {
-        let val = (self.0 >> 12usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Writing 1 clears the corresponding bit in the INTENSET register."]
-    #[inline(always)]
-    pub const fn set_startclr(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
-    }
-    #[doc = "Writing 1 clears the corresponding bit in the INTENSET register."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn framerrclr(&self) -> bool {
-        let val = (self.0 >> 13usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Writing 1 clears the corresponding bit in the INTENSET register."]
-    #[inline(always)]
-    pub const fn set_framerrclr(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
-    }
-    #[doc = "Writing 1 clears the corresponding bit in the INTENSET register."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn parityerrclr(&self) -> bool {
-        let val = (self.0 >> 14usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Writing 1 clears the corresponding bit in the INTENSET register."]
-    #[inline(always)]
-    pub const fn set_parityerrclr(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
-    }
-    #[doc = "Writing 1 clears the corresponding bit in the INTENSET register."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn rxnoiseclr(&self) -> bool {
-        let val = (self.0 >> 15usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Writing 1 clears the corresponding bit in the INTENSET register."]
-    #[inline(always)]
-    pub const fn set_rxnoiseclr(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
-    }
-    #[doc = "Writing 1 clears the corresponding bit in the INTENSET register."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn aberrclr(&self) -> bool {
-        let val = (self.0 >> 16usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Writing 1 clears the corresponding bit in the INTENSET register."]
-    #[inline(always)]
-    pub const fn set_aberrclr(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
-    }
-}
-impl Default for Intenclr {
-    #[inline(always)]
-    fn default() -> Intenclr {
-        Intenclr(0)
-    }
-}
-impl core::fmt::Debug for Intenclr {
-    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("Intenclr")
-            .field("txidleclr", &self.txidleclr())
-            .field("deltactsclr", &self.deltactsclr())
-            .field("txdisclr", &self.txdisclr())
-            .field("deltarxbrkclr", &self.deltarxbrkclr())
-            .field("startclr", &self.startclr())
-            .field("framerrclr", &self.framerrclr())
-            .field("parityerrclr", &self.parityerrclr())
-            .field("rxnoiseclr", &self.rxnoiseclr())
-            .field("aberrclr", &self.aberrclr())
-            .finish()
-    }
-}
-#[cfg(feature = "defmt")]
-impl defmt::Format for Intenclr {
-    fn format(&self, f: defmt::Formatter) {
-        defmt :: write ! (f , "Intenclr {{ txidleclr: {=bool:?}, deltactsclr: {=bool:?}, txdisclr: {=bool:?}, deltarxbrkclr: {=bool:?}, startclr: {=bool:?}, framerrclr: {=bool:?}, parityerrclr: {=bool:?}, rxnoiseclr: {=bool:?}, aberrclr: {=bool:?} }}" , self . txidleclr () , self . deltactsclr () , self . txdisclr () , self . deltarxbrkclr () , self . startclr () , self . framerrclr () , self . parityerrclr () , self . rxnoiseclr () , self . aberrclr ())
-    }
-}
-#[doc = "Interrupt Enable read and Set register for USART (not FIFO) status. Contains individual interrupt enable bits for each potential USART interrupt. A complete value may be read from this register. Writing a 1 to any implemented bit position causes that bit to be set."]
+#[doc = "Interrupt enables, at the positions of the STAT flags."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
 pub struct Intenset(pub u32);
 impl Intenset {
-    #[doc = "When 1, enables an interrupt when the transmitter becomes idle (TXIDLE = 1)."]
+    #[doc = "Transmitter became idle (stat.txidle)."]
     #[must_use]
     #[inline(always)]
     pub const fn txidleen(&self) -> bool {
         let val = (self.0 >> 3usize) & 0x01;
         val != 0
     }
-    #[doc = "When 1, enables an interrupt when the transmitter becomes idle (TXIDLE = 1)."]
+    #[doc = "Transmitter became idle (stat.txidle)."]
     #[inline(always)]
     pub const fn set_txidleen(&mut self, val: bool) {
         self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
     }
-    #[doc = "When 1, enables an interrupt when there is a change in the state of the CTS input."]
+    #[doc = "CTS changed."]
     #[must_use]
     #[inline(always)]
     pub const fn deltactsen(&self) -> bool {
         let val = (self.0 >> 5usize) & 0x01;
         val != 0
     }
-    #[doc = "When 1, enables an interrupt when there is a change in the state of the CTS input."]
+    #[doc = "CTS changed."]
     #[inline(always)]
     pub const fn set_deltactsen(&mut self, val: bool) {
         self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
     }
-    #[doc = "When 1, enables an interrupt when the transmitter is fully disabled as indicated by the TXDISINT flag in STAT. See description of the TXDISINT bit for details."]
+    #[doc = "Transmitter fully disabled (stat.txdisstat)."]
     #[must_use]
     #[inline(always)]
     pub const fn txdisen(&self) -> bool {
         let val = (self.0 >> 6usize) & 0x01;
         val != 0
     }
-    #[doc = "When 1, enables an interrupt when the transmitter is fully disabled as indicated by the TXDISINT flag in STAT. See description of the TXDISINT bit for details."]
+    #[doc = "Transmitter fully disabled (stat.txdisstat)."]
     #[inline(always)]
     pub const fn set_txdisen(&mut self, val: bool) {
         self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
     }
-    #[doc = "When 1, enables an interrupt when a change of state has occurred in the detection of a received break condition (break condition asserted or deasserted)."]
+    #[doc = "Received break started or ended."]
     #[must_use]
     #[inline(always)]
     pub const fn deltarxbrken(&self) -> bool {
         let val = (self.0 >> 11usize) & 0x01;
         val != 0
     }
-    #[doc = "When 1, enables an interrupt when a change of state has occurred in the detection of a received break condition (break condition asserted or deasserted)."]
+    #[doc = "Received break started or ended."]
     #[inline(always)]
     pub const fn set_deltarxbrken(&mut self, val: bool) {
         self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
     }
-    #[doc = "When 1, enables an interrupt when a received start bit has been detected."]
+    #[doc = "Start bit received."]
     #[must_use]
     #[inline(always)]
     pub const fn starten(&self) -> bool {
         let val = (self.0 >> 12usize) & 0x01;
         val != 0
     }
-    #[doc = "When 1, enables an interrupt when a received start bit has been detected."]
+    #[doc = "Start bit received."]
     #[inline(always)]
     pub const fn set_starten(&mut self, val: bool) {
         self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
     }
-    #[doc = "When 1, enables an interrupt when a framing error has been detected."]
+    #[doc = "Framing error."]
     #[must_use]
     #[inline(always)]
     pub const fn framerren(&self) -> bool {
         let val = (self.0 >> 13usize) & 0x01;
         val != 0
     }
-    #[doc = "When 1, enables an interrupt when a framing error has been detected."]
+    #[doc = "Framing error."]
     #[inline(always)]
     pub const fn set_framerren(&mut self, val: bool) {
         self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
     }
-    #[doc = "When 1, enables an interrupt when a parity error has been detected."]
+    #[doc = "Parity error."]
     #[must_use]
     #[inline(always)]
     pub const fn parityerren(&self) -> bool {
         let val = (self.0 >> 14usize) & 0x01;
         val != 0
     }
-    #[doc = "When 1, enables an interrupt when a parity error has been detected."]
+    #[doc = "Parity error."]
     #[inline(always)]
     pub const fn set_parityerren(&mut self, val: bool) {
         self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
     }
-    #[doc = "When 1, enables an interrupt when noise is detected. See description of the RXNOISEINT bit in Table 354."]
+    #[doc = "Noise detected."]
     #[must_use]
     #[inline(always)]
     pub const fn rxnoiseen(&self) -> bool {
         let val = (self.0 >> 15usize) & 0x01;
         val != 0
     }
-    #[doc = "When 1, enables an interrupt when noise is detected. See description of the RXNOISEINT bit in Table 354."]
+    #[doc = "Noise detected."]
     #[inline(always)]
     pub const fn set_rxnoiseen(&mut self, val: bool) {
         self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
     }
-    #[doc = "When 1, enables an interrupt when an auto baud error occurs."]
+    #[doc = "Autobaud error."]
     #[must_use]
     #[inline(always)]
     pub const fn aberren(&self) -> bool {
         let val = (self.0 >> 16usize) & 0x01;
         val != 0
     }
-    #[doc = "When 1, enables an interrupt when an auto baud error occurs."]
+    #[doc = "Autobaud error."]
     #[inline(always)]
     pub const fn set_aberren(&mut self, val: bool) {
         self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);

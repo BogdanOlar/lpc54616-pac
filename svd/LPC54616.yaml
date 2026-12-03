@@ -949,6 +949,158 @@ transforms:
             - { name: gflag, description: "Channel n interrupt pending. Write 1 to clear.", bit_offset: 0, bit_size: 1, array: { len: 4, stride: 1 } }
   - !DeleteEnums { from: "mrt::vals::(Gflag0|Inten|Intflag|Inuse|Load|Multitask|Run)" }
   # ===========================================================================
+  # FLEXCOMM and USART (UM10912 chapters 24 and 25)
+  # ===========================================================================
+  # USART block rewritten: access per UM10912 (FIFOWR write-only), INTENCLR and FIFOINTENCLR share the SET register's
+  # fieldset (as SYSCON's SET/CLR), FIFORDNOPOP shares Fiford. Enums kept where both values mean something
+  # (Datalen, Paritysel, Stoplen, Clkpol, Syncmst, Persel); the Disabled/Enabled ones become bools.
+  # FIFOCFG.POPDBG (bit 18) is in the SVD and SDK but reserved in UM10912: kept, it decides whether debugger reads of
+  # FIFORD pop. Board: FC0 is the Zephyr console (PSELID 0x00101071 = USART, PID 0xE0102100; CFG 5, BRG 7, OSR 0xC:
+  # 12 MHz / 13 / 8 = 115200 baud); FC1..9 read 0 (clock off).
+  - !Add
+      ir:
+        block/flexcomm::Flexcomm:
+          description: Flexcomm Interface (function select and ID). The function's registers are in the USART, SPI, I2C and I2S blocks at the same address.
+          items:
+            - name: pselid
+              description: "Function select and Flexcomm ID. Select the function before configuring it (FIFOCFG needs it).<br><br>**WARNING:** Once lock is set, persel can't be changed until this Flexcomm or the device is reset."
+              byte_offset: 0xff8
+              fieldset: flexcomm::regs::Pselid
+            - { name: pid, description: "Identification of the selected function.", byte_offset: 0xffc, access: Read, fieldset: flexcomm::regs::Pid }
+        fieldset/flexcomm::regs::Pselid:
+          description: Function select and Flexcomm ID.
+          fields:
+            - { name: persel, description: Selected function., bit_offset: 0, bit_size: 3, enum: flexcomm::vals::Persel }
+            - { name: lock, description: "Lock persel until this Flexcomm or the device is reset.", bit_offset: 3, bit_size: 1 }
+            - { name: usartpresent, description: "This Flexcomm has a USART. Read-only.", bit_offset: 4, bit_size: 1 }
+            - { name: spipresent, description: "This Flexcomm has an SPI. Read-only.", bit_offset: 5, bit_size: 1 }
+            - { name: i2cpresent, description: "This Flexcomm has an I2C. Read-only.", bit_offset: 6, bit_size: 1 }
+            - { name: i2spresent, description: "This Flexcomm has an I2S (FC6 and FC7). Read-only.", bit_offset: 7, bit_size: 1 }
+            - { name: id, description: "Flexcomm ID. Read-only.", bit_offset: 12, bit_size: 20 }
+        block/usart::Usart:
+          description: "USART function of a Flexcomm Interface. Only 32-bit writes are supported."
+          items:
+            - name: cfg
+              description: "Configuration.<br><br>**WARNING:** While enable = 0, the USART is reset and only CFG can be written: writes to the other registers are ignored. To reconfigure, wait until idle, write 0, then write the new value with enable = 1."
+              byte_offset: 0x000
+              fieldset: usart::regs::Cfg
+            - { name: ctl, description: Control (settings that change during operation)., byte_offset: 0x004, fieldset: usart::regs::Ctl }
+            - name: stat
+              description: "Status.<br><br>**WARNING:** Mixes read-only state with write-1-to-clear flags (deltacts, deltarxbrk, start, framerrint, parityerrint, rxnoiseint, aberr): clear with `write()`, never `modify()`, which would clear every pending flag."
+              byte_offset: 0x008
+              fieldset: usart::regs::Stat
+            - { name: intenset, description: "Interrupt enables. Read: the enables. Write: 1 sets an enable, 0 does nothing (use `write()`).", byte_offset: 0x00c, fieldset: usart::regs::Intenset }
+            - { name: intenclr, description: "Interrupt enable clear: 1 clears the enable in intenset, 0 does nothing.", byte_offset: 0x010, access: Write, fieldset: usart::regs::Intenset }
+            - name: brg
+              description: "Baud rate divider. Change it only while cfg.enable = 0."
+              byte_offset: 0x020
+              fieldset: usart::regs::Brg
+            - { name: intstat, description: "Pending interrupts that are also enabled.", byte_offset: 0x024, access: Read, fieldset: usart::regs::Intstat }
+            - { name: osr, description: Oversampling (asynchronous mode)., byte_offset: 0x028, fieldset: usart::regs::Osr }
+            - { name: addr, description: "Address for automatic address matching (ctl.addrdet and cfg.autoaddr).", byte_offset: 0x02c, fieldset: usart::regs::Addr }
+            - { name: fifocfg, description: "FIFO configuration. Select the function in PSELID first.", byte_offset: 0xe00, fieldset: usart::regs::Fifocfg }
+            - name: fifostat
+              description: "FIFO status.<br><br>**WARNING:** txerr and rxerr are write-1-to-clear, the rest is read-only: clear with `write()`."
+              byte_offset: 0xe04
+              fieldset: usart::regs::Fifostat
+            - { name: fifotrig, description: FIFO level triggers for interrupts., byte_offset: 0xe08, fieldset: usart::regs::Fifotrig }
+            - { name: fifointenset, description: "FIFO interrupt enables. Read: the enables. Write: 1 sets an enable, 0 does nothing (use `write()`).", byte_offset: 0xe10, fieldset: usart::regs::Fifointenset }
+            - { name: fifointenclr, description: "FIFO interrupt enable clear: 1 clears the enable, 0 does nothing. Reads return the enables.", byte_offset: 0xe14, fieldset: usart::regs::Fifointenset }
+            - { name: fifointstat, description: "Pending FIFO and peripheral interrupts that are also enabled.", byte_offset: 0xe18, access: Read, fieldset: usart::regs::Fifointstat }
+            - { name: fifowr, description: "Push a character into the TX FIFO.", byte_offset: 0xe20, access: Write, fieldset: usart::regs::Fifowr }
+            - name: fiford
+              description: "Pop a character from the RX FIFO, with its error flags.<br><br>**WARNING:** Every CPU read pops the FIFO, so read it once per character. Debugger reads pop only if fifocfg.popdbg is set; fifordnopop reads without popping."
+              byte_offset: 0xe30
+              access: Read
+              fieldset: usart::regs::Fiford
+            - { name: fifordnopop, description: "The next RX character without popping it.", byte_offset: 0xe40, access: Read, fieldset: usart::regs::Fiford }
+            - { name: id, description: "Module identification (0xE010).", byte_offset: 0xffc, access: Read, fieldset: usart::regs::Id }
+        fieldset/usart::regs::Cfg:
+          description: Configuration.
+          fields:
+            - { name: enable, description: "Enable. 0 resets the USART state machine and counters and disables its interrupts and DMA; configuration bits are kept.", bit_offset: 0, bit_size: 1 }
+            - { name: datalen, description: Data length., bit_offset: 2, bit_size: 2, enum: usart::vals::Datalen }
+            - { name: paritysel, description: Parity., bit_offset: 4, bit_size: 2, enum: usart::vals::Paritysel }
+            - { name: stoplen, description: "Stop bits sent (one is enough to receive). Use 2 only in asynchronous mode.", bit_offset: 6, bit_size: 1, enum: usart::vals::Stoplen }
+            - { name: mode32k, description: "Clock the BRG from the 32 kHz RTC oscillator, with special bit timing.", bit_offset: 7, bit_size: 1 }
+            - { name: linmode, description: LIN break detection and generation., bit_offset: 8, bit_size: 1 }
+            - { name: ctsen, description: "Hardware flow control: the transmitter waits for CTS (or its own RTS in loopback).", bit_offset: 9, bit_size: 1 }
+            - { name: syncen, description: "Synchronous mode (false: asynchronous).", bit_offset: 11, bit_size: 1 }
+            - { name: clkpol, description: Edge of SCLK that samples RXD in synchronous mode., bit_offset: 12, bit_size: 1, enum: usart::vals::Clkpol }
+            - { name: syncmst, description: Synchronous master or slave., bit_offset: 14, bit_size: 1, enum: usart::vals::Syncmst }
+            - { name: loop_, description: "Loopback: TXD is connected to RXD internally (and RTS to CTS); TXD and RTS still appear on the pins.", bit_offset: 15, bit_size: 1 }
+            - { name: oeta, description: "RS-485: keep the output enable asserted one more character time after the last stop bit.", bit_offset: 18, bit_size: 1 }
+            - { name: autoaddr, description: "Hardware address matching against addr (with ctl.addrdet); false: software matching.", bit_offset: 19, bit_size: 1 }
+            - { name: oesel, description: "RTS is the RS-485 transceiver output enable (false: RTS is flow control).", bit_offset: 20, bit_size: 1 }
+            - { name: oepol, description: "RS-485 output enable is active high (false: active low).", bit_offset: 21, bit_size: 1 }
+            - { name: rxpol, description: "Invert RX (rest level 0).", bit_offset: 22, bit_size: 1 }
+            - { name: txpol, description: "Invert TX (rest level 0).", bit_offset: 23, bit_size: 1 }
+        fieldset/usart::regs::Ctl:
+          description: Control.
+          fields:
+            - { name: txbrken, description: "Send a continuous break until cleared. To avoid corrupting a character, set txdis first and wait for stat.txdisstat.", bit_offset: 1, bit_size: 1 }
+            - { name: addrdet, description: "Address detect: ignore received data whose MSB (9th bit) is 0. Software clears it once its address is seen.", bit_offset: 2, bit_size: 1 }
+            - { name: txdis, description: "Disable the transmitter after the current character (software flow control). stat.txdisstat says when it is idle.", bit_offset: 6, bit_size: 1 }
+            - { name: cc, description: "Synchronous mode: run SCLK continuously, so data can be received without sending.", bit_offset: 8, bit_size: 1 }
+            - { name: clrcconrx, description: "Clear cc (and this bit) automatically after a complete character is received.", bit_offset: 9, bit_size: 1 }
+            - { name: autobaud, description: "Autobaud: measure the next start bit and set BRG from it. Set only while the receiver is idle; cleared by the hardware when done or on stat.aberr.", bit_offset: 16, bit_size: 1 }
+        enum/usart::vals::Datalen:
+          description: Data length. 3 is reserved.
+          bit_size: 2
+          variants:
+            - { name: Bits7, value: 0, description: 7 data bits. }
+            - { name: Bits8, value: 1, description: 8 data bits. }
+            - { name: Bits9, value: 2, description: "9 data bits (the 9th is commonly the address flag, see ctl.addrdet)." }
+        enum/usart::vals::Paritysel:
+          description: Parity. 1 is reserved.
+          bit_size: 2
+          variants:
+            - { name: NoParity, value: 0, description: No parity. }
+            - { name: Even, value: 2, description: Even parity. }
+            - { name: Odd, value: 3, description: Odd parity. }
+        enum/usart::vals::Stoplen:
+          description: Stop bits.
+          bit_size: 1
+          variants:
+            - { name: Bits1, value: 0, description: 1 stop bit. }
+            - { name: Bits2, value: 1, description: 2 stop bits. }
+        fieldset/usart::regs::Fifocfg:
+          description: FIFO configuration.
+          fields:
+            - { name: enabletx, description: Enable the TX FIFO., bit_offset: 0, bit_size: 1 }
+            - { name: enablerx, description: Enable the RX FIFO., bit_offset: 1, bit_size: 1 }
+            - { name: size, description: "FIFO size: 0 = 16 entries of 8 bits (the only USART value). Read-only.", bit_offset: 4, bit_size: 2 }
+            - { name: dmatx, description: "Request TX DMA while the TX FIFO is not full.", bit_offset: 12, bit_size: 1 }
+            - { name: dmarx, description: "Request RX DMA while the RX FIFO is not empty.", bit_offset: 13, bit_size: 1 }
+            - { name: waketx, description: "Wake the device for DMA when the TX FIFO level reaches fifotrig.txlvl, even with the txlvl interrupt disabled.", bit_offset: 14, bit_size: 1 }
+            - { name: wakerx, description: "Wake the device for DMA when the RX FIFO level reaches fifotrig.rxlvl, even with the rxlvl interrupt disabled.", bit_offset: 15, bit_size: 1 }
+            - { name: emptytx, description: "Write 1 to empty the TX FIFO. Write-only.", bit_offset: 16, bit_size: 1 }
+            - { name: emptyrx, description: "Write 1 to empty the RX FIFO. Write-only.", bit_offset: 17, bit_size: 1 }
+            - { name: popdbg, description: "Debugger reads of fiford pop the FIFO too (false: they don't). In the SVD and SDK; UM10912 lists bit 18 as reserved.", bit_offset: 18, bit_size: 1 }
+        fieldset/usart::regs::Intenset:
+          description: "Interrupt enables, at the positions of the STAT flags."
+          fields:
+            - { name: txidleen, description: Transmitter became idle (stat.txidle)., bit_offset: 3, bit_size: 1 }
+            - { name: deltactsen, description: CTS changed., bit_offset: 5, bit_size: 1 }
+            - { name: txdisen, description: Transmitter fully disabled (stat.txdisstat)., bit_offset: 6, bit_size: 1 }
+            - { name: deltarxbrken, description: Received break started or ended., bit_offset: 11, bit_size: 1 }
+            - { name: starten, description: Start bit received., bit_offset: 12, bit_size: 1 }
+            - { name: framerren, description: Framing error., bit_offset: 13, bit_size: 1 }
+            - { name: parityerren, description: Parity error., bit_offset: 14, bit_size: 1 }
+            - { name: rxnoiseen, description: Noise detected., bit_offset: 15, bit_size: 1 }
+            - { name: aberren, description: Autobaud error., bit_offset: 16, bit_size: 1 }
+        fieldset/usart::regs::Fifointenset:
+          description: FIFO interrupt enables.
+          fields:
+            - { name: txerr, description: "TX FIFO error (fifostat.txerr).", bit_offset: 0, bit_size: 1 }
+            - { name: rxerr, description: "RX FIFO overflow (fifostat.rxerr).", bit_offset: 1, bit_size: 1 }
+            - { name: txlvl, description: "TX FIFO level reached fifotrig.txlvl (needs fifotrig.txlvlena).", bit_offset: 2, bit_size: 1 }
+            - { name: rxlvl, description: "RX FIFO level reached fifotrig.rxlvl (needs fifotrig.rxlvlena).", bit_offset: 3, bit_size: 1 }
+  - !DeleteFieldsets { from: "usart::regs::(Intenclr|Fifointenclr|Fifordnopop)" }
+  - !DeleteEnums { from: "usart::vals::(Addrdet|Autoaddr|Autobaud|Cc|Clrcconrx|Ctsen|Dmarx|Dmatx|Enable|Enablerx|Enabletx|Linmode|Loop|Mode32k|Oepol|Oesel|Oeta|Popdbg|Rxerr|Rxlvl|Rxlvlena|Rxpol|Syncen|Txbrken|Txdis|Txerr|Txlvl|Txlvlena|Txpol|Wakerx|Waketx)" }
+  - !DeleteEnums { from: "flexcomm::vals::(Lock|Usartpresent|Spipresent|I2cpresent|I2spresent)" }
+  - !RenameEnumVariants { enum: flexcomm::vals::Persel, from: NoPeriphSelected, to: None }
+  # ===========================================================================
   # USBHSD (USB1 high-speed device, UM10912 chapter 39)
   # ===========================================================================
   # Endpoint bits use the physical endpoint index n = 2 * endpoint + (1 for IN): EP0 OUT = 0, EP0 IN = 1 ...

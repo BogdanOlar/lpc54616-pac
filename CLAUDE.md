@@ -166,7 +166,12 @@ ETM, which `cortex-m` provides); `DeleteFieldsets useless`; and `CleanDescriptio
    **MRT:** done: module `mrt0` → `mrt` (peripheral still `MRT0`); blocks/fieldsets rewritten from UM10912 ch. 20, one-bit
    enums → bools, `irq_flag.gflag(n)`, `Mode::{Repeat, OneShot, OneShotStall}`. WARNINGs on `intval`, `stat`, `idle_ch`,
    `irq_flag`. Board: MODCFG = 0x184 (NOC/NOB are the counts, not UM's reset values 3/0x17).
-   Next: (channel cluster), **FLEXCOMM/USART**, **WWDT**, **FMC**, **EEPROM**.
+   **FLEXCOMM/USART:** done: both blocks rewritten from UM10912 ch. 24/25. `intenclr`/`fifointenclr` share the SET
+   fieldsets, `fifordnopop` shares `Fiford`, `fifowr` write-only; enums kept only for `Datalen`, `Paritysel`,
+   `Stoplen`, `Clkpol`, `Syncmst`, `Persel` (31 one-bit enums → bools). WARNINGs on `cfg` (only CFG writable while
+   disabled), `stat`, `fifostat`, `fiford`, `pselid`. SPI/I2C/I2S overlays not done yet (item 6). Board: FC0 =
+   Zephyr console USART at 115200 (12 MHz / 13 / 8).
+   Next: **WWDT**, **FMC**, **EEPROM**.
 6. Everything else (ENET, EMC, SDIF, SCT0, DMIC, SPIFI, SMARTCARD, USB0/USBFSH/USBHSH, ADC): generic duplicate
    merging (`FindDuplicateEnums` / `FindDuplicateFieldsets` help find candidates), then field arrays where obvious.
 7. Generic passes: enums with only `Enable`/`Disable` (or similar) variants → bool fields (`DeleteEnums` with a

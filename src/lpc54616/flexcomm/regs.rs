@@ -67,91 +67,91 @@ impl defmt::Format for Pid {
         )
     }
 }
-#[doc = "Peripheral Select and Flexcomm ID register."]
+#[doc = "Function select and Flexcomm ID."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
 pub struct Pselid(pub u32);
 impl Pselid {
-    #[doc = "Peripheral Select. This field is writable by software."]
+    #[doc = "Selected function."]
     #[must_use]
     #[inline(always)]
     pub const fn persel(&self) -> super::vals::Persel {
         let val = (self.0 >> 0usize) & 0x07;
         super::vals::Persel::from_bits(val as u8)
     }
-    #[doc = "Peripheral Select. This field is writable by software."]
+    #[doc = "Selected function."]
     #[inline(always)]
     pub const fn set_persel(&mut self, val: super::vals::Persel) {
         self.0 = (self.0 & !(0x07 << 0usize)) | (((val.to_bits() as u32) & 0x07) << 0usize);
     }
-    #[doc = "Lock the peripheral select. This field is writable by software."]
+    #[doc = "Lock persel until this Flexcomm or the device is reset."]
     #[must_use]
     #[inline(always)]
-    pub const fn lock(&self) -> super::vals::Lock {
+    pub const fn lock(&self) -> bool {
         let val = (self.0 >> 3usize) & 0x01;
-        super::vals::Lock::from_bits(val as u8)
+        val != 0
     }
-    #[doc = "Lock the peripheral select. This field is writable by software."]
+    #[doc = "Lock persel until this Flexcomm or the device is reset."]
     #[inline(always)]
-    pub const fn set_lock(&mut self, val: super::vals::Lock) {
-        self.0 = (self.0 & !(0x01 << 3usize)) | (((val.to_bits() as u32) & 0x01) << 3usize);
+    pub const fn set_lock(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
     }
-    #[doc = "USART present indicator. This field is Read-only."]
+    #[doc = "This Flexcomm has a USART. Read-only."]
     #[must_use]
     #[inline(always)]
-    pub const fn usartpresent(&self) -> super::vals::Usartpresent {
+    pub const fn usartpresent(&self) -> bool {
         let val = (self.0 >> 4usize) & 0x01;
-        super::vals::Usartpresent::from_bits(val as u8)
+        val != 0
     }
-    #[doc = "USART present indicator. This field is Read-only."]
+    #[doc = "This Flexcomm has a USART. Read-only."]
     #[inline(always)]
-    pub const fn set_usartpresent(&mut self, val: super::vals::Usartpresent) {
-        self.0 = (self.0 & !(0x01 << 4usize)) | (((val.to_bits() as u32) & 0x01) << 4usize);
+    pub const fn set_usartpresent(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
     }
-    #[doc = "SPI present indicator. This field is Read-only."]
+    #[doc = "This Flexcomm has an SPI. Read-only."]
     #[must_use]
     #[inline(always)]
-    pub const fn spipresent(&self) -> super::vals::Spipresent {
+    pub const fn spipresent(&self) -> bool {
         let val = (self.0 >> 5usize) & 0x01;
-        super::vals::Spipresent::from_bits(val as u8)
+        val != 0
     }
-    #[doc = "SPI present indicator. This field is Read-only."]
+    #[doc = "This Flexcomm has an SPI. Read-only."]
     #[inline(always)]
-    pub const fn set_spipresent(&mut self, val: super::vals::Spipresent) {
-        self.0 = (self.0 & !(0x01 << 5usize)) | (((val.to_bits() as u32) & 0x01) << 5usize);
+    pub const fn set_spipresent(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
     }
-    #[doc = "I2C present indicator. This field is Read-only."]
+    #[doc = "This Flexcomm has an I2C. Read-only."]
     #[must_use]
     #[inline(always)]
-    pub const fn i2cpresent(&self) -> super::vals::I2cpresent {
+    pub const fn i2cpresent(&self) -> bool {
         let val = (self.0 >> 6usize) & 0x01;
-        super::vals::I2cpresent::from_bits(val as u8)
+        val != 0
     }
-    #[doc = "I2C present indicator. This field is Read-only."]
+    #[doc = "This Flexcomm has an I2C. Read-only."]
     #[inline(always)]
-    pub const fn set_i2cpresent(&mut self, val: super::vals::I2cpresent) {
-        self.0 = (self.0 & !(0x01 << 6usize)) | (((val.to_bits() as u32) & 0x01) << 6usize);
+    pub const fn set_i2cpresent(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
     }
-    #[doc = "I 2S present indicator. This field is Read-only."]
+    #[doc = "This Flexcomm has an I2S (FC6 and FC7). Read-only."]
     #[must_use]
     #[inline(always)]
-    pub const fn i2spresent(&self) -> super::vals::I2spresent {
+    pub const fn i2spresent(&self) -> bool {
         let val = (self.0 >> 7usize) & 0x01;
-        super::vals::I2spresent::from_bits(val as u8)
+        val != 0
     }
-    #[doc = "I 2S present indicator. This field is Read-only."]
+    #[doc = "This Flexcomm has an I2S (FC6 and FC7). Read-only."]
     #[inline(always)]
-    pub const fn set_i2spresent(&mut self, val: super::vals::I2spresent) {
-        self.0 = (self.0 & !(0x01 << 7usize)) | (((val.to_bits() as u32) & 0x01) << 7usize);
+    pub const fn set_i2spresent(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
     }
-    #[doc = "Flexcomm ID."]
+    #[doc = "Flexcomm ID. Read-only."]
     #[must_use]
     #[inline(always)]
     pub const fn id(&self) -> u32 {
         let val = (self.0 >> 12usize) & 0x000f_ffff;
         val as u32
     }
-    #[doc = "Flexcomm ID."]
+    #[doc = "Flexcomm ID. Read-only."]
     #[inline(always)]
     pub const fn set_id(&mut self, val: u32) {
         self.0 = (self.0 & !(0x000f_ffff << 12usize)) | (((val as u32) & 0x000f_ffff) << 12usize);
@@ -179,6 +179,6 @@ impl core::fmt::Debug for Pselid {
 #[cfg(feature = "defmt")]
 impl defmt::Format for Pselid {
     fn format(&self, f: defmt::Formatter) {
-        defmt :: write ! (f , "Pselid {{ persel: {:?}, lock: {:?}, usartpresent: {:?}, spipresent: {:?}, i2cpresent: {:?}, i2spresent: {:?}, id: {=u32:?} }}" , self . persel () , self . lock () , self . usartpresent () , self . spipresent () , self . i2cpresent () , self . i2spresent () , self . id ())
+        defmt :: write ! (f , "Pselid {{ persel: {:?}, lock: {=bool:?}, usartpresent: {=bool:?}, spipresent: {=bool:?}, i2cpresent: {=bool:?}, i2spresent: {=bool:?}, id: {=u32:?} }}" , self . persel () , self . lock () , self . usartpresent () , self . spipresent () , self . i2cpresent () , self . i2spresent () , self . id ())
     }
 }
