@@ -147,6 +147,8 @@ pub const UTICK0: utick::Utick = unsafe { utick::Utick::from_ptr(0x4000_e000usiz
 pub const EEPROM: eeprom::Eeprom = unsafe { eeprom::Eeprom::from_ptr(0x4001_4000usize as _) };
 #[doc = "This is the description of component otpc It is an eFUSE OTP (One Time Programmable memory) controller with APB bus interface. More details will follow."]
 pub const OTPC: otpc::Otpc = unsafe { otpc::Otpc::from_ptr(0x4001_5000usize as _) };
+#[doc = "Core voltage regulators (from the NXP SDK; not in UM10912)."]
+pub const POWER: power::Power = unsafe { power::Power::from_ptr(0x4002_0000usize as _) };
 #[doc = "LPC5411x Standard counter/timers (CTIMER0 to 4)"]
 pub const CTIMER2: ctimer::Ctimer = unsafe { ctimer::Ctimer::from_ptr(0x4002_8000usize as _) };
 #[doc = "LPC5411x Real-Time Clock (RTC)"]
@@ -323,6 +325,7 @@ pub mod iocon;
 pub mod mrt;
 pub mod otpc;
 pub mod pint;
+pub mod power;
 pub mod rit;
 pub mod rtc;
 pub mod sct;

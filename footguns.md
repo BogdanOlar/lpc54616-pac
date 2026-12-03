@@ -166,6 +166,9 @@ Writes do nothing, so a "clear" or "set" silently has no effect.
 | `syscon::*clkdiv` | `halt` is set at reset for most dividers, so a `write()` that only sets `div` also starts the divider. To change a divider's source without a glitch: set `halt`, switch the source, clear `halt`. After changing `div`, wait for `reqflag` to clear. |
 | `syscon::froctrl` | Don't change `trim` or `freqtrim` while `usbclkadj = 1`. |
 | System PLL and audio PLL | Erratum PLL.1: a P-divider of 4 can give the wrong output frequency. Avoid P = 4. |
+| `power::vdctrl(n)` | Core voltages for the clock: raise them (and set `syscon::flashcfg` wait states) **before** raising the system clock; lower them only **after** lowering it. Tables in the register doc (SDK `POWER_SetVoltageForFreq`). |
+| `power::mreg_vdok` | After clearing `pden_vd3` (system PLL) or `pden_vd5` (USB PHYs) in PDRUNCFG0, wait for `vd_ok_load(2)` / `vd_ok_load(4)` before using the PLL or PHY. |
+| `power::pwrswack` | After powering a memory bank back on (PDRUNCFG0 `pden_sram*`/`usb_ram`/`rom`), wait for its bit before touching it. |
 | `iocon::pin(11/12)` (P0_11/12) | Reset to FUNC 6, SWCLK/SWDIO. Reconfiguring them cuts off the debugger (recover by holding ISP at reset). |
 | `can::tscv`, `can::etscv` | Any write resets (`tscv`) or loads (`etscv`) the counter, whatever the value. |
 | `flexcomm::pselid` | Select the function before touching FIFOCFG. `lock` is sticky until the Flexcomm is reset. |

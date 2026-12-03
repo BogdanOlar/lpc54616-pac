@@ -8,6 +8,8 @@ repo is to **clean up the generated code** with chiptool transforms (`svd/LPC546
 
 - The user is planning a **Rust + Embassy firmware** for the Waveshare USB-CAN-FD-B. The board has an
   **LPC54616J512BD100**. That firmware replaces the Zephyr one in `~/Workspace/Projects/zephyr-waveshare-usb-can-fd`.
+- **Its consumer is `~/Workspace/Projects/lpc54616-hal`** (started 3 Dec 2026, path dependency; own CLAUDE.md).
+  HAL needs that the PAC can't meet are fixed here with transforms.
 - The planning notes, with the ecosystem check that led to this crate, are in
   **`/home/bogdan/Workspace/Doc/Wavweshare USB-CAN-FD-B/project/rust-embassy.md`**. Keep adding Rust/PAC findings
   there as well as here.
@@ -243,6 +245,13 @@ ETM, which `cortex-m` provides); `DeleteFieldsets useless`; and `CleanDescriptio
      defect was chiptool's snake-casing of ENET's array prefixes: `dma_ch(n).dma_c_hx_ctrl()` → `dma_ch(n).ctrl()`,
      `mtl_queue(n).mtl_tx_qx_op_mode()` → `tx_op_mode()`, fieldsets `DmaCHx*` → `DmaCh*`, `Mtl(Tx|Rx)Qx*` → `Mtl(Tx|Rx)q*`.
      Description typos in untouched blocks: not chased.
+
+**POWER** (3 Dec 2026, user asked for the full known block, since others may extend the HAL): undocumented core
+voltage block at `0x4002_0000`, added with `!Add` + `!AddPeripherals` from the SDK's `fsl_power.c` (BSD-3-Clause,
+credited in `svd/README.md`). `vdctrl(n)` (VD1..VD6) with enum `VoltageLevel::{V0650 … V1400}` (user's choice
+over a plain number), `lpctrl` (u32, fields unknown), `pwrswack` (read-only, bank acks `sramx`…`rom`),
+`mreg_vdok` (read-only, `vd_ok(n)`/`vd_ok_load(n)`: two bits per domain, inferred from the board; the SDK names only
+bits 5 and 9). Board reads are in the YAML comment. Undocumented words 0x20..0x34 (read 9), 0x44, 0x48, 0x50 left out.
 
 ## footguns.md
 

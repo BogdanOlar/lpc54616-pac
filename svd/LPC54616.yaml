@@ -2425,6 +2425,69 @@ transforms:
             - { name: crp_allow_zero, description: "How a flash ECRP field of 0 is read: false = lowest protection (everything allowed), true = highest (SWD, ISP, IAP, write and erase restricted).", bit_offset: 9, bit_size: 1 }
             - { name: swd_disable_h, description: "Disable SWD.", bit_offset: 10, bit_size: 1 }
   # ===========================================================================
+  # POWER (core voltage regulators): not in the SVD or UM10912
+  # ===========================================================================
+  # Source: NXP MCUXpresso SDK fsl_power.c (BSD-3-Clause, see svd/README.md), which declares POWER_Type at 0x4002_0000:
+  # VDCTRL[6] (0x00), LPCTRL (0x40), PWRSWACK (0x4C), MREG_VDOK (0x54). POWER_SetVoltageForFreq() writes VDCTRL
+  # (level in bits 3:0, 0.65 V + 50 mV steps); POWER_SetPLL()/POWER_SetUsbPhy() wait for MREG_VDOK bits 5/9 after
+  # powering VD3/VD5; deep sleep writes LPCTRL = 0x136 and, on wake, waits for PWRSWACK bit (PDRUNCFG0 bit - 10) per
+  # memory bank. Board reads (read only):
+  #   - Zephyr at 180 MHz: VDCTRL = 0xD 0xC 0xB 0xD 0xB 0xB (the SDK's <= 180 MHz table), MREG_VDOK = 0xFFF.
+  #   - blinky at FRO 12 MHz after reset (VD3/VD5 off): VDCTRL = 0xB 0xC 0xB 0xB 0xB 0xB (the <= 100 MHz table),
+  #     0x20..0x34 = 9 each (undocumented, left out), LPCTRL = 0x13E, 0x44 = 0x44, 0x48 = 0x4, PWRSWACK = 0x9FE,
+  #     0x50 = 0x1, MREG_VDOK = 0xCCF. VD3 and VD5 off clear bits 4/5 and 8/9: two status bits per domain, VDn at
+  #     bits 2(n-1) and 2(n-1)+1 (inferred; the SDK names only bits 5 and 9).
+  - !Add
+      ir:
+        block/power::Power:
+          description: "Core voltage regulators (VD1..VD6). Not in UM10912 or the SVD: layout from the NXP SDK (fsl_power.c). No clock gate."
+          items:
+            - { name: vdctrl, description: "Voltage of domain VD(n+1), n = 0..5 (vdctrl(0) = VD1).<br><br>**WARNING:** Undocumented by NXP outside the SDK. Raise the voltages before raising the system clock and lower them only after lowering it. SDK tables (VD1..VD6): up to 100 MHz 1.20/1.25/1.20/1.20/1.20/1.20 V, up to 180 MHz 1.30/1.25/1.20/1.30/1.20/1.20 V, above 1.40/1.25/1.20/1.40/1.20/1.20 V (LPC54616: 180 MHz max).", byte_offset: 0x00, array: { len: 6, stride: 4 }, fieldset: power::regs::Vdctrl }
+            - { name: lpctrl, description: "Low-power voltage control, used in deep sleep. Fields undocumented: the SDK writes 0x136 before entering deep sleep; it reads 0x13E after reset.", byte_offset: 0x40 }
+            - { name: pwrswack, description: "Power switch acknowledge: a bank's bit is set once it is powered. After clearing a memory bank's PDRUNCFG0 power-down bit, wait for its bit here before using it (the SDK does this when it powers several banks on at once).", byte_offset: 0x4C, access: Read, fieldset: power::regs::Pwrswack }
+            - { name: mreg_vdok, description: "Voltage domain status. After powering VD3 (system PLL) or VD5 (USB PHYs) in PDRUNCFG0, wait for vd_ok_load(2) / vd_ok_load(4) before using them (SDK POWER_SetPLL/POWER_SetUsbPhy).", byte_offset: 0x54, access: Read, fieldset: power::regs::MregVdok }
+        fieldset/power::regs::Vdctrl:
+          description: Domain voltage.
+          fields:
+            - { name: level, description: "Normal-mode voltage level.", bit_offset: 0, bit_size: 4, enum: power::vals::VoltageLevel }
+        enum/power::vals::VoltageLevel:
+          description: "Regulator output voltage, 0.65 V + 50 mV * value (SDK voltage_level_t)."
+          bit_size: 4
+          variants:
+            - { name: V0650, value: 0, description: "0.65 V." }
+            - { name: V0700, value: 1, description: "0.70 V." }
+            - { name: V0750, value: 2, description: "0.75 V." }
+            - { name: V0800, value: 3, description: "0.80 V." }
+            - { name: V0850, value: 4, description: "0.85 V." }
+            - { name: V0900, value: 5, description: "0.90 V." }
+            - { name: V0950, value: 6, description: "0.95 V." }
+            - { name: V1000, value: 7, description: "1.00 V." }
+            - { name: V1050, value: 8, description: "1.05 V." }
+            - { name: V1100, value: 9, description: "1.10 V." }
+            - { name: V1150, value: 10, description: "1.15 V." }
+            - { name: V1200, value: 11, description: "1.20 V." }
+            - { name: V1250, value: 12, description: "1.25 V." }
+            - { name: V1300, value: 13, description: "1.30 V." }
+            - { name: V1350, value: 14, description: "1.35 V." }
+            - { name: V1400, value: 15, description: "1.40 V." }
+        fieldset/power::regs::Pwrswack:
+          description: Power switch acknowledge, one bit per memory bank (PDRUNCFG0 bit - 10). Other set bits (1, 2, 8, 11 after reset) are undocumented.
+          fields:
+            - { name: sramx, description: SRAMX powered (PDRUNCFG0.pden_sramx)., bit_offset: 3, bit_size: 1 }
+            - { name: sram0, description: SRAM0 powered (PDRUNCFG0.pden_sram0)., bit_offset: 4, bit_size: 1 }
+            - { name: sram1_2_3, description: SRAM1/2/3 powered (PDRUNCFG0.pden_sram1_2_3)., bit_offset: 5, bit_size: 1 }
+            - { name: usb_ram, description: USB RAM powered (PDRUNCFG0.pden_usb_ram)., bit_offset: 6, bit_size: 1 }
+            - { name: rom, description: Boot ROM powered (PDRUNCFG0.pden_rom)., bit_offset: 7, bit_size: 1 }
+        fieldset/power::regs::MregVdok:
+          description: "Voltage domain status, two bits per domain VD(n+1), n = 0..5. The SDK documents only vd_ok_load(2) (VD3) and vd_ok_load(4) (VD5); the pattern for the other domains is inferred from the board."
+          fields:
+            - { name: vd_ok, description: "Domain VD(n+1) status (meaning undocumented; clears with vd_ok_load(n) when the domain is powered down).", bit_offset: 0, bit_size: 1, array: { len: 6, stride: 2 } }
+            - { name: vd_ok_load, description: "Domain VD(n+1) powered and ready for load (SDK VDn_OK_LOAD).", bit_offset: 1, bit_size: 1, array: { len: 6, stride: 2 } }
+  - !AddPeripherals
+      devices: .*
+      peripherals:
+        - { name: POWER, description: "Core voltage regulators (from the NXP SDK; not in UM10912).", base_address: 0x40020000, block: power::Power }
+  # ===========================================================================
   # Generic pass over the peripherals the firmware doesn't use (backlog item 6)
   # ===========================================================================
   # Duplicate fieldsets/enums merged and per-channel fields turned into arrays; access and W1C/read-side-effect
