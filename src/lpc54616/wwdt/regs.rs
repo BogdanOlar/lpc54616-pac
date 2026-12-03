@@ -1,16 +1,16 @@
-#[doc = "Watchdog feed sequence register. Writing 0xAA followed by 0x55 to this register reloads the Watchdog timer with the value contained in TC."]
+#[doc = "Feed."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
 pub struct Feed(pub u32);
 impl Feed {
-    #[doc = "Feed value should be 0xAA followed by 0x55."]
+    #[doc = "0xAA, then 0x55."]
     #[must_use]
     #[inline(always)]
     pub const fn feed(&self) -> u8 {
         let val = (self.0 >> 0usize) & 0xff;
         val as u8
     }
-    #[doc = "Feed value should be 0xAA followed by 0x55."]
+    #[doc = "0xAA, then 0x55."]
     #[inline(always)]
     pub const fn set_feed(&mut self, val: u8) {
         self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
@@ -33,79 +33,79 @@ impl defmt::Format for Feed {
         defmt::write!(f, "Feed {{ feed: {=u8:?} }}", self.feed())
     }
 }
-#[doc = "Watchdog mode register. This register contains the basic mode and status of the Watchdog Timer."]
+#[doc = "Mode."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
 pub struct Mod(pub u32);
 impl Mod {
-    #[doc = "Watchdog enable bit. Once this bit is set to one and a watchdog feed is performed, the watchdog timer will run permanently."]
+    #[doc = "Enable. The watchdog starts with the next feed and then runs until reset. Set-once."]
     #[must_use]
     #[inline(always)]
-    pub const fn wden(&self) -> super::vals::Wden {
+    pub const fn wden(&self) -> bool {
         let val = (self.0 >> 0usize) & 0x01;
-        super::vals::Wden::from_bits(val as u8)
+        val != 0
     }
-    #[doc = "Watchdog enable bit. Once this bit is set to one and a watchdog feed is performed, the watchdog timer will run permanently."]
+    #[doc = "Enable. The watchdog starts with the next feed and then runs until reset. Set-once."]
     #[inline(always)]
-    pub const fn set_wden(&mut self, val: super::vals::Wden) {
-        self.0 = (self.0 & !(0x01 << 0usize)) | (((val.to_bits() as u32) & 0x01) << 0usize);
+    pub const fn set_wden(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
     }
-    #[doc = "Watchdog reset enable bit. Once this bit has been written with a 1 it cannot be re-written with a 0."]
+    #[doc = "A time-out resets the chip (false: interrupt only). Set-once."]
     #[must_use]
     #[inline(always)]
-    pub const fn wdreset(&self) -> super::vals::Wdreset {
+    pub const fn wdreset(&self) -> bool {
         let val = (self.0 >> 1usize) & 0x01;
-        super::vals::Wdreset::from_bits(val as u8)
+        val != 0
     }
-    #[doc = "Watchdog reset enable bit. Once this bit has been written with a 1 it cannot be re-written with a 0."]
+    #[doc = "A time-out resets the chip (false: interrupt only). Set-once."]
     #[inline(always)]
-    pub const fn set_wdreset(&mut self, val: super::vals::Wdreset) {
-        self.0 = (self.0 & !(0x01 << 1usize)) | (((val.to_bits() as u32) & 0x01) << 1usize);
+    pub const fn set_wdreset(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
     }
-    #[doc = "Watchdog time-out flag. Set when the watchdog timer times out, by a feed error, or by events associated with WDPROTECT. Cleared by software writing a 0 to this bit position. Causes a chip reset if WDRESET = 1."]
+    #[doc = "Time-out flag: set by a time-out, a feed error or a protected TC write. Cleared by writing 0 (only external and power-on resets clear it otherwise)."]
     #[must_use]
     #[inline(always)]
     pub const fn wdtof(&self) -> bool {
         let val = (self.0 >> 2usize) & 0x01;
         val != 0
     }
-    #[doc = "Watchdog time-out flag. Set when the watchdog timer times out, by a feed error, or by events associated with WDPROTECT. Cleared by software writing a 0 to this bit position. Causes a chip reset if WDRESET = 1."]
+    #[doc = "Time-out flag: set by a time-out, a feed error or a protected TC write. Cleared by writing 0 (only external and power-on resets clear it otherwise)."]
     #[inline(always)]
     pub const fn set_wdtof(&mut self, val: bool) {
         self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
     }
-    #[doc = "Warning interrupt flag. Set when the timer is at or below the value in WDWARNINT. Cleared by software writing a 1 to this bit position. Note that this bit cannot be cleared while the WARNINT value is equal to the value of the TV register. This can occur if the value of WARNINT is 0 and the WDRESET bit is 0 when TV decrements to 0."]
+    #[doc = "Warning interrupt flag: the counter is at or below warnint. Cleared by writing 1 (not while TV equals warnint)."]
     #[must_use]
     #[inline(always)]
     pub const fn wdint(&self) -> bool {
         let val = (self.0 >> 3usize) & 0x01;
         val != 0
     }
-    #[doc = "Warning interrupt flag. Set when the timer is at or below the value in WDWARNINT. Cleared by software writing a 1 to this bit position. Note that this bit cannot be cleared while the WARNINT value is equal to the value of the TV register. This can occur if the value of WARNINT is 0 and the WDRESET bit is 0 when TV decrements to 0."]
+    #[doc = "Warning interrupt flag: the counter is at or below warnint. Cleared by writing 1 (not while TV equals warnint)."]
     #[inline(always)]
     pub const fn set_wdint(&mut self, val: bool) {
         self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
     }
-    #[doc = "Watchdog update mode. This bit can be set once by software and is only cleared by a reset."]
+    #[doc = "TC may only be changed once the counter is below warnint and window (false: any time). Set-once."]
     #[must_use]
     #[inline(always)]
-    pub const fn wdprotect(&self) -> super::vals::Wdprotect {
+    pub const fn wdprotect(&self) -> bool {
         let val = (self.0 >> 4usize) & 0x01;
-        super::vals::Wdprotect::from_bits(val as u8)
+        val != 0
     }
-    #[doc = "Watchdog update mode. This bit can be set once by software and is only cleared by a reset."]
+    #[doc = "TC may only be changed once the counter is below warnint and window (false: any time). Set-once."]
     #[inline(always)]
-    pub const fn set_wdprotect(&mut self, val: super::vals::Wdprotect) {
-        self.0 = (self.0 & !(0x01 << 4usize)) | (((val.to_bits() as u32) & 0x01) << 4usize);
+    pub const fn set_wdprotect(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
     }
-    #[doc = "Once this bit is set to one and a watchdog feed is performed, disabling or powering down the watchdog oscillator is prevented by hardware. This bit can be set once by software and is only cleared by any reset."]
+    #[doc = "After the next feed, the watchdog oscillator can't be disabled or powered down. Set-once."]
     #[must_use]
     #[inline(always)]
     pub const fn lock(&self) -> bool {
         let val = (self.0 >> 5usize) & 0x01;
         val != 0
     }
-    #[doc = "Once this bit is set to one and a watchdog feed is performed, disabling or powering down the watchdog oscillator is prevented by hardware. This bit can be set once by software and is only cleared by any reset."]
+    #[doc = "After the next feed, the watchdog oscillator can't be disabled or powered down. Set-once."]
     #[inline(always)]
     pub const fn set_lock(&mut self, val: bool) {
         self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
@@ -132,22 +132,22 @@ impl core::fmt::Debug for Mod {
 #[cfg(feature = "defmt")]
 impl defmt::Format for Mod {
     fn format(&self, f: defmt::Formatter) {
-        defmt :: write ! (f , "Mod {{ wden: {:?}, wdreset: {:?}, wdtof: {=bool:?}, wdint: {=bool:?}, wdprotect: {:?}, lock: {=bool:?} }}" , self . wden () , self . wdreset () , self . wdtof () , self . wdint () , self . wdprotect () , self . lock ())
+        defmt :: write ! (f , "Mod {{ wden: {=bool:?}, wdreset: {=bool:?}, wdtof: {=bool:?}, wdint: {=bool:?}, wdprotect: {=bool:?}, lock: {=bool:?} }}" , self . wden () , self . wdreset () , self . wdtof () , self . wdint () , self . wdprotect () , self . lock ())
     }
 }
-#[doc = "Watchdog timer constant register. This 24-bit register determines the time-out value."]
+#[doc = "Time-out value."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
 pub struct Tc(pub u32);
 impl Tc {
-    #[doc = "Watchdog time-out value."]
+    #[doc = "Time-out in counter ticks (4 WDCLK each). Minimum 0xFF."]
     #[must_use]
     #[inline(always)]
     pub const fn count(&self) -> u32 {
         let val = (self.0 >> 0usize) & 0x00ff_ffff;
         val as u32
     }
-    #[doc = "Watchdog time-out value."]
+    #[doc = "Time-out in counter ticks (4 WDCLK each). Minimum 0xFF."]
     #[inline(always)]
     pub const fn set_count(&mut self, val: u32) {
         self.0 = (self.0 & !(0x00ff_ffff << 0usize)) | (((val as u32) & 0x00ff_ffff) << 0usize);
@@ -170,19 +170,19 @@ impl defmt::Format for Tc {
         defmt::write!(f, "Tc {{ count: {=u32:?} }}", self.count())
     }
 }
-#[doc = "Watchdog timer value register. This 24-bit register reads out the current value of the Watchdog timer."]
+#[doc = "Counter value."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
 pub struct Tv(pub u32);
 impl Tv {
-    #[doc = "Counter timer value."]
+    #[doc = "Counter value."]
     #[must_use]
     #[inline(always)]
     pub const fn count(&self) -> u32 {
         let val = (self.0 >> 0usize) & 0x00ff_ffff;
         val as u32
     }
-    #[doc = "Counter timer value."]
+    #[doc = "Counter value."]
     #[inline(always)]
     pub const fn set_count(&mut self, val: u32) {
         self.0 = (self.0 & !(0x00ff_ffff << 0usize)) | (((val as u32) & 0x00ff_ffff) << 0usize);
@@ -205,19 +205,19 @@ impl defmt::Format for Tv {
         defmt::write!(f, "Tv {{ count: {=u32:?} }}", self.count())
     }
 }
-#[doc = "Watchdog Warning Interrupt compare value."]
+#[doc = "Warning interrupt compare value."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
 pub struct Warnint(pub u32);
 impl Warnint {
-    #[doc = "Watchdog warning interrupt compare value."]
+    #[doc = "Interrupt when the counter's low 10 bits equal this and its upper bits are 0 (at most 1023 ticks before the time-out). 0: interrupt at the time-out."]
     #[must_use]
     #[inline(always)]
     pub const fn warnint(&self) -> u16 {
         let val = (self.0 >> 0usize) & 0x03ff;
         val as u16
     }
-    #[doc = "Watchdog warning interrupt compare value."]
+    #[doc = "Interrupt when the counter's low 10 bits equal this and its upper bits are 0 (at most 1023 ticks before the time-out). 0: interrupt at the time-out."]
     #[inline(always)]
     pub const fn set_warnint(&mut self, val: u16) {
         self.0 = (self.0 & !(0x03ff << 0usize)) | (((val as u32) & 0x03ff) << 0usize);
@@ -242,19 +242,19 @@ impl defmt::Format for Warnint {
         defmt::write!(f, "Warnint {{ warnint: {=u16:?} }}", self.warnint())
     }
 }
-#[doc = "Watchdog Window compare value."]
+#[doc = "Feed window."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
 pub struct Window(pub u32);
 impl Window {
-    #[doc = "Watchdog window value."]
+    #[doc = "Highest counter value at which a feed is allowed."]
     #[must_use]
     #[inline(always)]
     pub const fn window(&self) -> u32 {
         let val = (self.0 >> 0usize) & 0x00ff_ffff;
         val as u32
     }
-    #[doc = "Watchdog window value."]
+    #[doc = "Highest counter value at which a feed is allowed."]
     #[inline(always)]
     pub const fn set_window(&mut self, val: u32) {
         self.0 = (self.0 & !(0x00ff_ffff << 0usize)) | (((val as u32) & 0x00ff_ffff) << 0usize);

@@ -1101,6 +1101,62 @@ transforms:
   - !DeleteEnums { from: "flexcomm::vals::(Lock|Usartpresent|Spipresent|I2cpresent|I2spresent)" }
   - !RenameEnumVariants { enum: flexcomm::vals::Persel, from: NoPeriphSelected, to: None }
   # ===========================================================================
+  # WWDT (UM10912 chapter 18)
+  # ===========================================================================
+  # Rewritten from UM10912: MOD's one-bit enums become bools. MOD mixes set-once bits (wden, wdreset, wdprotect, lock),
+  # a write-0-to-clear flag (wdtof) and a write-1-to-clear flag (wdint). Board: MOD = 0 (not running), TC = TV = 0xFF.
+  - !Add
+      ir:
+        block/wwdt::Wwdt:
+          description: Windowed Watchdog Timer. The counter is clocked by WDCLK / 4 (fixed prescaler).
+          items:
+            - name: mod_
+              description: "Mode. Changes take effect only after a feed.<br><br>**WARNING:** wden, wdreset, wdprotect and lock can't be cleared by software (only by a reset). wdtof is cleared by writing **0**, wdint by writing **1**: `modify()` keeps wdtof but clears a pending wdint, and `write()` clears wdtof."
+              byte_offset: 0x00
+              fieldset: wwdt::regs::Mod
+            - name: tc
+              description: "Time-out value, loaded into the counter by each feed. Values below 0xFF load 0xFF.<br><br>**WARNING:** With mod.wdprotect set, writing TC while the counter is above warnint and window causes a watchdog event (reset if mod.wdreset)."
+              byte_offset: 0x04
+              fieldset: wwdt::regs::Tc
+            - name: feed
+              description: "Feed: write 0xAA then 0x55 to reload the counter from TC (and start it, the first time after mod.wden is set).<br><br>**WARNING:** Any other WWDT register access between the two writes causes an immediate watchdog event (reset if enabled), so feed with interrupts disabled. Feeding while TV > window is also a watchdog event."
+              byte_offset: 0x08
+              access: Write
+              fieldset: wwdt::regs::Feed
+            - { name: tv, description: "Current counter value. Lags the counter by up to 6 WDCLK + 6 APB clocks (synchronisation).", byte_offset: 0x0c, access: Read, fieldset: wwdt::regs::Tv }
+            - { name: warnint, description: "Warning interrupt compare value.", byte_offset: 0x14, fieldset: wwdt::regs::Warnint }
+            - { name: window, description: "Highest counter value at which a feed is allowed. Reset value 0xFF_FFFF: no window.", byte_offset: 0x18, fieldset: wwdt::regs::Window }
+        fieldset/wwdt::regs::Mod:
+          description: Mode.
+          fields:
+            - { name: wden, description: "Enable. The watchdog starts with the next feed and then runs until reset. Set-once.", bit_offset: 0, bit_size: 1 }
+            - { name: wdreset, description: "A time-out resets the chip (false: interrupt only). Set-once.", bit_offset: 1, bit_size: 1 }
+            - { name: wdtof, description: "Time-out flag: set by a time-out, a feed error or a protected TC write. Cleared by writing 0 (only external and power-on resets clear it otherwise).", bit_offset: 2, bit_size: 1 }
+            - { name: wdint, description: "Warning interrupt flag: the counter is at or below warnint. Cleared by writing 1 (not while TV equals warnint).", bit_offset: 3, bit_size: 1 }
+            - { name: wdprotect, description: "TC may only be changed once the counter is below warnint and window (false: any time). Set-once.", bit_offset: 4, bit_size: 1 }
+            - { name: lock, description: "After the next feed, the watchdog oscillator can't be disabled or powered down. Set-once.", bit_offset: 5, bit_size: 1 }
+        fieldset/wwdt::regs::Feed:
+          description: Feed.
+          fields:
+            - { name: feed, description: "0xAA, then 0x55.", bit_offset: 0, bit_size: 8 }
+        fieldset/wwdt::regs::Tc:
+          description: Time-out value.
+          fields:
+            - { name: count, description: "Time-out in counter ticks (4 WDCLK each). Minimum 0xFF.", bit_offset: 0, bit_size: 24 }
+        fieldset/wwdt::regs::Tv:
+          description: Counter value.
+          fields:
+            - { name: count, description: Counter value., bit_offset: 0, bit_size: 24 }
+        fieldset/wwdt::regs::Warnint:
+          description: Warning interrupt compare value.
+          fields:
+            - { name: warnint, description: "Interrupt when the counter's low 10 bits equal this and its upper bits are 0 (at most 1023 ticks before the time-out). 0: interrupt at the time-out.", bit_offset: 0, bit_size: 10 }
+        fieldset/wwdt::regs::Window:
+          description: Feed window.
+          fields:
+            - { name: window, description: Highest counter value at which a feed is allowed., bit_offset: 0, bit_size: 24 }
+  - !DeleteEnums { from: "wwdt::vals::.+" }
+  # ===========================================================================
   # USBHSD (USB1 high-speed device, UM10912 chapter 39)
   # ===========================================================================
   # Endpoint bits use the physical endpoint index n = 2 * endpoint + (1 for IN): EP0 OUT = 0, EP0 IN = 1 ...

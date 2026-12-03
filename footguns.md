@@ -32,6 +32,7 @@ Safe pattern: `write()` with only the bits to clear.
 | `mrt::channel(n).stat` | `intflag` and `inuse` are both W1C; `modify()` clears a pending interrupt or releases the channel. (The SDK's `MRT_ReleaseChannel` writes `~INTFLAG` instead of masking: harmless, but don't copy it.) | warned |
 | `usart::stat` | Mixed: read-only state (`rxidle`, `txidle`, `cts`, `txdisstat`, `rxbrk`) plus seven W1C flags. | warned |
 | `usart::fifostat` | `txerr`, `rxerr` W1C; the rest read-only. | warned |
+| `wwdt::mod_` | `wdint` is W1C, but `wdtof` is **write-0-to-clear**: `modify()` clears a pending warning interrupt, `write()` clears the time-out flag (the only record of a watchdog reset besides SYSRSTSTAT). | warned |
 
 ## 2. Write-1-to-request: `modify()` repeats pending requests
 
@@ -88,6 +89,8 @@ Another context's change between the read and the write is lost. Safe pattern: t
 | `can::test` | Also `CCCR.TEST = 1` | noted |
 | `usart::` all but `cfg` | While `cfg.enable` = 0 only CFG is writable (UM10912 25.6.1): configuring BRG, CTL etc. before enabling is silently lost. Write CFG with enable = 1 first. | warned (on `cfg`) |
 | `can::cccr` | NISO, TXP, EFBI, PXHD, BRSE, FDOE and DAR are writable, and TEST, MON and ASM only settable, while CCE = INIT = 1; CCE only while INIT = 1. INIT takes effect after clock-domain synchronisation: read it back before writing it again. | noted |
+| `wwdt::mod_` | Changes take effect only after a feed. `wden`, `wdreset`, `wdprotect`, `lock` are set-once: writing 0 does nothing. | warned |
+| `wwdt::tc` | Values below 0xFF load 0xFF. | noted |
 
 ## 7. Read-only, but RW in the SVD
 
@@ -129,6 +132,8 @@ Writes do nothing, so a "clear" or "set" silently has no effect.
 | `usart::` | Only 32-bit writes are supported (UM10912 25.7.1); the PAC always writes words. |
 | `usart::brg` | Change only while `cfg.enable` = 0, after the transmitter and receiver are idle. |
 | `usart::ctl.txbrken` | Set `txdis` and wait for `stat.txdisstat` first, or the character being sent is corrupted. |
+| `wwdt::feed` | 0xAA then 0x55 with **no other WWDT access in between** (an interrupt handler or a debugger view touching WWDT registers counts): otherwise an immediate watchdog event. Feed in a critical section. Setting `wden` alone doesn't start the watchdog: the first feed does. Feeding while TV > `window`, or writing TC early with `wdprotect`, is also a watchdog event. |
+| `wwdt::tv` | Lags the counter by up to 6 WDCLK + 6 APB clocks. |
 | `ctimer::tcr.crst` | Holds TC and PC at 0 until written back to 0: a reset is two writes. It also reloads `mr(n)` from `msr(n)` where `mcr.mrrl(n)` is set. |
 | `ctimer::mr(n)` (time driver) | A match fires only when TC *equals* `mr(n)`: an alarm written after TC has passed it fires one wrap (2^32 ticks) later. Write `mr(n)`, then re-read `tc` and handle the alarm yourself if it is already due. TC wraps silently: catch the wrap (or half-wraps) with another match channel. |
 | CTIMER clocks and resets | CTIMER0/1/2 are in AHBCLKCTRL1/PRESETCTRL1 (bits 26, 27, 22); CTIMER3/4 in ASYNCAPBCLKCTRL/ASYNCPRESETCTRL (bits 13, 14), behind the async APB bridge. UM10912 17.3 gets the reset registers wrong (it puts CTIMER0/1 in ASYNCPRESETCTRL); the SDK has them as above. |
