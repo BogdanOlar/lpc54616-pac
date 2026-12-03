@@ -160,8 +160,10 @@ ETM, which `cortex-m` provides); `DeleteFieldsets useless`; and `CleanDescriptio
    stay per-port `u32` masks. WARNINGs on `pin`/`mpin` (read = levels), `set` (read = outputs), `dir` (races),
    no WARNING on `dirset/dirclr/dirnot`: UM and SDK say bits 31:29 are reserved, but the board set and cleared bit 30
    (P4_28/P4_30 have no pad on LQFP100, so port 4 pins 26..31 are safe for write tests).
-   Next: **CTIMER** (MR/CCR arrays),
-   **MRT** (channel cluster), **FLEXCOMM/USART**, **WWDT**, **FMC**, **EEPROM**.
+   **CTIMER:** done: block and fieldsets rewritten from UM10912 ch. 17. Per-channel field arrays `ir.mrint(n)`/`crint(n)`,
+   `mcr.mri/mrr/mrs(n)` (stride 3) and `mrrl(n)`, `ccr.capre/capfe/capi(n)` (stride 3), `emr.em(n)`/`emc(n)` (one `Emc`
+   enum), `pwmc.pwmen(n)`; TCR/PWMC one-bit enums → bools; `Selcc` gained channel 3 (6, 7). WARNING on `ir`.
+   Next: **MRT** (channel cluster), **FLEXCOMM/USART**, **WWDT**, **FMC**, **EEPROM**.
 6. Everything else (ENET, EMC, SDIF, SCT0, DMIC, SPIFI, SMARTCARD, USB0/USBFSH/USBHSH, ADC): generic duplicate
    merging (`FindDuplicateEnums` / `FindDuplicateFieldsets` help find candidates), then field arrays where obvious.
 7. Generic passes: enums with only `Enable`/`Disable` (or similar) variants → bool fields (`DeleteEnums` with a

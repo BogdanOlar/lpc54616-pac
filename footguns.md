@@ -27,6 +27,7 @@ Safe pattern: `write()` with only the bits to clear.
 | `syscon::bodctrl` | Mixed: configuration plus two W1C flags, `bodrststat` and `bodintstat`. Changing a BOD level with `modify()` clears a pending BOD flag, unless the closure sets both to `false`. | warned |
 | `usbhsd::devcmdstat` | Mixed: configuration plus four W1C flags, `setup`, `dcon_c`, `dsus_c` and `dres_c`. A `modify()` that sets `dcon` clears a pending bus reset or SETUP flag unless the closure sets all four to `false` (the SDK masks them the same way). lpc55-hal gets this wrong: its svd2rust `modify()` writes them back, so `set_address` or clearing `dres_c` also clears a pending `setup`. | warned |
 | `usbhsd::intstat` | Lost endpoint, frame or device interrupts. | warned |
+| `ctimer::ir` | Lost match or capture interrupts (and, for MR0/MR1, their DMA requests). | warned |
 
 ## 2. Write-1-to-request: `modify()` repeats pending requests
 
@@ -114,6 +115,10 @@ Writes do nothing, so a "clear" or "set" silently has no effect.
 | System PLL and audio PLL | Erratum PLL.1: a P-divider of 4 can give the wrong output frequency. Avoid P = 4. |
 | `iocon::pin(11/12)` (P0_11/12) | Reset to FUNC 6, SWCLK/SWDIO. Reconfiguring them cuts off the debugger (recover by holding ISP at reset). |
 | `can::tscv`, `can::etscv` | Any write resets (`tscv`) or loads (`etscv`) the counter, whatever the value. |
+| `ctimer::tcr.crst` | Holds TC and PC at 0 until written back to 0: a reset is two writes. It also reloads `mr(n)` from `msr(n)` where `mcr.mrrl(n)` is set. |
+| `ctimer::mr(n)` (time driver) | A match fires only when TC *equals* `mr(n)`: an alarm written after TC has passed it fires one wrap (2^32 ticks) later. Write `mr(n)`, then re-read `tc` and handle the alarm yourself if it is already due. TC wraps silently: catch the wrap (or half-wraps) with another match channel. |
+| CTIMER clocks and resets | CTIMER0/1/2 are in AHBCLKCTRL1/PRESETCTRL1 (bits 26, 27, 22); CTIMER3/4 in ASYNCAPBCLKCTRL/ASYNCPRESETCTRL (bits 13, 14), behind the async APB bridge. UM10912 17.3 gets the reset registers wrong (it puts CTIMER0/1 in ASYNCPRESETCTRL); the SDK has them as above. |
+| `ctimer::` DMA | An MR0/MR1 DMA request may already be pending before the first match: clear it by writing 1 to `ir.mrint(n)` before enabling the DMA channel. |
 | `usbhsd::devcmdstat.setup` | Clear it only after clearing Active and Stall of EP0 OUT and EP0 IN in the endpoint list (UM10912 fig. 174); while it is set, all IN and OUT tokens are NAKed. |
 | `usbhsd::devcmdstat.dev_addr` | For SET_ADDRESS, write it before completing the status stage. |
 | USB1 endpoint list (RAM) | Not registers, HAL only: don't change a word while its Active bit is set (use `epskip`); EP0's Active isn't cleared by the hardware; after a bus reset set the Disabled bit of every endpoint. |

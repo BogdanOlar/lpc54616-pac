@@ -1,151 +1,55 @@
-#[doc = "Capture Control Register. The CCR controls which edges of the capture inputs are used to load the Capture Registers and whether or not an interrupt is generated when a capture takes place."]
+#[doc = "Capture control, per capture channel n. Both edges may be enabled together. A channel used as the count input (ctcr.cinsel in counter mode) must have all three bits clear."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
 pub struct Ccr(pub u32);
 impl Ccr {
-    #[doc = "Rising edge of capture channel 0: a sequence of 0 then 1 causes CR0 to be loaded with the contents of TC. 0 = disabled. 1 = enabled."]
+    #[doc = "Load cr(n) with TC on a rising edge of capture input n."]
     #[must_use]
     #[inline(always)]
-    pub const fn cap0re(&self) -> bool {
-        let val = (self.0 >> 0usize) & 0x01;
+    pub const fn capre(&self, n: usize) -> bool {
+        assert!(n < 4usize);
+        let offs = 0usize + n * 3usize;
+        let val = (self.0 >> offs) & 0x01;
         val != 0
     }
-    #[doc = "Rising edge of capture channel 0: a sequence of 0 then 1 causes CR0 to be loaded with the contents of TC. 0 = disabled. 1 = enabled."]
+    #[doc = "Load cr(n) with TC on a rising edge of capture input n."]
     #[inline(always)]
-    pub const fn set_cap0re(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+    pub const fn set_capre(&mut self, n: usize, val: bool) {
+        assert!(n < 4usize);
+        let offs = 0usize + n * 3usize;
+        self.0 = (self.0 & !(0x01 << offs)) | (((val as u32) & 0x01) << offs);
     }
-    #[doc = "Falling edge of capture channel 0: a sequence of 1 then 0 causes CR0 to be loaded with the contents of TC. 0 = disabled. 1 = enabled."]
+    #[doc = "Load cr(n) with TC on a falling edge of capture input n."]
     #[must_use]
     #[inline(always)]
-    pub const fn cap0fe(&self) -> bool {
-        let val = (self.0 >> 1usize) & 0x01;
+    pub const fn capfe(&self, n: usize) -> bool {
+        assert!(n < 4usize);
+        let offs = 1usize + n * 3usize;
+        let val = (self.0 >> offs) & 0x01;
         val != 0
     }
-    #[doc = "Falling edge of capture channel 0: a sequence of 1 then 0 causes CR0 to be loaded with the contents of TC. 0 = disabled. 1 = enabled."]
+    #[doc = "Load cr(n) with TC on a falling edge of capture input n."]
     #[inline(always)]
-    pub const fn set_cap0fe(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+    pub const fn set_capfe(&mut self, n: usize, val: bool) {
+        assert!(n < 4usize);
+        let offs = 1usize + n * 3usize;
+        self.0 = (self.0 & !(0x01 << offs)) | (((val as u32) & 0x01) << offs);
     }
-    #[doc = "Generate interrupt on channel 0 capture event: a CR0 load generates an interrupt."]
+    #[doc = "Interrupt when cr(n) is loaded."]
     #[must_use]
     #[inline(always)]
-    pub const fn cap0i(&self) -> bool {
-        let val = (self.0 >> 2usize) & 0x01;
+    pub const fn capi(&self, n: usize) -> bool {
+        assert!(n < 4usize);
+        let offs = 2usize + n * 3usize;
+        let val = (self.0 >> offs) & 0x01;
         val != 0
     }
-    #[doc = "Generate interrupt on channel 0 capture event: a CR0 load generates an interrupt."]
+    #[doc = "Interrupt when cr(n) is loaded."]
     #[inline(always)]
-    pub const fn set_cap0i(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
-    }
-    #[doc = "Rising edge of capture channel 1: a sequence of 0 then 1 causes CR1 to be loaded with the contents of TC. 0 = disabled. 1 = enabled."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn cap1re(&self) -> bool {
-        let val = (self.0 >> 3usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Rising edge of capture channel 1: a sequence of 0 then 1 causes CR1 to be loaded with the contents of TC. 0 = disabled. 1 = enabled."]
-    #[inline(always)]
-    pub const fn set_cap1re(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
-    }
-    #[doc = "Falling edge of capture channel 1: a sequence of 1 then 0 causes CR1 to be loaded with the contents of TC. 0 = disabled. 1 = enabled."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn cap1fe(&self) -> bool {
-        let val = (self.0 >> 4usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Falling edge of capture channel 1: a sequence of 1 then 0 causes CR1 to be loaded with the contents of TC. 0 = disabled. 1 = enabled."]
-    #[inline(always)]
-    pub const fn set_cap1fe(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
-    }
-    #[doc = "Generate interrupt on channel 1 capture event: a CR1 load generates an interrupt."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn cap1i(&self) -> bool {
-        let val = (self.0 >> 5usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Generate interrupt on channel 1 capture event: a CR1 load generates an interrupt."]
-    #[inline(always)]
-    pub const fn set_cap1i(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
-    }
-    #[doc = "Rising edge of capture channel 2: a sequence of 0 then 1 causes CR2 to be loaded with the contents of TC. 0 = disabled. 1 = enabled."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn cap2re(&self) -> bool {
-        let val = (self.0 >> 6usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Rising edge of capture channel 2: a sequence of 0 then 1 causes CR2 to be loaded with the contents of TC. 0 = disabled. 1 = enabled."]
-    #[inline(always)]
-    pub const fn set_cap2re(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
-    }
-    #[doc = "Falling edge of capture channel 2: a sequence of 1 then 0 causes CR2 to be loaded with the contents of TC. 0 = disabled. 1 = enabled."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn cap2fe(&self) -> bool {
-        let val = (self.0 >> 7usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Falling edge of capture channel 2: a sequence of 1 then 0 causes CR2 to be loaded with the contents of TC. 0 = disabled. 1 = enabled."]
-    #[inline(always)]
-    pub const fn set_cap2fe(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
-    }
-    #[doc = "Generate interrupt on channel 2 capture event: a CR2 load generates an interrupt."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn cap2i(&self) -> bool {
-        let val = (self.0 >> 8usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Generate interrupt on channel 2 capture event: a CR2 load generates an interrupt."]
-    #[inline(always)]
-    pub const fn set_cap2i(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
-    }
-    #[doc = "Rising edge of capture channel 3: a sequence of 0 then 1 causes CR3 to be loaded with the contents of TC. 0 = disabled. 1 = enabled."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn cap3re(&self) -> bool {
-        let val = (self.0 >> 9usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Rising edge of capture channel 3: a sequence of 0 then 1 causes CR3 to be loaded with the contents of TC. 0 = disabled. 1 = enabled."]
-    #[inline(always)]
-    pub const fn set_cap3re(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
-    }
-    #[doc = "Falling edge of capture channel 3: a sequence of 1 then 0 causes CR3 to be loaded with the contents of TC. 0 = disabled. 1 = enabled."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn cap3fe(&self) -> bool {
-        let val = (self.0 >> 10usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Falling edge of capture channel 3: a sequence of 1 then 0 causes CR3 to be loaded with the contents of TC. 0 = disabled. 1 = enabled."]
-    #[inline(always)]
-    pub const fn set_cap3fe(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
-    }
-    #[doc = "Generate interrupt on channel 3 capture event: a CR3 load generates an interrupt."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn cap3i(&self) -> bool {
-        let val = (self.0 >> 11usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Generate interrupt on channel 3 capture event: a CR3 load generates an interrupt."]
-    #[inline(always)]
-    pub const fn set_cap3i(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+    pub const fn set_capi(&mut self, n: usize, val: bool) {
+        assert!(n < 4usize);
+        let offs = 2usize + n * 3usize;
+        self.0 = (self.0 & !(0x01 << offs)) | (((val as u32) & 0x01) << offs);
     }
 }
 impl Default for Ccr {
@@ -157,25 +61,25 @@ impl Default for Ccr {
 impl core::fmt::Debug for Ccr {
     fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
         f.debug_struct("Ccr")
-            .field("cap0re", &self.cap0re())
-            .field("cap0fe", &self.cap0fe())
-            .field("cap0i", &self.cap0i())
-            .field("cap1re", &self.cap1re())
-            .field("cap1fe", &self.cap1fe())
-            .field("cap1i", &self.cap1i())
-            .field("cap2re", &self.cap2re())
-            .field("cap2fe", &self.cap2fe())
-            .field("cap2i", &self.cap2i())
-            .field("cap3re", &self.cap3re())
-            .field("cap3fe", &self.cap3fe())
-            .field("cap3i", &self.cap3i())
+            .field("capre[0]", &self.capre(0usize))
+            .field("capre[1]", &self.capre(1usize))
+            .field("capre[2]", &self.capre(2usize))
+            .field("capre[3]", &self.capre(3usize))
+            .field("capfe[0]", &self.capfe(0usize))
+            .field("capfe[1]", &self.capfe(1usize))
+            .field("capfe[2]", &self.capfe(2usize))
+            .field("capfe[3]", &self.capfe(3usize))
+            .field("capi[0]", &self.capi(0usize))
+            .field("capi[1]", &self.capi(1usize))
+            .field("capi[2]", &self.capi(2usize))
+            .field("capi[3]", &self.capi(3usize))
             .finish()
     }
 }
 #[cfg(feature = "defmt")]
 impl defmt::Format for Ccr {
     fn format(&self, f: defmt::Formatter) {
-        defmt :: write ! (f , "Ccr {{ cap0re: {=bool:?}, cap0fe: {=bool:?}, cap0i: {=bool:?}, cap1re: {=bool:?}, cap1fe: {=bool:?}, cap1i: {=bool:?}, cap2re: {=bool:?}, cap2fe: {=bool:?}, cap2i: {=bool:?}, cap3re: {=bool:?}, cap3fe: {=bool:?}, cap3i: {=bool:?} }}" , self . cap0re () , self . cap0fe () , self . cap0i () , self . cap1re () , self . cap1fe () , self . cap1i () , self . cap2re () , self . cap2fe () , self . cap2i () , self . cap3re () , self . cap3fe () , self . cap3i ())
+        defmt :: write ! (f , "Ccr {{ capre[0]: {=bool:?}, capre[1]: {=bool:?}, capre[2]: {=bool:?}, capre[3]: {=bool:?}, capfe[0]: {=bool:?}, capfe[1]: {=bool:?}, capfe[2]: {=bool:?}, capfe[3]: {=bool:?}, capi[0]: {=bool:?}, capi[1]: {=bool:?}, capi[2]: {=bool:?}, capi[3]: {=bool:?} }}" , self . capre (0usize) , self . capre (1usize) , self . capre (2usize) , self . capre (3usize) , self . capfe (0usize) , self . capfe (1usize) , self . capfe (2usize) , self . capfe (3usize) , self . capi (0usize) , self . capi (1usize) , self . capi (2usize) , self . capi (3usize))
     }
 }
 #[doc = "Count Control Register. The CTCR selects between Timer and Counter mode, and in Counter mode selects the signal and edge(s) for counting."]
@@ -261,106 +165,42 @@ impl defmt::Format for Ctcr {
         )
     }
 }
-#[doc = "External Match Register. The EMR controls the match function and the external match pins."]
+#[doc = "External match control and status, per match channel n. In PWM mode (pwmc.pwmen(n)) the PWM rules drive the output instead."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
 pub struct Emr(pub u32);
 impl Emr {
-    #[doc = "External Match 0. This bit reflects the state of output MAT0, whether or not this output is connected to a pin. When a match occurs between the TC and MR0, this bit can either toggle, go LOW, go HIGH, or do nothing, as selected by EMR\\[5:4\\]. This bit is driven to the MAT pins if the match function is selected via IOCON. 0 = LOW. 1 = HIGH."]
+    #[doc = "State of match output MATn (driven to the pin if IOCON selects it). Writable, to set the initial level."]
     #[must_use]
     #[inline(always)]
-    pub const fn em0(&self) -> bool {
-        let val = (self.0 >> 0usize) & 0x01;
+    pub const fn em(&self, n: usize) -> bool {
+        assert!(n < 4usize);
+        let offs = 0usize + n * 1usize;
+        let val = (self.0 >> offs) & 0x01;
         val != 0
     }
-    #[doc = "External Match 0. This bit reflects the state of output MAT0, whether or not this output is connected to a pin. When a match occurs between the TC and MR0, this bit can either toggle, go LOW, go HIGH, or do nothing, as selected by EMR\\[5:4\\]. This bit is driven to the MAT pins if the match function is selected via IOCON. 0 = LOW. 1 = HIGH."]
+    #[doc = "State of match output MATn (driven to the pin if IOCON selects it). Writable, to set the initial level."]
     #[inline(always)]
-    pub const fn set_em0(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+    pub const fn set_em(&mut self, n: usize, val: bool) {
+        assert!(n < 4usize);
+        let offs = 0usize + n * 1usize;
+        self.0 = (self.0 & !(0x01 << offs)) | (((val as u32) & 0x01) << offs);
     }
-    #[doc = "External Match 1. This bit reflects the state of output MAT1, whether or not this output is connected to a pin. When a match occurs between the TC and MR1, this bit can either toggle, go LOW, go HIGH, or do nothing, as selected by EMR\\[7:6\\]. This bit is driven to the MAT pins if the match function is selected via IOCON. 0 = LOW. 1 = HIGH."]
+    #[doc = "What a match on mr(n) does to em(n)."]
     #[must_use]
     #[inline(always)]
-    pub const fn em1(&self) -> bool {
-        let val = (self.0 >> 1usize) & 0x01;
-        val != 0
+    pub const fn emc(&self, n: usize) -> super::vals::Emc {
+        assert!(n < 4usize);
+        let offs = 4usize + n * 2usize;
+        let val = (self.0 >> offs) & 0x03;
+        super::vals::Emc::from_bits(val as u8)
     }
-    #[doc = "External Match 1. This bit reflects the state of output MAT1, whether or not this output is connected to a pin. When a match occurs between the TC and MR1, this bit can either toggle, go LOW, go HIGH, or do nothing, as selected by EMR\\[7:6\\]. This bit is driven to the MAT pins if the match function is selected via IOCON. 0 = LOW. 1 = HIGH."]
+    #[doc = "What a match on mr(n) does to em(n)."]
     #[inline(always)]
-    pub const fn set_em1(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
-    }
-    #[doc = "External Match 2. This bit reflects the state of output MAT2, whether or not this output is connected to a pin. When a match occurs between the TC and MR2, this bit can either toggle, go LOW, go HIGH, or do nothing, as selected by EMR\\[9:8\\]. This bit is driven to the MAT pins if the match function is selected via IOCON. 0 = LOW. 1 = HIGH."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn em2(&self) -> bool {
-        let val = (self.0 >> 2usize) & 0x01;
-        val != 0
-    }
-    #[doc = "External Match 2. This bit reflects the state of output MAT2, whether or not this output is connected to a pin. When a match occurs between the TC and MR2, this bit can either toggle, go LOW, go HIGH, or do nothing, as selected by EMR\\[9:8\\]. This bit is driven to the MAT pins if the match function is selected via IOCON. 0 = LOW. 1 = HIGH."]
-    #[inline(always)]
-    pub const fn set_em2(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
-    }
-    #[doc = "External Match 3. This bit reflects the state of output MAT3, whether or not this output is connected to a pin. When a match occurs between the TC and MR3, this bit can either toggle, go LOW, go HIGH, or do nothing, as selected by MR\\[11:10\\]. This bit is driven to the MAT pins if the match function is selected via IOCON. 0 = LOW. 1 = HIGH."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn em3(&self) -> bool {
-        let val = (self.0 >> 3usize) & 0x01;
-        val != 0
-    }
-    #[doc = "External Match 3. This bit reflects the state of output MAT3, whether or not this output is connected to a pin. When a match occurs between the TC and MR3, this bit can either toggle, go LOW, go HIGH, or do nothing, as selected by MR\\[11:10\\]. This bit is driven to the MAT pins if the match function is selected via IOCON. 0 = LOW. 1 = HIGH."]
-    #[inline(always)]
-    pub const fn set_em3(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
-    }
-    #[doc = "External Match Control 0. Determines the functionality of External Match 0."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn emc0(&self) -> super::vals::Emc0 {
-        let val = (self.0 >> 4usize) & 0x03;
-        super::vals::Emc0::from_bits(val as u8)
-    }
-    #[doc = "External Match Control 0. Determines the functionality of External Match 0."]
-    #[inline(always)]
-    pub const fn set_emc0(&mut self, val: super::vals::Emc0) {
-        self.0 = (self.0 & !(0x03 << 4usize)) | (((val.to_bits() as u32) & 0x03) << 4usize);
-    }
-    #[doc = "External Match Control 1. Determines the functionality of External Match 1."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn emc1(&self) -> super::vals::Emc1 {
-        let val = (self.0 >> 6usize) & 0x03;
-        super::vals::Emc1::from_bits(val as u8)
-    }
-    #[doc = "External Match Control 1. Determines the functionality of External Match 1."]
-    #[inline(always)]
-    pub const fn set_emc1(&mut self, val: super::vals::Emc1) {
-        self.0 = (self.0 & !(0x03 << 6usize)) | (((val.to_bits() as u32) & 0x03) << 6usize);
-    }
-    #[doc = "External Match Control 2. Determines the functionality of External Match 2."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn emc2(&self) -> super::vals::Emc2 {
-        let val = (self.0 >> 8usize) & 0x03;
-        super::vals::Emc2::from_bits(val as u8)
-    }
-    #[doc = "External Match Control 2. Determines the functionality of External Match 2."]
-    #[inline(always)]
-    pub const fn set_emc2(&mut self, val: super::vals::Emc2) {
-        self.0 = (self.0 & !(0x03 << 8usize)) | (((val.to_bits() as u32) & 0x03) << 8usize);
-    }
-    #[doc = "External Match Control 3. Determines the functionality of External Match 3."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn emc3(&self) -> super::vals::Emc3 {
-        let val = (self.0 >> 10usize) & 0x03;
-        super::vals::Emc3::from_bits(val as u8)
-    }
-    #[doc = "External Match Control 3. Determines the functionality of External Match 3."]
-    #[inline(always)]
-    pub const fn set_emc3(&mut self, val: super::vals::Emc3) {
-        self.0 = (self.0 & !(0x03 << 10usize)) | (((val.to_bits() as u32) & 0x03) << 10usize);
+    pub const fn set_emc(&mut self, n: usize, val: super::vals::Emc) {
+        assert!(n < 4usize);
+        let offs = 4usize + n * 2usize;
+        self.0 = (self.0 & !(0x03 << offs)) | (((val.to_bits() as u32) & 0x03) << offs);
     }
 }
 impl Default for Emr {
@@ -372,123 +212,59 @@ impl Default for Emr {
 impl core::fmt::Debug for Emr {
     fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
         f.debug_struct("Emr")
-            .field("em0", &self.em0())
-            .field("em1", &self.em1())
-            .field("em2", &self.em2())
-            .field("em3", &self.em3())
-            .field("emc0", &self.emc0())
-            .field("emc1", &self.emc1())
-            .field("emc2", &self.emc2())
-            .field("emc3", &self.emc3())
+            .field("em[0]", &self.em(0usize))
+            .field("em[1]", &self.em(1usize))
+            .field("em[2]", &self.em(2usize))
+            .field("em[3]", &self.em(3usize))
+            .field("emc[0]", &self.emc(0usize))
+            .field("emc[1]", &self.emc(1usize))
+            .field("emc[2]", &self.emc(2usize))
+            .field("emc[3]", &self.emc(3usize))
             .finish()
     }
 }
 #[cfg(feature = "defmt")]
 impl defmt::Format for Emr {
     fn format(&self, f: defmt::Formatter) {
-        defmt :: write ! (f , "Emr {{ em0: {=bool:?}, em1: {=bool:?}, em2: {=bool:?}, em3: {=bool:?}, emc0: {:?}, emc1: {:?}, emc2: {:?}, emc3: {:?} }}" , self . em0 () , self . em1 () , self . em2 () , self . em3 () , self . emc0 () , self . emc1 () , self . emc2 () , self . emc3 ())
+        defmt :: write ! (f , "Emr {{ em[0]: {=bool:?}, em[1]: {=bool:?}, em[2]: {=bool:?}, em[3]: {=bool:?}, emc[0]: {:?}, emc[1]: {:?}, emc[2]: {:?}, emc[3]: {:?} }}" , self . em (0usize) , self . em (1usize) , self . em (2usize) , self . em (3usize) , self . emc (0usize) , self . emc (1usize) , self . emc (2usize) , self . emc (3usize))
     }
 }
-#[doc = "Interrupt Register. The IR can be written to clear interrupts. The IR can be read to identify which of eight possible interrupt sources are pending."]
+#[doc = "Interrupt flags, per match channel and capture channel n."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
 pub struct Ir(pub u32);
 impl Ir {
-    #[doc = "Interrupt flag for match channel 0."]
+    #[doc = "Match channel n interrupt flag. Clearing it also clears the channel's DMA request (MR0 and MR1 only)."]
     #[must_use]
     #[inline(always)]
-    pub const fn mr0int(&self) -> bool {
-        let val = (self.0 >> 0usize) & 0x01;
+    pub const fn mrint(&self, n: usize) -> bool {
+        assert!(n < 4usize);
+        let offs = 0usize + n * 1usize;
+        let val = (self.0 >> offs) & 0x01;
         val != 0
     }
-    #[doc = "Interrupt flag for match channel 0."]
+    #[doc = "Match channel n interrupt flag. Clearing it also clears the channel's DMA request (MR0 and MR1 only)."]
     #[inline(always)]
-    pub const fn set_mr0int(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+    pub const fn set_mrint(&mut self, n: usize, val: bool) {
+        assert!(n < 4usize);
+        let offs = 0usize + n * 1usize;
+        self.0 = (self.0 & !(0x01 << offs)) | (((val as u32) & 0x01) << offs);
     }
-    #[doc = "Interrupt flag for match channel 1."]
+    #[doc = "Capture channel n interrupt flag."]
     #[must_use]
     #[inline(always)]
-    pub const fn mr1int(&self) -> bool {
-        let val = (self.0 >> 1usize) & 0x01;
+    pub const fn crint(&self, n: usize) -> bool {
+        assert!(n < 4usize);
+        let offs = 4usize + n * 1usize;
+        let val = (self.0 >> offs) & 0x01;
         val != 0
     }
-    #[doc = "Interrupt flag for match channel 1."]
+    #[doc = "Capture channel n interrupt flag."]
     #[inline(always)]
-    pub const fn set_mr1int(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
-    }
-    #[doc = "Interrupt flag for match channel 2."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn mr2int(&self) -> bool {
-        let val = (self.0 >> 2usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Interrupt flag for match channel 2."]
-    #[inline(always)]
-    pub const fn set_mr2int(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
-    }
-    #[doc = "Interrupt flag for match channel 3."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn mr3int(&self) -> bool {
-        let val = (self.0 >> 3usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Interrupt flag for match channel 3."]
-    #[inline(always)]
-    pub const fn set_mr3int(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
-    }
-    #[doc = "Interrupt flag for capture channel 0 event."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn cr0int(&self) -> bool {
-        let val = (self.0 >> 4usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Interrupt flag for capture channel 0 event."]
-    #[inline(always)]
-    pub const fn set_cr0int(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
-    }
-    #[doc = "Interrupt flag for capture channel 1 event."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn cr1int(&self) -> bool {
-        let val = (self.0 >> 5usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Interrupt flag for capture channel 1 event."]
-    #[inline(always)]
-    pub const fn set_cr1int(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
-    }
-    #[doc = "Interrupt flag for capture channel 2 event."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn cr2int(&self) -> bool {
-        let val = (self.0 >> 6usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Interrupt flag for capture channel 2 event."]
-    #[inline(always)]
-    pub const fn set_cr2int(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
-    }
-    #[doc = "Interrupt flag for capture channel 3 event."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn cr3int(&self) -> bool {
-        let val = (self.0 >> 7usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Interrupt flag for capture channel 3 event."]
-    #[inline(always)]
-    pub const fn set_cr3int(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+    pub const fn set_crint(&mut self, n: usize, val: bool) {
+        assert!(n < 4usize);
+        let offs = 4usize + n * 1usize;
+        self.0 = (self.0 & !(0x01 << offs)) | (((val as u32) & 0x01) << offs);
     }
 }
 impl Default for Ir {
@@ -500,219 +276,91 @@ impl Default for Ir {
 impl core::fmt::Debug for Ir {
     fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
         f.debug_struct("Ir")
-            .field("mr0int", &self.mr0int())
-            .field("mr1int", &self.mr1int())
-            .field("mr2int", &self.mr2int())
-            .field("mr3int", &self.mr3int())
-            .field("cr0int", &self.cr0int())
-            .field("cr1int", &self.cr1int())
-            .field("cr2int", &self.cr2int())
-            .field("cr3int", &self.cr3int())
+            .field("mrint[0]", &self.mrint(0usize))
+            .field("mrint[1]", &self.mrint(1usize))
+            .field("mrint[2]", &self.mrint(2usize))
+            .field("mrint[3]", &self.mrint(3usize))
+            .field("crint[0]", &self.crint(0usize))
+            .field("crint[1]", &self.crint(1usize))
+            .field("crint[2]", &self.crint(2usize))
+            .field("crint[3]", &self.crint(3usize))
             .finish()
     }
 }
 #[cfg(feature = "defmt")]
 impl defmt::Format for Ir {
     fn format(&self, f: defmt::Formatter) {
-        defmt :: write ! (f , "Ir {{ mr0int: {=bool:?}, mr1int: {=bool:?}, mr2int: {=bool:?}, mr3int: {=bool:?}, cr0int: {=bool:?}, cr1int: {=bool:?}, cr2int: {=bool:?}, cr3int: {=bool:?} }}" , self . mr0int () , self . mr1int () , self . mr2int () , self . mr3int () , self . cr0int () , self . cr1int () , self . cr2int () , self . cr3int ())
+        defmt :: write ! (f , "Ir {{ mrint[0]: {=bool:?}, mrint[1]: {=bool:?}, mrint[2]: {=bool:?}, mrint[3]: {=bool:?}, crint[0]: {=bool:?}, crint[1]: {=bool:?}, crint[2]: {=bool:?}, crint[3]: {=bool:?} }}" , self . mrint (0usize) , self . mrint (1usize) , self . mrint (2usize) , self . mrint (3usize) , self . crint (0usize) , self . crint (1usize) , self . crint (2usize) , self . crint (3usize))
     }
 }
-#[doc = "Match Control Register."]
+#[doc = "Match control, per match channel n."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
 pub struct Mcr(pub u32);
 impl Mcr {
-    #[doc = "Interrupt on MR0: an interrupt is generated when MR0 matches the value in the TC."]
+    #[doc = "Interrupt when mr(n) matches TC."]
     #[must_use]
     #[inline(always)]
-    pub const fn mr0i(&self) -> bool {
-        let val = (self.0 >> 0usize) & 0x01;
+    pub const fn mri(&self, n: usize) -> bool {
+        assert!(n < 4usize);
+        let offs = 0usize + n * 3usize;
+        let val = (self.0 >> offs) & 0x01;
         val != 0
     }
-    #[doc = "Interrupt on MR0: an interrupt is generated when MR0 matches the value in the TC."]
+    #[doc = "Interrupt when mr(n) matches TC."]
     #[inline(always)]
-    pub const fn set_mr0i(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+    pub const fn set_mri(&mut self, n: usize, val: bool) {
+        assert!(n < 4usize);
+        let offs = 0usize + n * 3usize;
+        self.0 = (self.0 & !(0x01 << offs)) | (((val as u32) & 0x01) << offs);
     }
-    #[doc = "Reset on MR0: the TC will be reset if MR0 matches it."]
+    #[doc = "Reset TC when mr(n) matches it."]
     #[must_use]
     #[inline(always)]
-    pub const fn mr0r(&self) -> bool {
-        let val = (self.0 >> 1usize) & 0x01;
+    pub const fn mrr(&self, n: usize) -> bool {
+        assert!(n < 4usize);
+        let offs = 1usize + n * 3usize;
+        let val = (self.0 >> offs) & 0x01;
         val != 0
     }
-    #[doc = "Reset on MR0: the TC will be reset if MR0 matches it."]
+    #[doc = "Reset TC when mr(n) matches it."]
     #[inline(always)]
-    pub const fn set_mr0r(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+    pub const fn set_mrr(&mut self, n: usize, val: bool) {
+        assert!(n < 4usize);
+        let offs = 1usize + n * 3usize;
+        self.0 = (self.0 & !(0x01 << offs)) | (((val as u32) & 0x01) << offs);
     }
-    #[doc = "Stop on MR0: the TC and PC will be stopped and TCR\\[0\\] will be set to 0 if MR0 matches the TC."]
+    #[doc = "Stop TC and PC (and clear tcr.cen) when mr(n) matches TC."]
     #[must_use]
     #[inline(always)]
-    pub const fn mr0s(&self) -> bool {
-        let val = (self.0 >> 2usize) & 0x01;
+    pub const fn mrs(&self, n: usize) -> bool {
+        assert!(n < 4usize);
+        let offs = 2usize + n * 3usize;
+        let val = (self.0 >> offs) & 0x01;
         val != 0
     }
-    #[doc = "Stop on MR0: the TC and PC will be stopped and TCR\\[0\\] will be set to 0 if MR0 matches the TC."]
+    #[doc = "Stop TC and PC (and clear tcr.cen) when mr(n) matches TC."]
     #[inline(always)]
-    pub const fn set_mr0s(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+    pub const fn set_mrs(&mut self, n: usize, val: bool) {
+        assert!(n < 4usize);
+        let offs = 2usize + n * 3usize;
+        self.0 = (self.0 & !(0x01 << offs)) | (((val as u32) & 0x01) << offs);
     }
-    #[doc = "Interrupt on MR1: an interrupt is generated when MR1 matches the value in the TC."]
+    #[doc = "Reload mr(n) from msr(n) whenever TC is reset to 0 (by a match or by tcr.crst)."]
     #[must_use]
     #[inline(always)]
-    pub const fn mr1i(&self) -> bool {
-        let val = (self.0 >> 3usize) & 0x01;
+    pub const fn mrrl(&self, n: usize) -> bool {
+        assert!(n < 4usize);
+        let offs = 24usize + n * 1usize;
+        let val = (self.0 >> offs) & 0x01;
         val != 0
     }
-    #[doc = "Interrupt on MR1: an interrupt is generated when MR1 matches the value in the TC."]
+    #[doc = "Reload mr(n) from msr(n) whenever TC is reset to 0 (by a match or by tcr.crst)."]
     #[inline(always)]
-    pub const fn set_mr1i(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
-    }
-    #[doc = "Reset on MR1: the TC will be reset if MR1 matches it."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn mr1r(&self) -> bool {
-        let val = (self.0 >> 4usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Reset on MR1: the TC will be reset if MR1 matches it."]
-    #[inline(always)]
-    pub const fn set_mr1r(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
-    }
-    #[doc = "Stop on MR1: the TC and PC will be stopped and TCR\\[0\\] will be set to 0 if MR1 matches the TC."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn mr1s(&self) -> bool {
-        let val = (self.0 >> 5usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Stop on MR1: the TC and PC will be stopped and TCR\\[0\\] will be set to 0 if MR1 matches the TC."]
-    #[inline(always)]
-    pub const fn set_mr1s(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
-    }
-    #[doc = "Interrupt on MR2: an interrupt is generated when MR2 matches the value in the TC."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn mr2i(&self) -> bool {
-        let val = (self.0 >> 6usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Interrupt on MR2: an interrupt is generated when MR2 matches the value in the TC."]
-    #[inline(always)]
-    pub const fn set_mr2i(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
-    }
-    #[doc = "Reset on MR2: the TC will be reset if MR2 matches it."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn mr2r(&self) -> bool {
-        let val = (self.0 >> 7usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Reset on MR2: the TC will be reset if MR2 matches it."]
-    #[inline(always)]
-    pub const fn set_mr2r(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
-    }
-    #[doc = "Stop on MR2: the TC and PC will be stopped and TCR\\[0\\] will be set to 0 if MR2 matches the TC."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn mr2s(&self) -> bool {
-        let val = (self.0 >> 8usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Stop on MR2: the TC and PC will be stopped and TCR\\[0\\] will be set to 0 if MR2 matches the TC."]
-    #[inline(always)]
-    pub const fn set_mr2s(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
-    }
-    #[doc = "Interrupt on MR3: an interrupt is generated when MR3 matches the value in the TC."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn mr3i(&self) -> bool {
-        let val = (self.0 >> 9usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Interrupt on MR3: an interrupt is generated when MR3 matches the value in the TC."]
-    #[inline(always)]
-    pub const fn set_mr3i(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
-    }
-    #[doc = "Reset on MR3: the TC will be reset if MR3 matches it."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn mr3r(&self) -> bool {
-        let val = (self.0 >> 10usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Reset on MR3: the TC will be reset if MR3 matches it."]
-    #[inline(always)]
-    pub const fn set_mr3r(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
-    }
-    #[doc = "Stop on MR3: the TC and PC will be stopped and TCR\\[0\\] will be set to 0 if MR3 matches the TC."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn mr3s(&self) -> bool {
-        let val = (self.0 >> 11usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Stop on MR3: the TC and PC will be stopped and TCR\\[0\\] will be set to 0 if MR3 matches the TC."]
-    #[inline(always)]
-    pub const fn set_mr3s(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
-    }
-    #[doc = "Reload MR0 with the contents of the Match 0 Shadow Register when the TC is reset to zero (either via a match event or a write to bit 1 of the TCR)."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn mr0rl(&self) -> bool {
-        let val = (self.0 >> 24usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Reload MR0 with the contents of the Match 0 Shadow Register when the TC is reset to zero (either via a match event or a write to bit 1 of the TCR)."]
-    #[inline(always)]
-    pub const fn set_mr0rl(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
-    }
-    #[doc = "Reload MR1 with the contents of the Match 1 Shadow Register when the TC is reset to zero (either via a match event or a write to bit 1 of the TCR)."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn mr1rl(&self) -> bool {
-        let val = (self.0 >> 25usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Reload MR1 with the contents of the Match 1 Shadow Register when the TC is reset to zero (either via a match event or a write to bit 1 of the TCR)."]
-    #[inline(always)]
-    pub const fn set_mr1rl(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
-    }
-    #[doc = "Reload MR2 with the contents of the Match 2 Shadow Register when the TC is reset to zero (either via a match event or a write to bit 1 of the TCR)."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn mr2rl(&self) -> bool {
-        let val = (self.0 >> 26usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Reload MR2 with the contents of the Match 2 Shadow Register when the TC is reset to zero (either via a match event or a write to bit 1 of the TCR)."]
-    #[inline(always)]
-    pub const fn set_mr2rl(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
-    }
-    #[doc = "Reload MR3 with the contents of the Match 3 Shadow Register when the TC is reset to zero (either via a match event or a write to bit 1 of the TCR)."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn mr3rl(&self) -> bool {
-        let val = (self.0 >> 27usize) & 0x01;
-        val != 0
-    }
-    #[doc = "Reload MR3 with the contents of the Match 3 Shadow Register when the TC is reset to zero (either via a match event or a write to bit 1 of the TCR)."]
-    #[inline(always)]
-    pub const fn set_mr3rl(&mut self, val: bool) {
-        self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+    pub const fn set_mrrl(&mut self, n: usize, val: bool) {
+        assert!(n < 4usize);
+        let offs = 24usize + n * 1usize;
+        self.0 = (self.0 & !(0x01 << offs)) | (((val as u32) & 0x01) << offs);
     }
 }
 impl Default for Mcr {
@@ -724,83 +372,51 @@ impl Default for Mcr {
 impl core::fmt::Debug for Mcr {
     fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
         f.debug_struct("Mcr")
-            .field("mr0i", &self.mr0i())
-            .field("mr0r", &self.mr0r())
-            .field("mr0s", &self.mr0s())
-            .field("mr1i", &self.mr1i())
-            .field("mr1r", &self.mr1r())
-            .field("mr1s", &self.mr1s())
-            .field("mr2i", &self.mr2i())
-            .field("mr2r", &self.mr2r())
-            .field("mr2s", &self.mr2s())
-            .field("mr3i", &self.mr3i())
-            .field("mr3r", &self.mr3r())
-            .field("mr3s", &self.mr3s())
-            .field("mr0rl", &self.mr0rl())
-            .field("mr1rl", &self.mr1rl())
-            .field("mr2rl", &self.mr2rl())
-            .field("mr3rl", &self.mr3rl())
+            .field("mri[0]", &self.mri(0usize))
+            .field("mri[1]", &self.mri(1usize))
+            .field("mri[2]", &self.mri(2usize))
+            .field("mri[3]", &self.mri(3usize))
+            .field("mrr[0]", &self.mrr(0usize))
+            .field("mrr[1]", &self.mrr(1usize))
+            .field("mrr[2]", &self.mrr(2usize))
+            .field("mrr[3]", &self.mrr(3usize))
+            .field("mrs[0]", &self.mrs(0usize))
+            .field("mrs[1]", &self.mrs(1usize))
+            .field("mrs[2]", &self.mrs(2usize))
+            .field("mrs[3]", &self.mrs(3usize))
+            .field("mrrl[0]", &self.mrrl(0usize))
+            .field("mrrl[1]", &self.mrrl(1usize))
+            .field("mrrl[2]", &self.mrrl(2usize))
+            .field("mrrl[3]", &self.mrrl(3usize))
             .finish()
     }
 }
 #[cfg(feature = "defmt")]
 impl defmt::Format for Mcr {
     fn format(&self, f: defmt::Formatter) {
-        defmt :: write ! (f , "Mcr {{ mr0i: {=bool:?}, mr0r: {=bool:?}, mr0s: {=bool:?}, mr1i: {=bool:?}, mr1r: {=bool:?}, mr1s: {=bool:?}, mr2i: {=bool:?}, mr2r: {=bool:?}, mr2s: {=bool:?}, mr3i: {=bool:?}, mr3r: {=bool:?}, mr3s: {=bool:?}, mr0rl: {=bool:?}, mr1rl: {=bool:?}, mr2rl: {=bool:?}, mr3rl: {=bool:?} }}" , self . mr0i () , self . mr0r () , self . mr0s () , self . mr1i () , self . mr1r () , self . mr1s () , self . mr2i () , self . mr2r () , self . mr2s () , self . mr3i () , self . mr3r () , self . mr3s () , self . mr0rl () , self . mr1rl () , self . mr2rl () , self . mr3rl ())
+        defmt :: write ! (f , "Mcr {{ mri[0]: {=bool:?}, mri[1]: {=bool:?}, mri[2]: {=bool:?}, mri[3]: {=bool:?}, mrr[0]: {=bool:?}, mrr[1]: {=bool:?}, mrr[2]: {=bool:?}, mrr[3]: {=bool:?}, mrs[0]: {=bool:?}, mrs[1]: {=bool:?}, mrs[2]: {=bool:?}, mrs[3]: {=bool:?}, mrrl[0]: {=bool:?}, mrrl[1]: {=bool:?}, mrrl[2]: {=bool:?}, mrrl[3]: {=bool:?} }}" , self . mri (0usize) , self . mri (1usize) , self . mri (2usize) , self . mri (3usize) , self . mrr (0usize) , self . mrr (1usize) , self . mrr (2usize) , self . mrr (3usize) , self . mrs (0usize) , self . mrs (1usize) , self . mrs (2usize) , self . mrs (3usize) , self . mrrl (0usize) , self . mrrl (1usize) , self . mrrl (2usize) , self . mrrl (3usize))
     }
 }
-#[doc = "PWM Control Register. The PWMCON enables PWM mode for the external match pins."]
+#[doc = "PWM control, per match channel n. Up to three PWM outputs; one more match channel (MR3 recommended) sets the cycle with mcr.mrr."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
 pub struct Pwmc(pub u32);
 impl Pwmc {
-    #[doc = "PWM mode enable for channel0."]
+    #[doc = "true: MATn is a single-edge PWM output. false: MATn is controlled by emr.em(n)."]
     #[must_use]
     #[inline(always)]
-    pub const fn pwmen0(&self) -> super::vals::Pwmen0 {
-        let val = (self.0 >> 0usize) & 0x01;
-        super::vals::Pwmen0::from_bits(val as u8)
+    pub const fn pwmen(&self, n: usize) -> bool {
+        assert!(n < 4usize);
+        let offs = 0usize + n * 1usize;
+        let val = (self.0 >> offs) & 0x01;
+        val != 0
     }
-    #[doc = "PWM mode enable for channel0."]
+    #[doc = "true: MATn is a single-edge PWM output. false: MATn is controlled by emr.em(n)."]
     #[inline(always)]
-    pub const fn set_pwmen0(&mut self, val: super::vals::Pwmen0) {
-        self.0 = (self.0 & !(0x01 << 0usize)) | (((val.to_bits() as u32) & 0x01) << 0usize);
-    }
-    #[doc = "PWM mode enable for channel1."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn pwmen1(&self) -> super::vals::Pwmen1 {
-        let val = (self.0 >> 1usize) & 0x01;
-        super::vals::Pwmen1::from_bits(val as u8)
-    }
-    #[doc = "PWM mode enable for channel1."]
-    #[inline(always)]
-    pub const fn set_pwmen1(&mut self, val: super::vals::Pwmen1) {
-        self.0 = (self.0 & !(0x01 << 1usize)) | (((val.to_bits() as u32) & 0x01) << 1usize);
-    }
-    #[doc = "PWM mode enable for channel2."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn pwmen2(&self) -> super::vals::Pwmen2 {
-        let val = (self.0 >> 2usize) & 0x01;
-        super::vals::Pwmen2::from_bits(val as u8)
-    }
-    #[doc = "PWM mode enable for channel2."]
-    #[inline(always)]
-    pub const fn set_pwmen2(&mut self, val: super::vals::Pwmen2) {
-        self.0 = (self.0 & !(0x01 << 2usize)) | (((val.to_bits() as u32) & 0x01) << 2usize);
-    }
-    #[doc = "PWM mode enable for channel3. Note: It is recommended to use match channel 3 to set the PWM cycle."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn pwmen3(&self) -> super::vals::Pwmen3 {
-        let val = (self.0 >> 3usize) & 0x01;
-        super::vals::Pwmen3::from_bits(val as u8)
-    }
-    #[doc = "PWM mode enable for channel3. Note: It is recommended to use match channel 3 to set the PWM cycle."]
-    #[inline(always)]
-    pub const fn set_pwmen3(&mut self, val: super::vals::Pwmen3) {
-        self.0 = (self.0 & !(0x01 << 3usize)) | (((val.to_bits() as u32) & 0x01) << 3usize);
+    pub const fn set_pwmen(&mut self, n: usize, val: bool) {
+        assert!(n < 4usize);
+        let offs = 0usize + n * 1usize;
+        self.0 = (self.0 & !(0x01 << offs)) | (((val as u32) & 0x01) << offs);
     }
 }
 impl Default for Pwmc {
@@ -812,54 +428,47 @@ impl Default for Pwmc {
 impl core::fmt::Debug for Pwmc {
     fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
         f.debug_struct("Pwmc")
-            .field("pwmen0", &self.pwmen0())
-            .field("pwmen1", &self.pwmen1())
-            .field("pwmen2", &self.pwmen2())
-            .field("pwmen3", &self.pwmen3())
+            .field("pwmen[0]", &self.pwmen(0usize))
+            .field("pwmen[1]", &self.pwmen(1usize))
+            .field("pwmen[2]", &self.pwmen(2usize))
+            .field("pwmen[3]", &self.pwmen(3usize))
             .finish()
     }
 }
 #[cfg(feature = "defmt")]
 impl defmt::Format for Pwmc {
     fn format(&self, f: defmt::Formatter) {
-        defmt::write!(
-            f,
-            "Pwmc {{ pwmen0: {:?}, pwmen1: {:?}, pwmen2: {:?}, pwmen3: {:?} }}",
-            self.pwmen0(),
-            self.pwmen1(),
-            self.pwmen2(),
-            self.pwmen3()
-        )
+        defmt :: write ! (f , "Pwmc {{ pwmen[0]: {=bool:?}, pwmen[1]: {=bool:?}, pwmen[2]: {=bool:?}, pwmen[3]: {=bool:?} }}" , self . pwmen (0usize) , self . pwmen (1usize) , self . pwmen (2usize) , self . pwmen (3usize))
     }
 }
-#[doc = "Timer Control Register. The TCR is used to control the Timer Counter functions. The Timer Counter can be disabled or reset through the TCR."]
+#[doc = "Timer control."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
 pub struct Tcr(pub u32);
 impl Tcr {
-    #[doc = "Counter enable."]
+    #[doc = "Counter enable: TC and PC count. Cleared by the hardware on a stop-on-match (mcr.mrs)."]
     #[must_use]
     #[inline(always)]
-    pub const fn cen(&self) -> super::vals::Cen {
+    pub const fn cen(&self) -> bool {
         let val = (self.0 >> 0usize) & 0x01;
-        super::vals::Cen::from_bits(val as u8)
+        val != 0
     }
-    #[doc = "Counter enable."]
+    #[doc = "Counter enable: TC and PC count. Cleared by the hardware on a stop-on-match (mcr.mrs)."]
     #[inline(always)]
-    pub const fn set_cen(&mut self, val: super::vals::Cen) {
-        self.0 = (self.0 & !(0x01 << 0usize)) | (((val.to_bits() as u32) & 0x01) << 0usize);
+    pub const fn set_cen(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
     }
-    #[doc = "Counter reset."]
+    #[doc = "Counter reset: TC and PC are reset on the next APB clock edge and held at 0 until crst is cleared again. Also reloads the match registers enabled in mcr.mrrl."]
     #[must_use]
     #[inline(always)]
-    pub const fn crst(&self) -> super::vals::Crst {
+    pub const fn crst(&self) -> bool {
         let val = (self.0 >> 1usize) & 0x01;
-        super::vals::Crst::from_bits(val as u8)
+        val != 0
     }
-    #[doc = "Counter reset."]
+    #[doc = "Counter reset: TC and PC are reset on the next APB clock edge and held at 0 until crst is cleared again. Also reloads the match registers enabled in mcr.mrrl."]
     #[inline(always)]
-    pub const fn set_crst(&mut self, val: super::vals::Crst) {
-        self.0 = (self.0 & !(0x01 << 1usize)) | (((val.to_bits() as u32) & 0x01) << 1usize);
+    pub const fn set_crst(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
     }
 }
 impl Default for Tcr {
@@ -881,7 +490,7 @@ impl defmt::Format for Tcr {
     fn format(&self, f: defmt::Formatter) {
         defmt::write!(
             f,
-            "Tcr {{ cen: {:?}, crst: {:?} }}",
+            "Tcr {{ cen: {=bool:?}, crst: {=bool:?} }}",
             self.cen(),
             self.crst()
         )

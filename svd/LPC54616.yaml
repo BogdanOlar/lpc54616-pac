@@ -782,6 +782,89 @@ transforms:
   - !Delete { from: "gpio::(B|W)" }
   - !DeleteFieldsets { from: "gpio::regs::Dir(set|clr|not)" }
   # ===========================================================================
+  # CTIMER (UM10912 chapter 17)
+  # ===========================================================================
+  # Per-channel bits become field arrays indexed by channel n = 0..3 (mr(n), cr(n), msr(n) are already arrays).
+  # MCR and CCR interleave three bits per channel (stride 3). One-bit enums (TCR Cen/Crst, PWMC Pwmen0..3) become
+  # bools; Emc0..3 merge into Emc; Selcc gets channel 3 (values 6 and 7, missing in the SVD).
+  - !Add
+      ir:
+        block/ctimer::Ctimer:
+          description: Standard counter/timer (CTIMER0 to 4).
+          items:
+            - name: ir
+              description: "Interrupt flags.<br><br>**WARNING:** Write 1 to clear, 0 has no effect: use `write()`, never `modify()`, which would also clear every other pending flag."
+              byte_offset: 0x00
+              fieldset: ctimer::regs::Ir
+            - { name: tcr, description: Timer control., byte_offset: 0x04, fieldset: ctimer::regs::Tcr }
+            - { name: tc, description: "Timer counter. Counts up every pr + 1 clocks (timer mode) and wraps from 0xFFFF_FFFF to 0 without an interrupt: use a match channel to catch the wrap.", byte_offset: 0x08 }
+            - { name: pr, description: "Prescale: TC counts once every pr + 1 clocks.", byte_offset: 0x0c }
+            - { name: pc, description: "Prescale counter: counts up to pr, then resets and TC counts.", byte_offset: 0x10 }
+            - { name: mcr, description: Match control., byte_offset: 0x14, fieldset: ctimer::regs::Mcr }
+            - name: mr
+              description: "Match value n, compared with TC continuously. The actions in mcr happen when TC reaches it; the interrupt flag is set one clock later. Matches 0 and 1 also request DMA."
+              byte_offset: 0x18
+              array: { len: 4, stride: 4 }
+            - { name: ccr, description: Capture control., byte_offset: 0x28, fieldset: ctimer::regs::Ccr }
+            - name: cr
+              description: "Capture value n: TC at the last capture event on capture input n."
+              byte_offset: 0x2c
+              access: Read
+              array: { len: 4, stride: 4 }
+            - { name: emr, description: External match control and status., byte_offset: 0x3c, fieldset: ctimer::regs::Emr }
+            - { name: ctcr, description: "Count control: timer or counter mode, count input, capture-clears-timer.", byte_offset: 0x70, fieldset: ctimer::regs::Ctcr }
+            - { name: pwmc, description: PWM control., byte_offset: 0x74, fieldset: ctimer::regs::Pwmc }
+            - name: msr
+              description: "Match shadow value n: loaded into mr(n) whenever TC is reset to 0, if mcr.mrrl(n) is set. Lets software change a match value for the next cycle without glitches."
+              byte_offset: 0x78
+              array: { len: 4, stride: 4 }
+        fieldset/ctimer::regs::Ir:
+          description: "Interrupt flags, per match channel and capture channel n."
+          fields:
+            - { name: mrint, description: "Match channel n interrupt flag. Clearing it also clears the channel's DMA request (MR0 and MR1 only).", bit_offset: 0, bit_size: 1, array: { len: 4, stride: 1 } }
+            - { name: crint, description: Capture channel n interrupt flag., bit_offset: 4, bit_size: 1, array: { len: 4, stride: 1 } }
+        fieldset/ctimer::regs::Tcr:
+          description: Timer control.
+          fields:
+            - { name: cen, description: "Counter enable: TC and PC count. Cleared by the hardware on a stop-on-match (mcr.mrs).", bit_offset: 0, bit_size: 1 }
+            - { name: crst, description: "Counter reset: TC and PC are reset on the next APB clock edge and held at 0 until crst is cleared again. Also reloads the match registers enabled in mcr.mrrl.", bit_offset: 1, bit_size: 1 }
+        fieldset/ctimer::regs::Mcr:
+          description: "Match control, per match channel n."
+          fields:
+            - { name: mri, description: Interrupt when mr(n) matches TC., bit_offset: 0, bit_size: 1, array: { len: 4, stride: 3 } }
+            - { name: mrr, description: Reset TC when mr(n) matches it., bit_offset: 1, bit_size: 1, array: { len: 4, stride: 3 } }
+            - { name: mrs, description: "Stop TC and PC (and clear tcr.cen) when mr(n) matches TC.", bit_offset: 2, bit_size: 1, array: { len: 4, stride: 3 } }
+            - { name: mrrl, description: "Reload mr(n) from msr(n) whenever TC is reset to 0 (by a match or by tcr.crst).", bit_offset: 24, bit_size: 1, array: { len: 4, stride: 1 } }
+        fieldset/ctimer::regs::Ccr:
+          description: "Capture control, per capture channel n. Both edges may be enabled together. A channel used as the count input (ctcr.cinsel in counter mode) must have all three bits clear."
+          fields:
+            - { name: capre, description: Load cr(n) with TC on a rising edge of capture input n., bit_offset: 0, bit_size: 1, array: { len: 4, stride: 3 } }
+            - { name: capfe, description: Load cr(n) with TC on a falling edge of capture input n., bit_offset: 1, bit_size: 1, array: { len: 4, stride: 3 } }
+            - { name: capi, description: Interrupt when cr(n) is loaded., bit_offset: 2, bit_size: 1, array: { len: 4, stride: 3 } }
+        fieldset/ctimer::regs::Emr:
+          description: "External match control and status, per match channel n. In PWM mode (pwmc.pwmen(n)) the PWM rules drive the output instead."
+          fields:
+            - { name: em, description: "State of match output MATn (driven to the pin if IOCON selects it). Writable, to set the initial level.", bit_offset: 0, bit_size: 1, array: { len: 4, stride: 1 } }
+            - { name: emc, description: What a match on mr(n) does to em(n)., bit_offset: 4, bit_size: 2, array: { len: 4, stride: 2 }, enum: ctimer::vals::Emc }
+        enum/ctimer::vals::Emc:
+          description: External match action.
+          bit_size: 2
+          variants:
+            - { name: DoNothing, value: 0, description: Do nothing. }
+            - { name: Clear, value: 1, description: Clear the output to 0. }
+            - { name: Set, value: 2, description: Set the output to 1. }
+            - { name: Toggle, value: 3, description: Toggle the output. }
+        fieldset/ctimer::regs::Pwmc:
+          description: "PWM control, per match channel n. Up to three PWM outputs; one more match channel (MR3 recommended) sets the cycle with mcr.mrr."
+          fields:
+            - { name: pwmen, description: "true: MATn is a single-edge PWM output. false: MATn is controlled by emr.em(n).", bit_offset: 0, bit_size: 1, array: { len: 4, stride: 1 } }
+  - !AddEnumVariants
+      enum: ctimer::vals::Selcc
+      variants:
+        - { name: Channel3Rising, value: 6, description: "Channel 3 Rising Edge. Rising edge of the signal on capture channel 3 clears the timer (if bit 4 is set)." }
+        - { name: Channel3Falling, value: 7, description: "Channel 3 Falling Edge. Falling edge of the signal on capture channel 3 clears the timer (if bit 4 is set)." }
+  - !DeleteEnums { from: "ctimer::vals::(Cen|Crst|Emc[0-3]|Pwmen[0-3])" }
+  # ===========================================================================
   # USBHSD (USB1 high-speed device, UM10912 chapter 39)
   # ===========================================================================
   # Endpoint bits use the physical endpoint index n = 2 * endpoint + (1 for IN): EP0 OUT = 0, EP0 IN = 1 ...
