@@ -39,6 +39,8 @@ Safe pattern: `write()` with only the bits to clear.
 | `pint::rise`, `pint::fall` | Edges detected on other pin interrupts are lost. | warned |
 | `gint::ctrl` | Mixed: `comb`/`trig` configuration plus the W1C `int`. A `modify()` of the configuration clears a pending group interrupt; a `write()` that clears `int` must repeat `comb` and `trig`. | warned |
 | `dma::errint`, `dma::inta`, `dma::intb` | Lost completion or error interrupts of other channels. | warned |
+| `sct::evflag` | Lost event interrupts of other events. | warned |
+| `sct::conflag` | `ncflag(n)` W1C (lost conflict flags); `buserrl`/`buserrh` record the last bus error. | warned |
 
 ## 2. Write-1-to-request: `modify()` repeats pending requests
 
@@ -100,6 +102,7 @@ Another context's change between the read and the write is lost. Safe pattern: t
 | Register | Condition for writes to take effect | PAC |
 |---|---|---|
 | `can::` `dbtp`, `nbtp`, `tscc`, `tocc`, `tdcr`, `gfc`, `sidfc`, `xidfc`, `xidam`, `rxf0c`, `rxbc`, `rxf1c`, `rxesc`, `txbc`, `txesc`, `txefc` | `CCCR.CCE = 1` and `CCCR.INIT = 1` | noted |
+| `sct::ctrl` (all but `stop_l/h`, `halt_l/h`) | The counter is halted: set `halt` first, change the rest in a second write. `clrctr` only while halted. | warned |
 | `can::test` | Also `CCCR.TEST = 1` | noted |
 | `usart::` all but `cfg` | While `cfg.enable` = 0 only CFG is writable (UM10912 25.6.1): configuring BRG, CTL etc. before enabling is silently lost. Write CFG with enable = 1 first. | warned (on `cfg`) |
 | `can::cccr` | NISO, TXP, EFBI, PXHD, BRSE, FDOE and DAR are writable, and TEST, MON and ASM only settable, while CCE = INIT = 1; CCE only while INIT = 1. INIT takes effect after clock-domain synchronisation: read it back before writing it again. | noted |
@@ -137,6 +140,8 @@ Writes do nothing, so a "clear" or "set" silently has no effect.
 | `gpio::dirset/dirclr/dirnot(p)` | UM10912 marks bits 31:29 reserved and the SDK masks them (`0x1FFFFFFF`), but on the board DIRSET4/DIRCLR4 set and cleared bit 30 (P4_30, no pad on LQFP100). The PAC documents all 32 bits. DIRNOT untested. | noted (YAML comment) |
 | `pint::ist` | Writing 1 clears the edge detection of an **edge-mode** interrupt, but **toggles the active level** (`ienf`) of a **level-mode** one. A `modify()`, or a clear-all `write()`, flips the level of every requesting level interrupt. The SDK writes only edge-mode bits. | warned |
 | `pint::ienf` | Falling-edge enable in edge mode, active level (`true` = HIGH) in level mode, per `isel.pmode(n)`. `ienr` likewise: rising-edge enable or level enable. | noted |
+| `sct::out(n).set/clr` | With `outputdirctrl.setclr(n)` = `LReversed`/`HReversed`, set and clear swap while that counter counts down. | documented |
+| `sct::config.insync` | 8 bits (inputs 0..7), as UM10912's bit table and reset value 0x0001_FE00 say; the SVD and SDK (mask 0x1E00) have only 4, and UM10912's text says "bit 12 = input 3, all other bits reserved". Board: CONFIG resets to 0x0001_FE00 and bits 13..16 are writable (all of 18:1 read back). | enforced (8 bits) |
 | `spi::cfg.cpha` | UM10912/SVD/SDK call 0 "Change" and 1 "Capture", but 0 **captures on the first edge** (modes 0/2). The PAC renames them `CaptureOnFirst` = 0 / `CaptureOnSecond` = 1. embassy-nxp's LPC55 driver maps `CaptureOnFirstTransition` to `Cpha::Capture` (1), apparently inverted. | enforced (renamed) |
 | `spi::fifowr.txssel_n(n)`, `spi::fiford.rxssel_n(n)` | `Asserted` = 0, whatever the pin polarity (`cfg.spol(n)`); "_N" is not the pin level. | enforced (enum) |
 | `i2c::slvadr(n).sadisable` | `true` = address **disabled**; resets to 1, so a `write()` of only `slvadr` enables the address, a `modify()` that sets only `slvadr` leaves it disabled. | documented |
@@ -180,3 +185,8 @@ Writes do nothing, so a "clear" or "set" silently has no effect.
 | DMA descriptors (RAM) | Table at `srambase`, 512-byte aligned, 16 bytes per channel; linked descriptors 16-byte aligned. The controller modifies the channel's entry in the table: rewrite it before every new transfer (linked descriptors elsewhere are left alone). Addresses are **end** addresses: start + `xfercount` × increment. |
 | `dma::channel(n).xfercfg.xfercount` | `0x3FF` means both "done" and "1024 left"; inside an active chain they can't be told apart (SDK: use at most 1023 transfers per descriptor if the remaining count matters). (`xfercount` + 1) must be a multiple of the burst size 2^`burstpower`. |
 | `dma::channel(n).cfg` | Level triggering with `trigburst` = false: hardware triggers only, no `swtrig`/`settrig`. `ctrl.enable` = false clears asserted triggers but doesn't prevent re-triggering after re-enabling. |
+| `sct::count`, `sct::state`, `sct::match_(i)`, `sct::output` | Writing while the counter (for `output`: any counter) isn't halted is a **bus error** (HardFault), not an ignored write. A word write to an L/H pair can half succeed (`conflag.buserrl/h`). To change a PWM duty cycle while running, write `matchrel(i)` (loaded at the next cycle start, unless `config.noreload_l/h`). |
+| `sct::config`, `sct::dmareq(i)` | Word writes only; a halfword write is a bus error (the PAC always writes words). Write CONFIG before any other SCT register. |
+| `sct::ctrl.pre_l/h` | Clear the counter (`clrctr`) whenever the prescaler changes. With `config.clkmode` = Asynchronous, wait 12 system clocks between two CTRL writes. |
+| `sct::ev(n).ctrl` | Only the highest-numbered event of a counter changes its state in a given clock; the other actions of simultaneous events all happen. In dual-counter mode, events change outputs only while **neither** counter is halted. |
+| SCT clock | At most 100 MHz (UM10912 16.3); `config.insync(n)` may only be cleared for synchronous inputs at ≤ 100 MHz. |

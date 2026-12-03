@@ -94,7 +94,7 @@ ETM, which `cortex-m` provides); `DeleteFieldsets useless`; and `CleanDescriptio
 
 **IR counts:** 48 blocks, 766 fieldsets, 1694 enums. About 132k lines of Rust. After CAN/SYSCON/IOCON (3 Dec):
 49 blocks, 561 fieldsets, 373 enums, about 62k lines. After PINT/GINT/INPUTMUX (3 Dec): 46 blocks, 544 fieldsets,
-160 enums. After DMA/USB0: 553 fieldsets, 158 enums. After SPI/I2C: 549 fieldsets, 150 enums.
+160 enums. After DMA/USB0: 553 fieldsets, 158 enums. After SPI/I2C: 549 fieldsets, 150 enums. After SCT: 512 fieldsets, 120 enums.
 
 **Where the bulk is:**
 - **IOCON:** 192 registers (`pio00` … `pio531`), 192 fieldsets, **1334 enums**. That's 79 % of all enums and the
@@ -177,6 +177,15 @@ ETM, which `cortex-m` provides); `DeleteFieldsets useless`; and `CleanDescriptio
    (merged SCL low/high), `Qualmode`, `Automatchread::{Write, Read}`, `Slvstate`, `Mststate`, `Hscapable`; `slvidx` a
    number. WARNINGs on `stat` (both), `spi::fifostat`/`fiford`, `i2c::mstctl` (not self-clearing start/stop),
    `slvctl` (erratum I2C.1), `monrxdat`. I2S overlay left for item 6.
+   **SCT:** done (UM10912 ch. 16). Module `sct0` → `sct` (peripheral still `SCT0`). 8 inputs, 10 outputs/events/states/
+   match registers: every mask is a field array of that length, `_l`/`_h` halves as two arrays (`limit.limmsk_l(n)`,
+   `capctrl(i).capcon_h(n)`, `ev(n).state.statemsk(m)`, `out(n).set.set(m)`, `outputdirctrl.setclr(n)`, `res.ores(n)`,
+   `config.insync(n)`, `input.ain/sin(n)`); register arrays `match_(i)`/`cap(i)`/`matchrel(i)`/`capctrl(i)`/`dmareq(i)`;
+   `ev(n).state/ctrl`, `out(n).set/clr` (SDK names). Enums merged: `Bidir`, `Setclr`, `Conflict`, `Regmod`; `Clkmode`/`Cksel`/
+   `Direction` variants shortened. 16-bit `_L`/`_H` register halves not modelled. WARNINGs on `ctrl`, `count`, `state`,
+   `output`, `match_` (bus error unless halted), `evflag`/`conflag` (W1C). INSYNC is 8 bits per UM table/reset value
+   (SVD/SDK: 4). Board test (SCT clock on briefly, restored): CONFIG resets to 0x0001_FE00, bits 18:1 all writable
+   (INSYNC 8 bits confirmed); CTRL resets to 0x0004_0004.
    **WWDT:** done: rewritten from UM10912 ch. 18, MOD enums → bools, `feed` write-only; WARNINGs on `mod_` (set-once bits,
    W0C `wdtof` vs W1C `wdint`), `tc` (wdprotect) and `feed` (no WWDT access between 0xAA and 0x55).
    **FMC:** done: signature generator only (wait states are SYSCON FLASHCFG); `fmstatclr` shares `Fmstat`, WARNINGs on
@@ -205,7 +214,7 @@ ETM, which `cortex-m` provides); `DeleteFieldsets useless`; and `CleanDescriptio
    UM10912 says 0x0501_0000), `err_code` writable so `info` stays RW, field widths as in UM10912, undocumented word at
    0x30 = 0xE8 (left out). USBHSD's `info` is read-only in the PAC (UM10912 overview: RO) though its `err_code` is
    also listed R/W: untested, USB1 is Zephyr's live link.
-6. Everything else (I2S, ENET, EMC, SDIF, SCT0, DMIC, SPIFI, SMARTCARD, USBFSH/USBHSH, ADC): generic duplicate
+6. Everything else (I2S, ENET, EMC, SDIF, DMIC, SPIFI, SMARTCARD, USBFSH/USBHSH, ADC): generic duplicate
    merging (`FindDuplicateEnums` / `FindDuplicateFieldsets` help find candidates), then field arrays where obvious.
 7. Generic passes:
    - ~~Flag-like one-bit enums → bools~~ (done: 63 `!DeleteEnumsWithVariants` patterns, one per variant pair, before

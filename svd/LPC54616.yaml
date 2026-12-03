@@ -1881,6 +1881,336 @@ transforms:
             - { name: toggle, description: Data toggle (false = DATA0, true = DATA1)., bit_offset: 0, bit_size: 1, array: { len: 10, stride: 1 } }
   - !DeleteEnums { from: "usb0::vals::LpmSup" }
   # ===========================================================================
+  # SCTimer/PWM (UM10912 chapter 16)
+  # ===========================================================================
+  # Module sct0 -> sct (as dma/mrt; the peripheral stays SCT0). This SCT has 8 inputs, 10 outputs, 10 match/capture
+  # registers, 10 events and 10 states (UM10912 16.2, SDK SCT_*_COUNT); the SVD gives every mask 16 bits. Masks become
+  # field arrays of those lengths, with the _L/_H halves as two arrays where the register has them (limit.limmsk_l(n),
+  # capctrl(i).capcon_h(n), ...). MATCHn/CAPn and MATCHRELn/CAPCTRLn become register arrays match_(i)/cap(i) and
+  # matchrel(i)/capctrl(i) (same addresses, chosen by regmode); DMAREQ0/1 become dmareq(i). ev(n).state/ctrl and
+  # out(n).set/clr as the SDK's EV[n].STATE/CTRL and OUT[n].SET/CLR. Enums: per-output O<n>RES/SETCLR<n> merge into
+  # Conflict/Setclr, BIDIR_L/H into Bidir. The 16-bit _L/_H register halves (CTRL_L at 0x04, CTRL_H at 0x06, ...) are not
+  # modelled: CONFIG and DMAREQ must be written as words anyway. CONFIG.INSYNC is 8 bits per UM10912's bit table and
+  # reset value (0x0001_FE00); the SVD and SDK have 4 (mask 0x1E00). Board: CONFIG resets to 0x0001_FE00 and bits 18:1
+  # are all writable, so INSYNC has 8 bits.
+  - !Rename { from: "sct0::(.+)", to: "sct::$1" }
+  - !Rename { from: "sct::Sct0", to: "sct::Sct", type: Block }
+  - !Add
+      ir:
+        block/sct::Sct:
+          description: "SCTimer/PWM: two 16-bit counters (L and H) or one 32-bit counter, driven by events and states."
+          items:
+            - name: config
+              description: "Configuration. Write it before any other register, with word writes only (a halfword write is a bus error)."
+              byte_offset: 0x0
+              fieldset: sct::regs::Config
+            - name: ctrl
+              description: "Counter control (the _L bits for the unified counter).<br><br>**WARNING:** While a counter runs, only its stop and halt bits can be written; set halt first, then change the rest in a second write. down_l/down_h are read-only. With config.clkmode = Asynchronous, wait 12 system clocks between two CTRL writes (except halt then restart)."
+              byte_offset: 0x4
+              fieldset: sct::regs::Ctrl
+            - { name: limit, description: "Events that limit the counter: clear it (bidir Up) or reverse the direction (UpDown). Counting up to all ones or down to 0 always is a limit.", byte_offset: 0x8, fieldset: sct::regs::Limit }
+            - { name: halt, description: "Events that set ctrl.halt_l/halt_h. Only software clears a halt.", byte_offset: 0xc, fieldset: sct::regs::Halt }
+            - { name: stop, description: "Events that set ctrl.stop_l/stop_h (the counter pauses, events still occur).", byte_offset: 0x10, fieldset: sct::regs::Stop }
+            - { name: start, description: "Events that clear ctrl.stop_l/stop_h. They don't clear a halt.", byte_offset: 0x14, fieldset: sct::regs::Start }
+            - name: count
+              description: "Counter value: ctr_l/ctr_h, or the low/high halves of the unified 32-bit counter (`count().read().0`).<br><br>**WARNING:** Writing a counter that isn't halted is a bus error (HardFault). Reads are always allowed."
+              byte_offset: 0x40
+              fieldset: sct::regs::Count
+            - name: state
+              description: "State variables of the L (or unified) and H counters.<br><br>**WARNING:** Writing the state of a counter that isn't halted is a bus error."
+              byte_offset: 0x44
+              fieldset: sct::regs::State
+            - { name: input, description: "Input states.", byte_offset: 0x48, access: Read, fieldset: sct::regs::Input }
+            - { name: regmode, description: "Match or capture mode of each match/capture register i (the _H bits for the H counter halves).", byte_offset: 0x4c, fieldset: sct::regs::Regmode }
+            - name: output
+              description: "Output states. Reads are always allowed.<br><br>**WARNING:** Writing is only allowed while all counters are halted, otherwise a bus error. While running, outputs change only through events (out(n))."
+              byte_offset: 0x50
+              fieldset: sct::regs::Output
+            - { name: outputdirctrl, description: "Per output: whether set and clear swap while a counter counts down (bidir UpDown), for center-aligned PWM.", byte_offset: 0x54, fieldset: sct::regs::Outputdirctrl }
+            - { name: res, description: "Per output: what happens when set and clear occur at the same time (to toggle on an event, select it in both out(n).set and clr and use Toggle).", byte_offset: 0x58, fieldset: sct::regs::Res }
+            - { name: dmareq, description: "DMA request i (0, 1) triggers. Word writes only (a halfword write is a bus error).", byte_offset: 0x5c, array: { len: 2, stride: 4 }, fieldset: sct::regs::Dmareq }
+            - { name: even, description: Event interrupt enables., byte_offset: 0xf0, fieldset: sct::regs::Even }
+            - name: evflag
+              description: "Event flags.<br><br>**WARNING:** Write-1-to-clear: clear with `write()` and only the flags handled, never `modify()`, which clears every pending event."
+              byte_offset: 0xf4
+              fieldset: sct::regs::Evflag
+            - { name: conen, description: No-change conflict interrupt enables., byte_offset: 0xf8, fieldset: sct::regs::Conen }
+            - name: conflag
+              description: "No-change conflict flags and the cause of the last bus error.<br><br>**WARNING:** ncflag is write-1-to-clear: clear with `write()`, never `modify()`."
+              byte_offset: 0xfc
+              fieldset: sct::regs::Conflag
+            - name: match_
+              description: "Match value i (regmode = Match): 16-bit L and H values, or one 32-bit value (`.0`) for the unified counter.<br><br>**WARNING:** Writing the match value of a counter that isn't halted is a bus error. While running, write matchrel(i): it is loaded at the start of the next counter cycle."
+              byte_offset: 0x100
+              array: { len: 10, stride: 4 }
+              fieldset: sct::regs::Match
+            - { name: cap, description: "Capture value i (regmode = Capture): the counter value at the last event selected in capctrl(i).", byte_offset: 0x100, array: { len: 10, stride: 4 }, fieldset: sct::regs::Cap }
+            - { name: matchrel, description: "Match reload value i (regmode = Match): loaded into match_(i) at the start of every counter cycle (counter cleared at the limit, or down at 0 in UpDown), unless config.noreload_l/h. Writable at any time.", byte_offset: 0x200, array: { len: 10, stride: 4 }, fieldset: sct::regs::Matchrel }
+            - { name: capctrl, description: "Capture control i (regmode = Capture): events that load cap(i).", byte_offset: 0x200, array: { len: 10, stride: 4 }, fieldset: sct::regs::Capctrl }
+            - { name: ev, description: "Event n.", byte_offset: 0x300, array: { len: 10, stride: 8 }, block: sct::Ev }
+            - { name: out, description: "Output n.", byte_offset: 0x500, array: { len: 10, stride: 8 }, block: sct::Out }
+        block/sct::Ev:
+          description: Event configuration.
+          items:
+            - { name: state, description: "States in which the event is enabled (all 0: disabled; without states, set bit 0).", byte_offset: 0x0, fieldset: sct::regs::EvState }
+            - { name: ctrl, description: "Event condition and its effect on the state.", byte_offset: 0x4, fieldset: sct::regs::EvCtrl }
+        block/sct::Out:
+          description: Output event selection.
+          items:
+            - { name: set, description: "Events that set the output (clear it while counting down if outputdirctrl.setclr(n) says so).", byte_offset: 0x0, fieldset: sct::regs::OutSet }
+            - { name: clr, description: "Events that clear the output (set it while counting down if outputdirctrl.setclr(n) says so).", byte_offset: 0x4, fieldset: sct::regs::OutClr }
+        fieldset/sct::regs::Config:
+          description: Configuration.
+          fields:
+            - { name: unify, description: Counter configuration., bit_offset: 0, bit_size: 1, enum: sct::vals::Unify }
+            - { name: clkmode, description: Clock mode., bit_offset: 1, bit_size: 2, enum: sct::vals::Clkmode }
+            - { name: cksel, description: "Input edge used by clkmode SampledSystem, Input and Asynchronous.", bit_offset: 3, bit_size: 4, enum: sct::vals::Cksel }
+            - { name: noreload_l, description: "Don't reload the L (or unified) match registers from matchrel.", bit_offset: 7, bit_size: 1 }
+            - { name: noreload_h, description: "Don't reload the H match registers from matchrel (unused when unified).", bit_offset: 8, bit_size: 1 }
+            - { name: insync, description: "Synchronize input n to the SCT clock (2 clocks of delay; reset: all set). Clear only if the input is already synchronous and the SCT clock is at most 100 MHz.", bit_offset: 9, bit_size: 1, array: { len: 8, stride: 1 } }
+            - { name: autolimit_l, description: "A match on match_(0) is a limit for the L (or unified) counter, without an event.", bit_offset: 17, bit_size: 1 }
+            - { name: autolimit_h, description: "A match on match_(0) is a limit for the H counter (unused when unified).", bit_offset: 18, bit_size: 1 }
+        enum/sct::vals::Unify:
+          description: Counter configuration.
+          bit_size: 1
+          variants:
+            - { name: DualCounter, value: 0, description: "Two 16-bit counters, L and H." }
+            - { name: UnifiedCounter, value: 1, description: "One 32-bit counter (the _L bits control it)." }
+        enum/sct::vals::Clkmode:
+          description: SCT clock mode.
+          bit_size: 2
+          variants:
+            - { name: System, value: 0, description: "The SCT clock (SYSCON SCTCLKSEL/SCTCLKDIV, at most 100 MHz) clocks everything." }
+            - { name: SampledSystem, value: 1, description: "The SCT clock clocks the module, but counters and prescalers count only on the cksel edge." }
+            - { name: Input, value: 2, description: "The cksel input, synchronized to the SCT clock, clocks the module; both phases must be longer than one SCT clock." }
+            - { name: Asynchronous, value: 3, description: "The cksel input clocks the module directly (at least half the system clock rate)." }
+        enum/sct::vals::Cksel:
+          description: Clock input and edge.
+          bit_size: 4
+          variants:
+            - { name: Input0Rise, value: 0, description: Rising edges on input 0. }
+            - { name: Input0Fall, value: 1, description: Falling edges on input 0. }
+            - { name: Input1Rise, value: 2, description: Rising edges on input 1. }
+            - { name: Input1Fall, value: 3, description: Falling edges on input 1. }
+            - { name: Input2Rise, value: 4, description: Rising edges on input 2. }
+            - { name: Input2Fall, value: 5, description: Falling edges on input 2. }
+            - { name: Input3Rise, value: 6, description: Rising edges on input 3. }
+            - { name: Input3Fall, value: 7, description: Falling edges on input 3. }
+            - { name: Input4Rise, value: 8, description: Rising edges on input 4. }
+            - { name: Input4Fall, value: 9, description: Falling edges on input 4. }
+            - { name: Input5Rise, value: 10, description: Rising edges on input 5. }
+            - { name: Input5Fall, value: 11, description: Falling edges on input 5. }
+            - { name: Input6Rise, value: 12, description: Rising edges on input 6. }
+            - { name: Input6Fall, value: 13, description: Falling edges on input 6. }
+            - { name: Input7Rise, value: 14, description: Rising edges on input 7. }
+            - { name: Input7Fall, value: 15, description: Falling edges on input 7. }
+        fieldset/sct::regs::Ctrl:
+          description: Counter control.
+          fields:
+            - { name: down_l, description: "The L (or unified) counter is counting down. Read-only.", bit_offset: 0, bit_size: 1 }
+            - { name: stop_l, description: "The L (or unified) counter is stopped: it doesn't count, but events can still occur (a start event clears this).", bit_offset: 1, bit_size: 1 }
+            - { name: halt_l, description: "The L (or unified) counter is halted: no counting and no events. Set at reset; only software clears it. Clearing halt and setting stop in one write leaves the counter stopped.", bit_offset: 2, bit_size: 1 }
+            - { name: clrctr_l, description: "Write 1 to clear the L (or unified) counter; only while halted. Reads 0.", bit_offset: 3, bit_size: 1 }
+            - { name: bidir_l, description: "Count direction of the L (or unified) counter.", bit_offset: 4, bit_size: 1, enum: sct::vals::Bidir }
+            - { name: pre_l, description: "L (or unified) counter clock = SCT clock / (pre_l + 1). Clear the counter (clrctr_l) when changing it.", bit_offset: 5, bit_size: 8 }
+            - { name: down_h, description: "The H counter is counting down. Read-only.", bit_offset: 16, bit_size: 1 }
+            - { name: stop_h, description: "The H counter is stopped (events can still occur).", bit_offset: 17, bit_size: 1 }
+            - { name: halt_h, description: "The H counter is halted. Set at reset; only software clears it.", bit_offset: 18, bit_size: 1 }
+            - { name: clrctr_h, description: "Write 1 to clear the H counter; only while halted. Reads 0.", bit_offset: 19, bit_size: 1 }
+            - { name: bidir_h, description: "Count direction of the H counter.", bit_offset: 20, bit_size: 1, enum: sct::vals::Bidir }
+            - { name: pre_h, description: "H counter clock = SCT clock / (pre_h + 1). Clear the counter (clrctr_h) when changing it.", bit_offset: 21, bit_size: 8 }
+        enum/sct::vals::Bidir:
+          description: Count direction.
+          bit_size: 1
+          variants:
+            - { name: Up, value: 0, description: "Count up to the limit, then clear to 0." }
+            - { name: UpDown, value: 1, description: "Count up to the limit, then down to a limit or 0." }
+        fieldset/sct::regs::Limit:
+          description: Limit events.
+          fields:
+            - { name: limmsk_l, description: "Event n limits the L (or unified) counter.", bit_offset: 0, bit_size: 1, array: { len: 10, stride: 1 } }
+            - { name: limmsk_h, description: "Event n limits the H counter.", bit_offset: 16, bit_size: 1, array: { len: 10, stride: 1 } }
+        fieldset/sct::regs::Halt:
+          description: Halt events.
+          fields:
+            - { name: haltmsk_l, description: "Event n halts the L (or unified) counter.", bit_offset: 0, bit_size: 1, array: { len: 10, stride: 1 } }
+            - { name: haltmsk_h, description: "Event n halts the H counter.", bit_offset: 16, bit_size: 1, array: { len: 10, stride: 1 } }
+        fieldset/sct::regs::Stop:
+          description: Stop events.
+          fields:
+            - { name: stopmsk_l, description: "Event n stops the L (or unified) counter.", bit_offset: 0, bit_size: 1, array: { len: 10, stride: 1 } }
+            - { name: stopmsk_h, description: "Event n stops the H counter.", bit_offset: 16, bit_size: 1, array: { len: 10, stride: 1 } }
+        fieldset/sct::regs::Start:
+          description: Start events.
+          fields:
+            - { name: startmsk_l, description: "Event n restarts the stopped L (or unified) counter.", bit_offset: 0, bit_size: 1, array: { len: 10, stride: 1 } }
+            - { name: startmsk_h, description: "Event n restarts the stopped H counter.", bit_offset: 16, bit_size: 1, array: { len: 10, stride: 1 } }
+        fieldset/sct::regs::Count:
+          description: Counter value.
+          fields:
+            - { name: ctr_l, description: "L counter, or bits 15:0 of the unified counter.", bit_offset: 0, bit_size: 16 }
+            - { name: ctr_h, description: "H counter, or bits 31:16 of the unified counter.", bit_offset: 16, bit_size: 16 }
+        fieldset/sct::regs::State:
+          description: State variables.
+          fields:
+            - { name: state_l, description: "State of the L (or unified) counter (0..=31; this SCT has 10 states, ev(n).state masks 0..=9).", bit_offset: 0, bit_size: 5 }
+            - { name: state_h, description: State of the H counter., bit_offset: 16, bit_size: 5 }
+        fieldset/sct::regs::Input:
+          description: Input states.
+          fields:
+            - { name: ain, description: "Input n at the last SCT clock edge (unsynchronized).", bit_offset: 0, bit_size: 1, array: { len: 8, stride: 1 } }
+            - { name: sin, description: "Input n as seen by event detection (after config.insync(n)).", bit_offset: 16, bit_size: 1, array: { len: 8, stride: 1 } }
+        fieldset/sct::regs::Regmode:
+          description: Match/capture modes.
+          fields:
+            - { name: regmod_l, description: "Mode of match/capture register i (L half, or unified).", bit_offset: 0, bit_size: 1, array: { len: 10, stride: 1 }, enum: sct::vals::Regmod }
+            - { name: regmod_h, description: "Mode of match/capture register i, H half.", bit_offset: 16, bit_size: 1, array: { len: 10, stride: 1 }, enum: sct::vals::Regmod }
+        enum/sct::vals::Regmod:
+          description: Match/capture register mode.
+          bit_size: 1
+          variants:
+            - { name: Match, value: 0, description: "Match: match_(i) and matchrel(i)." }
+            - { name: Capture, value: 1, description: "Capture: cap(i) and capctrl(i)." }
+        fieldset/sct::regs::Output:
+          description: Output states.
+          fields:
+            - { name: out, description: "Output n level (write: force it, only while all counters are halted).", bit_offset: 0, bit_size: 1, array: { len: 10, stride: 1 } }
+        fieldset/sct::regs::Outputdirctrl:
+          description: Output direction control.
+          fields:
+            - { name: setclr, description: "Set/clear behaviour of output n.", bit_offset: 0, bit_size: 2, array: { len: 10, stride: 2 }, enum: sct::vals::Setclr }
+        enum/sct::vals::Setclr:
+          description: Set/clear behaviour of an output in bidirectional mode. 3 is reserved.
+          bit_size: 2
+          variants:
+            - { name: Independent, value: 0, description: Set and clear don't depend on the count direction. }
+            - { name: LReversed, value: 1, description: "Set and clear swap while the L (or unified) counter counts down." }
+            - { name: HReversed, value: 2, description: "Set and clear swap while the H counter counts down. Not with unify." }
+        fieldset/sct::regs::Res:
+          description: Output conflict resolution.
+          fields:
+            - { name: ores, description: "Effect on output n of a simultaneous set and clear.", bit_offset: 0, bit_size: 2, array: { len: 10, stride: 2 }, enum: sct::vals::Conflict }
+        enum/sct::vals::Conflict:
+          description: Effect of a simultaneous set and clear.
+          bit_size: 2
+          variants:
+            - { name: NoChange, value: 0, description: "No change (a no-change conflict: conflag.ncflag(n))." }
+            - { name: Set, value: 1, description: "Set the output (or clear it, per outputdirctrl.setclr(n))." }
+            - { name: Clear, value: 2, description: "Clear the output (or set it, per outputdirctrl.setclr(n))." }
+            - { name: Toggle, value: 3, description: Toggle the output. }
+        fieldset/sct::regs::Dmareq:
+          description: DMA request triggers.
+          fields:
+            - { name: dev, description: Event n triggers the DMA request., bit_offset: 0, bit_size: 1, array: { len: 10, stride: 1 } }
+            - { name: drl, description: "Trigger the DMA request when the L (or unified) match registers are reloaded from matchrel.", bit_offset: 30, bit_size: 1 }
+            - { name: drq, description: "State of the DMA request (normally cleared at once by the DMA). Read-only.", bit_offset: 31, bit_size: 1 }
+        fieldset/sct::regs::Even:
+          description: Event interrupt enables.
+          fields:
+            - { name: ien, description: "Interrupt when event n's flag (evflag.flag(n)) is set.", bit_offset: 0, bit_size: 1, array: { len: 10, stride: 1 } }
+        fieldset/sct::regs::Evflag:
+          description: Event flags.
+          fields:
+            - { name: flag, description: "Event n occurred. Write 1 to clear.", bit_offset: 0, bit_size: 1, array: { len: 10, stride: 1 } }
+        fieldset/sct::regs::Conen:
+          description: Conflict interrupt enables.
+          fields:
+            - { name: ncen, description: "Interrupt on a no-change conflict on output n.", bit_offset: 0, bit_size: 1, array: { len: 10, stride: 1 } }
+        fieldset/sct::regs::Conflag:
+          description: Conflict flags.
+          fields:
+            - { name: ncflag, description: "A no-change conflict occurred on output n (res.ores(n) = NoChange). Write 1 to clear.", bit_offset: 0, bit_size: 1, array: { len: 10, stride: 1 } }
+            - { name: buserrl, description: "The last bus error was a write to the L (or unified) count, state or match, or to output, while not halted. A word write to an L/H register pair can half succeed.", bit_offset: 30, bit_size: 1 }
+            - { name: buserrh, description: "The last bus error was a write to the H count, state or match, or to output, while not halted.", bit_offset: 31, bit_size: 1 }
+        fieldset/sct::regs::Match:
+          description: Match value.
+          fields:
+            - { name: match_l, description: "Match value for the L counter, or bits 15:0 for the unified counter.", bit_offset: 0, bit_size: 16 }
+            - { name: match_h, description: "Match value for the H counter, or bits 31:16 for the unified counter.", bit_offset: 16, bit_size: 16 }
+        fieldset/sct::regs::Cap:
+          description: Capture value.
+          fields:
+            - { name: cap_l, description: "Captured L counter, or bits 15:0 of the unified counter.", bit_offset: 0, bit_size: 16 }
+            - { name: cap_h, description: "Captured H counter, or bits 31:16 of the unified counter.", bit_offset: 16, bit_size: 16 }
+        fieldset/sct::regs::Matchrel:
+          description: Match reload value.
+          fields:
+            - { name: reload_l, description: "Reload value for match_l (or bits 15:0 for the unified counter).", bit_offset: 0, bit_size: 16 }
+            - { name: reload_h, description: "Reload value for match_h (or bits 31:16 for the unified counter).", bit_offset: 16, bit_size: 16 }
+        fieldset/sct::regs::Capctrl:
+          description: Capture control.
+          fields:
+            - { name: capcon_l, description: "Event n loads cap_l (or the unified cap).", bit_offset: 0, bit_size: 1, array: { len: 10, stride: 1 } }
+            - { name: capcon_h, description: "Event n loads cap_h.", bit_offset: 16, bit_size: 1, array: { len: 10, stride: 1 } }
+        fieldset/sct::regs::EvState:
+          description: Event state mask.
+          fields:
+            - { name: statemsk, description: "The event is enabled in state m (of the counter selected by ctrl.hevent).", bit_offset: 0, bit_size: 1, array: { len: 10, stride: 1 } }
+        fieldset/sct::regs::EvCtrl:
+          description: Event control.
+          fields:
+            - { name: matchsel, description: "Match register (0..=9) of this event, if combmode uses a match. Matches only while the selected counter runs.", bit_offset: 0, bit_size: 4 }
+            - { name: hevent, description: "Counter (state and match half) of this event. L when unified.", bit_offset: 4, bit_size: 1, enum: sct::vals::Hevent }
+            - { name: outsel, description: "Whether iosel selects an input or an output.", bit_offset: 5, bit_size: 1, enum: sct::vals::Outsel }
+            - { name: iosel, description: "Input or output number of this event, if combmode uses I/O. Don't select an input with clkmode SampledSystem or Input (the clock input is part of every event).", bit_offset: 6, bit_size: 4 }
+            - { name: iocond, description: "I/O condition. Edges on outputs are seen one SCT clock late; input pulses must last one SCT clock.", bit_offset: 10, bit_size: 2, enum: sct::vals::Iocond }
+            - { name: combmode, description: How the match and the I/O condition combine., bit_offset: 12, bit_size: 2, enum: sct::vals::Combmode }
+            - { name: stateld, description: "How statev changes the state, when this is the highest-numbered event of its counter in this clock.", bit_offset: 14, bit_size: 1, enum: sct::vals::Stateld }
+            - { name: statev, description: "Value added to or loaded into the state. Add with 0: no change.", bit_offset: 15, bit_size: 5 }
+            - { name: matchmem, description: "The match is active while the counter is >= the match value (counting up) or <= (counting down), not only when equal.", bit_offset: 20, bit_size: 1 }
+            - { name: direction, description: "Count direction qualifier (only with bidir UpDown).", bit_offset: 21, bit_size: 2, enum: sct::vals::Direction }
+        enum/sct::vals::Hevent:
+          description: Counter of an event.
+          bit_size: 1
+          variants:
+            - { name: LCounter, value: 0, description: "L (or unified) counter: its state and the L match register." }
+            - { name: HCounter, value: 1, description: "H counter: its state and the H match register. Not with unify." }
+        enum/sct::vals::Outsel:
+          description: I/O selection.
+          bit_size: 1
+          variants:
+            - { name: Input, value: 0, description: "iosel is an input." }
+            - { name: Output, value: 1, description: "iosel is an output." }
+        enum/sct::vals::Iocond:
+          description: I/O condition.
+          bit_size: 2
+          variants:
+            - { name: Low, value: 0, description: Low level. }
+            - { name: Rise, value: 1, description: Rising edge. }
+            - { name: Fall, value: 2, description: Falling edge. }
+            - { name: High, value: 3, description: High level. }
+        enum/sct::vals::Combmode:
+          description: Event condition.
+          bit_size: 2
+          variants:
+            - { name: Or, value: 0, description: The match or the I/O condition. }
+            - { name: Match, value: 1, description: The match only. }
+            - { name: Io, value: 2, description: The I/O condition only. }
+            - { name: And, value: 3, description: The match and the I/O condition in the same clock. }
+        enum/sct::vals::Stateld:
+          description: State change.
+          bit_size: 1
+          variants:
+            - { name: Add, value: 0, description: "Add statev to the state (carry ignored)." }
+            - { name: Load, value: 1, description: Load statev into the state. }
+        enum/sct::vals::Direction:
+          description: Count direction qualifier. 3 is reserved.
+          bit_size: 2
+          variants:
+            - { name: Independent, value: 0, description: Any direction. }
+            - { name: Up, value: 1, description: Only while counting up. }
+            - { name: Down, value: 2, description: Only while counting down. }
+        fieldset/sct::regs::OutSet:
+          description: Output set events.
+          fields:
+            - { name: set, description: Event n sets the output., bit_offset: 0, bit_size: 1, array: { len: 10, stride: 1 } }
+        fieldset/sct::regs::OutClr:
+          description: Output clear events.
+          fields:
+            - { name: clr, description: Event n clears the output., bit_offset: 0, bit_size: 1, array: { len: 10, stride: 1 } }
+  - !DeleteFieldsets { from: "sct::regs::(Cap|Match|Matchrel|Capctrl)[0-9]|sct::regs::Dmareq[01]" }
+  - !DeleteEnums { from: "sct::vals::(BidirL|BidirH|O[0-9]+res|Setclr[0-9]+)" }
+  # ===========================================================================
   # PINT (UM10912 chapter 12), GINT (chapter 14), INPUTMUX (chapter 11)
   # ===========================================================================
   # PINT: every pin interrupt register has one bit per interrupt n = 0..7 (the pin chosen by inputmux.pintsel(n)):

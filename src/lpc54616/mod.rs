@@ -177,7 +177,7 @@ pub const DMA0: dma::Dma = unsafe { dma::Dma::from_ptr(0x4008_2000usize as _) };
 #[doc = "LPC5411x USB 2.0 Device Controller"]
 pub const USB0: usb0::Usb0 = unsafe { usb0::Usb0::from_ptr(0x4008_4000usize as _) };
 #[doc = "SCTimer/PWM (SCT)"]
-pub const SCT0: sct0::Sct0 = unsafe { sct0::Sct0::from_ptr(0x4008_5000usize as _) };
+pub const SCT0: sct::Sct = unsafe { sct::Sct::from_ptr(0x4008_5000usize as _) };
 #[doc = "LPC5411x Flexcomm serial communication"]
 pub const FLEXCOMM0: flexcomm::Flexcomm =
     unsafe { flexcomm::Flexcomm::from_ptr(0x4008_6000usize as _) };
@@ -325,7 +325,7 @@ pub mod otpc;
 pub mod pint;
 pub mod rit;
 pub mod rtc;
-pub mod sct0;
+pub mod sct;
 pub mod sdif;
 pub mod smartcard;
 pub mod spi;
