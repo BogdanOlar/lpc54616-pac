@@ -36,68 +36,6 @@ impl From<Dcpole> for u8 {
 #[repr(u8)]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum Dmaen {
-    #[doc = "DMA requests are not enabled."]
-    Disabled = 0x0,
-    #[doc = "DMA requests based on FIFO level are enabled."]
-    Enabled = 0x01,
-}
-impl Dmaen {
-    #[inline(always)]
-    pub const fn from_bits(val: u8) -> Dmaen {
-        unsafe { core::mem::transmute(val & 0x01) }
-    }
-    #[inline(always)]
-    pub const fn to_bits(self) -> u8 {
-        unsafe { core::mem::transmute(self) }
-    }
-}
-impl From<u8> for Dmaen {
-    #[inline(always)]
-    fn from(val: u8) -> Dmaen {
-        Dmaen::from_bits(val)
-    }
-}
-impl From<Dmaen> for u8 {
-    #[inline(always)]
-    fn from(val: Dmaen) -> u8 {
-        Dmaen::to_bits(val)
-    }
-}
-#[repr(u8)]
-#[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
-#[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum Enable {
-    #[doc = "FIFO is not enabled. Enabling a DMIC channel with the FIFO disabled could be useful while data is being streamed to the I2S, or in order to avoid a filter settling delay when a channel is re-enabled after a period when the data was not needed."]
-    Disabled = 0x0,
-    #[doc = "FIFO is enabled. The FIFO must be enabled in order for the CPU or DMA to read data from the DMIC via the FIFODATA register."]
-    Enabled = 0x01,
-}
-impl Enable {
-    #[inline(always)]
-    pub const fn from_bits(val: u8) -> Enable {
-        unsafe { core::mem::transmute(val & 0x01) }
-    }
-    #[inline(always)]
-    pub const fn to_bits(self) -> u8 {
-        unsafe { core::mem::transmute(self) }
-    }
-}
-impl From<u8> for Enable {
-    #[inline(always)]
-    fn from(val: u8) -> Enable {
-        Enable::from_bits(val)
-    }
-}
-impl From<Enable> for u8 {
-    #[inline(always)]
-    fn from(val: Enable) -> u8 {
-        Enable::to_bits(val)
-    }
-}
-#[repr(u8)]
-#[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
-#[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub enum Hpfs {
     #[doc = "First filter by-pass."]
     Bypass = 0x0,
@@ -127,37 +65,6 @@ impl From<Hpfs> for u8 {
     #[inline(always)]
     fn from(val: Hpfs) -> u8 {
         Hpfs::to_bits(val)
-    }
-}
-#[repr(u8)]
-#[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
-#[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum Inten {
-    #[doc = "FIFO level interrupts are not enabled."]
-    Disabled = 0x0,
-    #[doc = "FIFO level interrupts are enabled."]
-    Enabled = 0x01,
-}
-impl Inten {
-    #[inline(always)]
-    pub const fn from_bits(val: u8) -> Inten {
-        unsafe { core::mem::transmute(val & 0x01) }
-    }
-    #[inline(always)]
-    pub const fn to_bits(self) -> u8 {
-        unsafe { core::mem::transmute(self) }
-    }
-}
-impl From<u8> for Inten {
-    #[inline(always)]
-    fn from(val: u8) -> Inten {
-        Inten::from_bits(val)
-    }
-}
-impl From<Inten> for u8 {
-    #[inline(always)]
-    fn from(val: Inten) -> u8 {
-        Inten::to_bits(val)
     }
 }
 #[repr(u8)]
@@ -194,37 +101,6 @@ impl From<PhyFall> for u8 {
 #[repr(u8)]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum PhyHalf {
-    #[doc = "Standard half rate sampling. The clock to the DMIC is sent at the same rate as the decimator is providing."]
-    Standard = 0x0,
-    #[doc = "Use half rate sampling. The clock to the DMIC is sent at half the rate as the decimator is providing."]
-    HalfRate = 0x01,
-}
-impl PhyHalf {
-    #[inline(always)]
-    pub const fn from_bits(val: u8) -> PhyHalf {
-        unsafe { core::mem::transmute(val & 0x01) }
-    }
-    #[inline(always)]
-    pub const fn to_bits(self) -> u8 {
-        unsafe { core::mem::transmute(self) }
-    }
-}
-impl From<u8> for PhyHalf {
-    #[inline(always)]
-    fn from(val: u8) -> PhyHalf {
-        PhyHalf::from_bits(val)
-    }
-}
-impl From<PhyHalf> for u8 {
-    #[inline(always)]
-    fn from(val: PhyHalf) -> u8 {
-        PhyHalf::to_bits(val)
-    }
-}
-#[repr(u8)]
-#[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
-#[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub enum Resetn {
     #[doc = "Reset the FIFO."]
     Reset = 0x0,
@@ -251,37 +127,6 @@ impl From<Resetn> for u8 {
     #[inline(always)]
     fn from(val: Resetn) -> u8 {
         Resetn::to_bits(val)
-    }
-}
-#[repr(u8)]
-#[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
-#[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum Saturateat16bit {
-    #[doc = "Results roll over if out range and do not saturate."]
-    DoNotSaturate = 0x0,
-    #[doc = "If the result overflows, it saturates at 0xFFFF for positive overflow and 0x8000 for negative overflow."]
-    Saturate = 0x01,
-}
-impl Saturateat16bit {
-    #[inline(always)]
-    pub const fn from_bits(val: u8) -> Saturateat16bit {
-        unsafe { core::mem::transmute(val & 0x01) }
-    }
-    #[inline(always)]
-    pub const fn to_bits(self) -> u8 {
-        unsafe { core::mem::transmute(self) }
-    }
-}
-impl From<u8> for Saturateat16bit {
-    #[inline(always)]
-    fn from(val: u8) -> Saturateat16bit {
-        Saturateat16bit::from_bits(val)
-    }
-}
-impl From<Saturateat16bit> for u8 {
-    #[inline(always)]
-    fn from(val: Saturateat16bit) -> u8 {
-        Saturateat16bit::to_bits(val)
     }
 }
 #[repr(u8)]

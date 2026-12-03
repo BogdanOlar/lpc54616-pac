@@ -79,14 +79,14 @@ impl Devcmdstat {
     #[doc = "Forces the NEEDCLK output to always be on:."]
     #[must_use]
     #[inline(always)]
-    pub const fn force_needclk(&self) -> super::vals::ForceNeedclk {
+    pub const fn force_needclk(&self) -> bool {
         let val = (self.0 >> 9usize) & 0x01;
-        super::vals::ForceNeedclk::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Forces the NEEDCLK output to always be on:."]
     #[inline(always)]
-    pub const fn set_force_needclk(&mut self, val: super::vals::ForceNeedclk) {
-        self.0 = (self.0 & !(0x01 << 9usize)) | (((val.to_bits() as u32) & 0x01) << 9usize);
+    pub const fn set_force_needclk(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
     }
     #[doc = "LPM Supported:."]
     #[must_use]
@@ -103,50 +103,50 @@ impl Devcmdstat {
     #[doc = "Interrupt on NAK for interrupt and bulk OUT EP."]
     #[must_use]
     #[inline(always)]
-    pub const fn intonnak_ao(&self) -> super::vals::IntonnakAo {
+    pub const fn intonnak_ao(&self) -> bool {
         let val = (self.0 >> 12usize) & 0x01;
-        super::vals::IntonnakAo::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Interrupt on NAK for interrupt and bulk OUT EP."]
     #[inline(always)]
-    pub const fn set_intonnak_ao(&mut self, val: super::vals::IntonnakAo) {
-        self.0 = (self.0 & !(0x01 << 12usize)) | (((val.to_bits() as u32) & 0x01) << 12usize);
+    pub const fn set_intonnak_ao(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
     }
     #[doc = "Interrupt on NAK for interrupt and bulk IN EP."]
     #[must_use]
     #[inline(always)]
-    pub const fn intonnak_ai(&self) -> super::vals::IntonnakAi {
+    pub const fn intonnak_ai(&self) -> bool {
         let val = (self.0 >> 13usize) & 0x01;
-        super::vals::IntonnakAi::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Interrupt on NAK for interrupt and bulk IN EP."]
     #[inline(always)]
-    pub const fn set_intonnak_ai(&mut self, val: super::vals::IntonnakAi) {
-        self.0 = (self.0 & !(0x01 << 13usize)) | (((val.to_bits() as u32) & 0x01) << 13usize);
+    pub const fn set_intonnak_ai(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
     }
     #[doc = "Interrupt on NAK for control OUT EP."]
     #[must_use]
     #[inline(always)]
-    pub const fn intonnak_co(&self) -> super::vals::IntonnakCo {
+    pub const fn intonnak_co(&self) -> bool {
         let val = (self.0 >> 14usize) & 0x01;
-        super::vals::IntonnakCo::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Interrupt on NAK for control OUT EP."]
     #[inline(always)]
-    pub const fn set_intonnak_co(&mut self, val: super::vals::IntonnakCo) {
-        self.0 = (self.0 & !(0x01 << 14usize)) | (((val.to_bits() as u32) & 0x01) << 14usize);
+    pub const fn set_intonnak_co(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
     }
     #[doc = "Interrupt on NAK for control IN EP."]
     #[must_use]
     #[inline(always)]
-    pub const fn intonnak_ci(&self) -> super::vals::IntonnakCi {
+    pub const fn intonnak_ci(&self) -> bool {
         let val = (self.0 >> 15usize) & 0x01;
-        super::vals::IntonnakCi::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Interrupt on NAK for control IN EP."]
     #[inline(always)]
-    pub const fn set_intonnak_ci(&mut self, val: super::vals::IntonnakCi) {
-        self.0 = (self.0 & !(0x01 << 15usize)) | (((val.to_bits() as u32) & 0x01) << 15usize);
+    pub const fn set_intonnak_ci(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
     }
     #[doc = "Device status - connect. The connect bit must be set by SW to indicate that the device must signal a connect. The pull-up resistor on USB_DP will be enabled when this bit is set and the VBUSDEBOUNCED bit is one."]
     #[must_use]
@@ -277,7 +277,7 @@ impl core::fmt::Debug for Devcmdstat {
 #[cfg(feature = "defmt")]
 impl defmt::Format for Devcmdstat {
     fn format(&self, f: defmt::Formatter) {
-        defmt :: write ! (f , "Devcmdstat {{ dev_addr: {=u8:?}, dev_en: {=bool:?}, setup: {=bool:?}, force_needclk: {:?}, lpm_sup: {:?}, intonnak_ao: {:?}, intonnak_ai: {:?}, intonnak_co: {:?}, intonnak_ci: {:?}, dcon: {=bool:?}, dsus: {=bool:?}, lpm_sus: {=bool:?}, lpm_rewp: {=bool:?}, dcon_c: {=bool:?}, dsus_c: {=bool:?}, dres_c: {=bool:?}, vbusdebounced: {=bool:?} }}" , self . dev_addr () , self . dev_en () , self . setup () , self . force_needclk () , self . lpm_sup () , self . intonnak_ao () , self . intonnak_ai () , self . intonnak_co () , self . intonnak_ci () , self . dcon () , self . dsus () , self . lpm_sus () , self . lpm_rewp () , self . dcon_c () , self . dsus_c () , self . dres_c () , self . vbusdebounced ())
+        defmt :: write ! (f , "Devcmdstat {{ dev_addr: {=u8:?}, dev_en: {=bool:?}, setup: {=bool:?}, force_needclk: {=bool:?}, lpm_sup: {:?}, intonnak_ao: {=bool:?}, intonnak_ai: {=bool:?}, intonnak_co: {=bool:?}, intonnak_ci: {=bool:?}, dcon: {=bool:?}, dsus: {=bool:?}, lpm_sus: {=bool:?}, lpm_rewp: {=bool:?}, dcon_c: {=bool:?}, dsus_c: {=bool:?}, dres_c: {=bool:?}, vbusdebounced: {=bool:?} }}" , self . dev_addr () , self . dev_en () , self . setup () , self . force_needclk () , self . lpm_sup () , self . intonnak_ao () , self . intonnak_ai () , self . intonnak_co () , self . intonnak_ci () , self . dcon () , self . dsus () , self . lpm_sus () , self . lpm_rewp () , self . dcon_c () , self . dsus_c () , self . dres_c () , self . vbusdebounced ())
     }
 }
 #[doc = "USB Endpoint Buffer Configuration register."]

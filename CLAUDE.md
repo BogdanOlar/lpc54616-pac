@@ -141,8 +141,7 @@ ETM, which `cortex-m` provides); `DeleteFieldsets useless`; and `CleanDescriptio
    - FROCTRL `trim`/`wrtrim`: "reserved" since UM10912 Rev 1.1 (2.4 is the latest), but the board has a factory
      trim there, so they stay, documented, and `froctrl` warns against `write()`. `Syspllclksel::WatchdogOscillator`
      removed (dropped in UM Rev 1.1). Erratum PLL.1 (P = 4) is for the HAL.
-   - Open: bool-like enums
-     (`Enabled`/`Disabled`, sysrststat `Por`…) wait for the generic pass (7).
+   - Bool-like enums (`Enabled`/`Disabled`, sysrststat `Por`…) became bools in the generic pass (7).
 3. **IOCON:** done: `iocon.pin(n)`, flat with n = port*32 + pin (user's choice over `port(p).pin(n)`: the HAL's AnyPin keeps a u8 index) with one superset
    fieldset `Pio` for pin types D/A/I (user's rule: all D fields, then A fields that don't overlap (none), then I fields that don't overlap (only `i2cslew`); I2CDRIVE/I2CFILTEROFF are WARNINGs on `slew`/`od`) and enums `Func`,
    `Mode`, `Digimode`, `Slew`; other one-bit fields are bools. Removed 192 fieldsets and 1334 enums. The SVD has
@@ -179,8 +178,13 @@ ETM, which `cortex-m` provides); `DeleteFieldsets useless`; and `CleanDescriptio
    `wstate`. EEPROM controller registers weren't read on the board (CLAUDE.md rule).
 6. Everything else (ENET, EMC, SDIF, SCT0, DMIC, SPIFI, SMARTCARD, USB0/USBFSH/USBHSH, ADC): generic duplicate
    merging (`FindDuplicateEnums` / `FindDuplicateFieldsets` help find candidates), then field arrays where obvious.
-7. Generic passes: enums with only `Enable`/`Disable` (or similar) variants → bool fields (`DeleteEnums` with a
-   variant filter, as the efm32 PACs did). Rename SVD typos. Fix the "LPC5411x …" block descriptions (87 blocks, copied from the LPC5411x SVD).
+7. Generic passes:
+   - ~~Flag-like one-bit enums → bools~~ (done: 63 `!DeleteEnumsWithVariants` patterns, one per variant pair, before
+     `!Sort`; 323 → 171 enums). Kept: pairs where both values are choices (Low/High, Master/Slave, edges, …) and
+     those whose field description doesn't say what `true` means (Reset/Normal, Up/UpDown, …): revisit per peripheral.
+   - Open: the "LPC5411x …"/"LPC5460x …" prefixes (25 block and 77 peripheral descriptions, from older SVDs). No
+     chiptool transform edits descriptions.
+   - Open: rename SVD typos.
 
 ## footguns.md
 

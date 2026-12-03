@@ -6,14 +6,14 @@ impl Ctrl {
     #[doc = "Group interrupt status. This bit is cleared by writing a one to it. Writing zero has no effect."]
     #[must_use]
     #[inline(always)]
-    pub const fn int(&self) -> super::vals::Int {
+    pub const fn int(&self) -> bool {
         let val = (self.0 >> 0usize) & 0x01;
-        super::vals::Int::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Group interrupt status. This bit is cleared by writing a one to it. Writing zero has no effect."]
     #[inline(always)]
-    pub const fn set_int(&mut self, val: super::vals::Int) {
-        self.0 = (self.0 & !(0x01 << 0usize)) | (((val.to_bits() as u32) & 0x01) << 0usize);
+    pub const fn set_int(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
     }
     #[doc = "Combine enabled inputs for group interrupt."]
     #[must_use]
@@ -60,7 +60,7 @@ impl defmt::Format for Ctrl {
     fn format(&self, f: defmt::Formatter) {
         defmt::write!(
             f,
-            "Ctrl {{ int: {:?}, comb: {:?}, trig: {:?} }}",
+            "Ctrl {{ int: {=bool:?}, comb: {:?}, trig: {:?} }}",
             self.int(),
             self.comb(),
             self.trig()

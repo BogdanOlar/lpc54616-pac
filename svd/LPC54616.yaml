@@ -1411,6 +1411,75 @@ transforms:
           byte_offset: 0x28
           fieldset: usbhsd::regs::Intsetstat
         - { name: eptoggle, description: Endpoint data toggle., byte_offset: 0x34, access: Read, fieldset: usbhsd::regs::Eptoggle }
+  # ===========================================================================
+  # Generic: flag-like one-bit enums become bools (value 0 = "not X", 1 = "X", incl. inverted names like
+  # sadisable/Enabled-Disabled where the field name already says what true means). Enums whose two values are both
+  # real choices stay (Low/High, Master/Slave, edges, Or/And, Input/Output, Analog/Digital, ...), and so do those
+  # whose field description does not say what true means (Reset/Normal, Up/UpDown, DualCounter/UnifiedCounter, ...).
+  # ===========================================================================
+  - !DeleteEnumsWithVariants { variants: { 0: Disabled, 1: Enabled } }
+  - !DeleteEnumsWithVariants { variants: { 0: Disable, 1: Enable } }
+  - !DeleteEnumsWithVariants { variants: { 0: Enabled, 1: Disabled } }
+  - !DeleteEnumsWithVariants { variants: { 0: Enable, 1: Disable } }
+  - !DeleteEnumsWithVariants { variants: { 0: NotPending, 1: Pending } }
+  - !DeleteEnumsWithVariants { variants: { 0: NoEffect, 1: Set } }
+  - !DeleteEnumsWithVariants { variants: { 0: NoEffect, 1: Continue } }
+  - !DeleteEnumsWithVariants { variants: { 0: NoError, 1: Error } }
+  - !DeleteEnumsWithVariants { variants: { 0: DoNotPop, 1: Pop } }
+  - !DeleteEnumsWithVariants { variants: { 0: NotValid, 1: Valid } }
+  - !DeleteEnumsWithVariants { variants: { 0: NotCleared, 1: Cleared } }
+  - !DeleteEnumsWithVariants { variants: { 0: NotSet, 1: Set } }
+  - !DeleteEnumsWithVariants { variants: { 0: NotTriggered, 1: Triggered } }
+  - !DeleteEnumsWithVariants { variants: { 0: NoEffect, 1: ValidPending } }
+  - !DeleteEnumsWithVariants { variants: { 0: DoNotSaturate, 1: Saturate } }
+  - !DeleteEnumsWithVariants { variants: { 0: NoRequest, 1: RequestActive } }
+  - !DeleteEnumsWithVariants { variants: { 0: Inactive, 1: Active } }
+  - !DeleteEnumsWithVariants { variants: { 0: NotIdle, 1: Idle } }
+  - !DeleteEnumsWithVariants { variants: { 0: NoOverrun, 1: Overrun } }
+  - !DeleteEnumsWithVariants { variants: { 0: NoData, 1: DataWaiting } }
+  - !DeleteEnumsWithVariants { variants: { 0: NotDetected, 1: Detected } }
+  - !DeleteEnumsWithVariants { variants: { 0: NoStartDetected, 1: StartDetected } }
+  - !DeleteEnumsWithVariants { variants: { 0: NoLoss, 1: ArbitrationLoss } }
+  - !DeleteEnumsWithVariants { variants: { 0: NoEffect, 1: Start } }
+  - !DeleteEnumsWithVariants { variants: { 0: NoEffect, 1: Stop } }
+  - !DeleteEnumsWithVariants { variants: { 0: NoTimeout, 1: Timeout } }
+  - !DeleteEnumsWithVariants { variants: { 0: NoTimeout, 1: EvenTimeout } }
+  - !DeleteEnumsWithVariants { variants: { 0: NotDeselected, 1: Deselected } }
+  - !DeleteEnumsWithVariants { variants: { 0: NoEffect, 1: Nack } }
+  - !DeleteEnumsWithVariants { variants: { 0: NotSelected, 1: Selected } }
+  - !DeleteEnumsWithVariants { variants: { 0: NotPaused, 1: Paused } }
+  - !DeleteEnumsWithVariants { variants: { 0: NotInverted, 1: Inverted } }
+  - !DeleteEnumsWithVariants { variants: { 0: NoMatch, 1: Match } }
+  - !DeleteEnumsWithVariants { variants: { 0: NotInReset, 1: InReset } }
+  - !DeleteEnumsWithVariants { variants: { 0: NotEof, 1: Eof } }
+  - !DeleteEnumsWithVariants { variants: { 0: NotDeasserted, 1: Deasserted } }
+  - !DeleteEnumsWithVariants { variants: { 0: NoPrefetch, 1: Prefetch } }
+  - !DeleteEnumsWithVariants { variants: { 0: NoBodResetDetected, 1: BodResetDetected } }
+  - !DeleteEnumsWithVariants { variants: { 0: NoResetDetected, 1: ResetDetected } }
+  - !DeleteEnumsWithVariants { variants: { 0: NoPorDetected, 1: PorDetected } }
+  - !DeleteEnumsWithVariants { variants: { 0: NoSystemResetDetected, 1: SystemResetDetected } }
+  - !DeleteEnumsWithVariants { variants: { 0: NoWdtResetDetected, 1: WdtResetDetected } }
+  - !DeleteEnumsWithVariants { variants: { 0: PrefetchCompleted, 1: PrefetchAbort } }
+  - !DeleteEnumsWithVariants { variants: { 0: NoEffect, 1: Endpoint } }
+  - !DeleteEnumsWithVariants { variants: { 0: Idle, 1: Busy } }
+  - !DeleteEnumsWithVariants { variants: { 0: Normal, 1: Pause } }
+  - !DeleteEnumsWithVariants { variants: { 0: Normal, 1: AutomaticAck } }
+  - !DeleteEnumsWithVariants { variants: { 0: Normal, 1: Automatic } }
+  - !DeleteEnumsWithVariants { variants: { 0: Normal, 1: AlwaysOn } }
+  - !DeleteEnumsWithVariants { variants: { 0: PowerUp, 1: PoweredDown } }
+  - !DeleteEnumsWithVariants { variants: { 0: Stretching, 1: NotStretching } }
+  - !DeleteEnumsWithVariants { variants: { 0: Acknowledged, 1: NotAcknowledged } }
+  - !DeleteEnumsWithVariants { variants: { 0: Calibrate, 1: BypassCalibration } }
+  - !DeleteEnumsWithVariants { variants: { 0: EnableTriggerSynch, 1: BypassTriggerSynch } }
+  - !DeleteEnumsWithVariants { variants: { 0: Read, 1: Ignore } }
+  - !DeleteEnumsWithVariants { variants: { 0: Standard, 1: Reverse } }
+  - !DeleteEnumsWithVariants { variants: { 0: Normal, 1: DmicSubsystem } }
+  - !DeleteEnumsWithVariants { variants: { 0: DualChannel, 1: SingleChannel } }
+  - !DeleteEnumsWithVariants { variants: { 0: Standard, 1: HalfRate } }
+  - !DeleteEnumsWithVariants { variants: { 0: Single, 1: Burst } }
+  - !DeleteEnumsWithVariants { variants: { 0: Quad, 1: Dual } }
+  - !DeleteEnumsWithVariants { variants: { 0: "False", 1: "True" } }
+  - !DeleteEnumsWithVariants { variants: { 0: InProgress, 1: Pending } }
   - !Sort
 
   - !DeleteFieldsets

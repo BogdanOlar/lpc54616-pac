@@ -109,37 +109,6 @@ impl From<Dout> for u8 {
 #[repr(u8)]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum Dual {
-    #[doc = "Quad protocol. This protocol uses IO3:0."]
-    Quad = 0x0,
-    #[doc = "Dual protocol. This protocol uses IO1:0."]
-    Dual = 0x01,
-}
-impl Dual {
-    #[inline(always)]
-    pub const fn from_bits(val: u8) -> Dual {
-        unsafe { core::mem::transmute(val & 0x01) }
-    }
-    #[inline(always)]
-    pub const fn to_bits(self) -> u8 {
-        unsafe { core::mem::transmute(self) }
-    }
-}
-impl From<u8> for Dual {
-    #[inline(always)]
-    fn from(val: u8) -> Dual {
-        Dual::from_bits(val)
-    }
-}
-impl From<Dual> for u8 {
-    #[inline(always)]
-    fn from(val: Dual) -> u8 {
-        Dual::to_bits(val)
-    }
-}
-#[repr(u8)]
-#[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
-#[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub enum Fbclk {
     #[doc = "Internal clock. The SPIFI samples read data using an internal clock."]
     InternalClock = 0x0,
@@ -274,37 +243,6 @@ impl From<Mode3> for u8 {
     #[inline(always)]
     fn from(val: Mode3) -> u8 {
         Mode3::to_bits(val)
-    }
-}
-#[repr(u8)]
-#[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
-#[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum PrftchDis {
-    #[doc = "Enable. Cache prefetching enabled."]
-    Enable = 0x0,
-    #[doc = "Disable. Disables prefetching of cache lines."]
-    Disable = 0x01,
-}
-impl PrftchDis {
-    #[inline(always)]
-    pub const fn from_bits(val: u8) -> PrftchDis {
-        unsafe { core::mem::transmute(val & 0x01) }
-    }
-    #[inline(always)]
-    pub const fn to_bits(self) -> u8 {
-        unsafe { core::mem::transmute(self) }
-    }
-}
-impl From<u8> for PrftchDis {
-    #[inline(always)]
-    fn from(val: u8) -> PrftchDis {
-        PrftchDis::from_bits(val)
-    }
-}
-impl From<PrftchDis> for u8 {
-    #[inline(always)]
-    fn from(val: PrftchDis) -> u8 {
-        PrftchDis::to_bits(val)
     }
 }
 #[repr(u8)]

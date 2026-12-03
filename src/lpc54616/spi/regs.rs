@@ -6,14 +6,14 @@ impl Cfg {
     #[doc = "SPI enable."]
     #[must_use]
     #[inline(always)]
-    pub const fn enable(&self) -> super::vals::Enable {
+    pub const fn enable(&self) -> bool {
         let val = (self.0 >> 0usize) & 0x01;
-        super::vals::Enable::from_bits(val as u8)
+        val != 0
     }
     #[doc = "SPI enable."]
     #[inline(always)]
-    pub const fn set_enable(&mut self, val: super::vals::Enable) {
-        self.0 = (self.0 & !(0x01 << 0usize)) | (((val.to_bits() as u32) & 0x01) << 0usize);
+    pub const fn set_enable(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
     }
     #[doc = "Master mode select."]
     #[must_use]
@@ -30,14 +30,14 @@ impl Cfg {
     #[doc = "LSB First mode enable."]
     #[must_use]
     #[inline(always)]
-    pub const fn lsbf(&self) -> super::vals::Lsbf {
+    pub const fn lsbf(&self) -> bool {
         let val = (self.0 >> 3usize) & 0x01;
-        super::vals::Lsbf::from_bits(val as u8)
+        val != 0
     }
     #[doc = "LSB First mode enable."]
     #[inline(always)]
-    pub const fn set_lsbf(&mut self, val: super::vals::Lsbf) {
-        self.0 = (self.0 & !(0x01 << 3usize)) | (((val.to_bits() as u32) & 0x01) << 3usize);
+    pub const fn set_lsbf(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
     }
     #[doc = "Clock Phase select."]
     #[must_use]
@@ -66,14 +66,14 @@ impl Cfg {
     #[doc = "Loopback mode enable. Loopback mode applies only to Master mode, and connects transmit and receive data connected together to allow simple software testing."]
     #[must_use]
     #[inline(always)]
-    pub const fn loop_(&self) -> super::vals::Loop {
+    pub const fn loop_(&self) -> bool {
         let val = (self.0 >> 7usize) & 0x01;
-        super::vals::Loop::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Loopback mode enable. Loopback mode applies only to Master mode, and connects transmit and receive data connected together to allow simple software testing."]
     #[inline(always)]
-    pub const fn set_loop_(&mut self, val: super::vals::Loop) {
-        self.0 = (self.0 & !(0x01 << 7usize)) | (((val.to_bits() as u32) & 0x01) << 7usize);
+    pub const fn set_loop_(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
     }
     #[doc = "SSEL0 Polarity select."]
     #[must_use]
@@ -149,7 +149,7 @@ impl core::fmt::Debug for Cfg {
 #[cfg(feature = "defmt")]
 impl defmt::Format for Cfg {
     fn format(&self, f: defmt::Formatter) {
-        defmt :: write ! (f , "Cfg {{ enable: {:?}, master: {:?}, lsbf: {:?}, cpha: {:?}, cpol: {:?}, loop_: {:?}, spol0: {:?}, spol1: {:?}, spol2: {:?}, spol3: {:?} }}" , self . enable () , self . master () , self . lsbf () , self . cpha () , self . cpol () , self . loop_ () , self . spol0 () , self . spol1 () , self . spol2 () , self . spol3 ())
+        defmt :: write ! (f , "Cfg {{ enable: {=bool:?}, master: {:?}, lsbf: {=bool:?}, cpha: {:?}, cpol: {:?}, loop_: {=bool:?}, spol0: {:?}, spol1: {:?}, spol2: {:?}, spol3: {:?} }}" , self . enable () , self . master () , self . lsbf () , self . cpha () , self . cpol () , self . loop_ () , self . spol0 () , self . spol1 () , self . spol2 () , self . spol3 ())
     }
 }
 #[doc = "SPI clock Divider."]
@@ -273,26 +273,26 @@ impl Fifocfg {
     #[doc = "Enable the transmit FIFO."]
     #[must_use]
     #[inline(always)]
-    pub const fn enabletx(&self) -> super::vals::Enabletx {
+    pub const fn enabletx(&self) -> bool {
         let val = (self.0 >> 0usize) & 0x01;
-        super::vals::Enabletx::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Enable the transmit FIFO."]
     #[inline(always)]
-    pub const fn set_enabletx(&mut self, val: super::vals::Enabletx) {
-        self.0 = (self.0 & !(0x01 << 0usize)) | (((val.to_bits() as u32) & 0x01) << 0usize);
+    pub const fn set_enabletx(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
     }
     #[doc = "Enable the receive FIFO."]
     #[must_use]
     #[inline(always)]
-    pub const fn enablerx(&self) -> super::vals::Enablerx {
+    pub const fn enablerx(&self) -> bool {
         let val = (self.0 >> 1usize) & 0x01;
-        super::vals::Enablerx::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Enable the receive FIFO."]
     #[inline(always)]
-    pub const fn set_enablerx(&mut self, val: super::vals::Enablerx) {
-        self.0 = (self.0 & !(0x01 << 1usize)) | (((val.to_bits() as u32) & 0x01) << 1usize);
+    pub const fn set_enablerx(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
     }
     #[doc = "FIFO size configuration. This is a read-only field. 0x0 = FIFO is configured as 16 entries of 8 bits. 0x1, 0x2, 0x3 = not applicable to USART."]
     #[must_use]
@@ -309,50 +309,50 @@ impl Fifocfg {
     #[doc = "DMA configuration for transmit."]
     #[must_use]
     #[inline(always)]
-    pub const fn dmatx(&self) -> super::vals::Dmatx {
+    pub const fn dmatx(&self) -> bool {
         let val = (self.0 >> 12usize) & 0x01;
-        super::vals::Dmatx::from_bits(val as u8)
+        val != 0
     }
     #[doc = "DMA configuration for transmit."]
     #[inline(always)]
-    pub const fn set_dmatx(&mut self, val: super::vals::Dmatx) {
-        self.0 = (self.0 & !(0x01 << 12usize)) | (((val.to_bits() as u32) & 0x01) << 12usize);
+    pub const fn set_dmatx(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
     }
     #[doc = "DMA configuration for receive."]
     #[must_use]
     #[inline(always)]
-    pub const fn dmarx(&self) -> super::vals::Dmarx {
+    pub const fn dmarx(&self) -> bool {
         let val = (self.0 >> 13usize) & 0x01;
-        super::vals::Dmarx::from_bits(val as u8)
+        val != 0
     }
     #[doc = "DMA configuration for receive."]
     #[inline(always)]
-    pub const fn set_dmarx(&mut self, val: super::vals::Dmarx) {
-        self.0 = (self.0 & !(0x01 << 13usize)) | (((val.to_bits() as u32) & 0x01) << 13usize);
+    pub const fn set_dmarx(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
     }
     #[doc = "Wake-up for transmit FIFO level. This allows the device to be woken from reduced power modes (up to power-down, as long as the peripheral function works in that power mode) without enabling the TXLVL interrupt. Only DMA wakes up, processes data, and goes back to sleep. The CPU will remain stopped until woken by another cause, such as DMA completion. See Hardware Wake-up control register."]
     #[must_use]
     #[inline(always)]
-    pub const fn waketx(&self) -> super::vals::Waketx {
+    pub const fn waketx(&self) -> bool {
         let val = (self.0 >> 14usize) & 0x01;
-        super::vals::Waketx::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Wake-up for transmit FIFO level. This allows the device to be woken from reduced power modes (up to power-down, as long as the peripheral function works in that power mode) without enabling the TXLVL interrupt. Only DMA wakes up, processes data, and goes back to sleep. The CPU will remain stopped until woken by another cause, such as DMA completion. See Hardware Wake-up control register."]
     #[inline(always)]
-    pub const fn set_waketx(&mut self, val: super::vals::Waketx) {
-        self.0 = (self.0 & !(0x01 << 14usize)) | (((val.to_bits() as u32) & 0x01) << 14usize);
+    pub const fn set_waketx(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
     }
     #[doc = "Wake-up for receive FIFO level. This allows the device to be woken from reduced power modes (up to power-down, as long as the peripheral function works in that power mode) without enabling the TXLVL interrupt. Only DMA wakes up, processes data, and goes back to sleep. The CPU will remain stopped until woken by another cause, such as DMA completion. See Hardware Wake-up control register."]
     #[must_use]
     #[inline(always)]
-    pub const fn wakerx(&self) -> super::vals::Wakerx {
+    pub const fn wakerx(&self) -> bool {
         let val = (self.0 >> 15usize) & 0x01;
-        super::vals::Wakerx::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Wake-up for receive FIFO level. This allows the device to be woken from reduced power modes (up to power-down, as long as the peripheral function works in that power mode) without enabling the TXLVL interrupt. Only DMA wakes up, processes data, and goes back to sleep. The CPU will remain stopped until woken by another cause, such as DMA completion. See Hardware Wake-up control register."]
     #[inline(always)]
-    pub const fn set_wakerx(&mut self, val: super::vals::Wakerx) {
-        self.0 = (self.0 & !(0x01 << 15usize)) | (((val.to_bits() as u32) & 0x01) << 15usize);
+    pub const fn set_wakerx(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
     }
     #[doc = "Empty command for the transmit FIFO. When a 1 is written to this bit, the TX FIFO is emptied."]
     #[must_use]
@@ -381,14 +381,14 @@ impl Fifocfg {
     #[doc = "Pop FIFO for debug reads."]
     #[must_use]
     #[inline(always)]
-    pub const fn popdbg(&self) -> super::vals::Popdbg {
+    pub const fn popdbg(&self) -> bool {
         let val = (self.0 >> 18usize) & 0x01;
-        super::vals::Popdbg::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Pop FIFO for debug reads."]
     #[inline(always)]
-    pub const fn set_popdbg(&mut self, val: super::vals::Popdbg) {
-        self.0 = (self.0 & !(0x01 << 18usize)) | (((val.to_bits() as u32) & 0x01) << 18usize);
+    pub const fn set_popdbg(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
     }
 }
 impl Default for Fifocfg {
@@ -416,7 +416,7 @@ impl core::fmt::Debug for Fifocfg {
 #[cfg(feature = "defmt")]
 impl defmt::Format for Fifocfg {
     fn format(&self, f: defmt::Formatter) {
-        defmt :: write ! (f , "Fifocfg {{ enabletx: {:?}, enablerx: {:?}, size: {=u8:?}, dmatx: {:?}, dmarx: {:?}, waketx: {:?}, wakerx: {:?}, emptytx: {=bool:?}, emptyrx: {=bool:?}, popdbg: {:?} }}" , self . enabletx () , self . enablerx () , self . size () , self . dmatx () , self . dmarx () , self . waketx () , self . wakerx () , self . emptytx () , self . emptyrx () , self . popdbg ())
+        defmt :: write ! (f , "Fifocfg {{ enabletx: {=bool:?}, enablerx: {=bool:?}, size: {=u8:?}, dmatx: {=bool:?}, dmarx: {=bool:?}, waketx: {=bool:?}, wakerx: {=bool:?}, emptytx: {=bool:?}, emptyrx: {=bool:?}, popdbg: {=bool:?} }}" , self . enabletx () , self . enablerx () , self . size () , self . dmatx () , self . dmarx () , self . waketx () , self . wakerx () , self . emptytx () , self . emptyrx () , self . popdbg ())
     }
 }
 #[doc = "FIFO interrupt enable clear (disable) and read register."]
@@ -503,50 +503,50 @@ impl Fifointenset {
     #[doc = "Determines whether an interrupt occurs when a transmit error occurs, based on the TXERR flag in the FIFOSTAT register."]
     #[must_use]
     #[inline(always)]
-    pub const fn txerr(&self) -> super::vals::Txerr {
+    pub const fn txerr(&self) -> bool {
         let val = (self.0 >> 0usize) & 0x01;
-        super::vals::Txerr::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Determines whether an interrupt occurs when a transmit error occurs, based on the TXERR flag in the FIFOSTAT register."]
     #[inline(always)]
-    pub const fn set_txerr(&mut self, val: super::vals::Txerr) {
-        self.0 = (self.0 & !(0x01 << 0usize)) | (((val.to_bits() as u32) & 0x01) << 0usize);
+    pub const fn set_txerr(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
     }
     #[doc = "Determines whether an interrupt occurs when a receive error occurs, based on the RXERR flag in the FIFOSTAT register."]
     #[must_use]
     #[inline(always)]
-    pub const fn rxerr(&self) -> super::vals::Rxerr {
+    pub const fn rxerr(&self) -> bool {
         let val = (self.0 >> 1usize) & 0x01;
-        super::vals::Rxerr::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Determines whether an interrupt occurs when a receive error occurs, based on the RXERR flag in the FIFOSTAT register."]
     #[inline(always)]
-    pub const fn set_rxerr(&mut self, val: super::vals::Rxerr) {
-        self.0 = (self.0 & !(0x01 << 1usize)) | (((val.to_bits() as u32) & 0x01) << 1usize);
+    pub const fn set_rxerr(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
     }
     #[doc = "Determines whether an interrupt occurs when a the transmit FIFO reaches the level specified by the TXLVL field in the FIFOTRIG register."]
     #[must_use]
     #[inline(always)]
-    pub const fn txlvl(&self) -> super::vals::Txlvl {
+    pub const fn txlvl(&self) -> bool {
         let val = (self.0 >> 2usize) & 0x01;
-        super::vals::Txlvl::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Determines whether an interrupt occurs when a the transmit FIFO reaches the level specified by the TXLVL field in the FIFOTRIG register."]
     #[inline(always)]
-    pub const fn set_txlvl(&mut self, val: super::vals::Txlvl) {
-        self.0 = (self.0 & !(0x01 << 2usize)) | (((val.to_bits() as u32) & 0x01) << 2usize);
+    pub const fn set_txlvl(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
     }
     #[doc = "Determines whether an interrupt occurs when a the receive FIFO reaches the level specified by the TXLVL field in the FIFOTRIG register."]
     #[must_use]
     #[inline(always)]
-    pub const fn rxlvl(&self) -> super::vals::Rxlvl {
+    pub const fn rxlvl(&self) -> bool {
         let val = (self.0 >> 3usize) & 0x01;
-        super::vals::Rxlvl::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Determines whether an interrupt occurs when a the receive FIFO reaches the level specified by the TXLVL field in the FIFOTRIG register."]
     #[inline(always)]
-    pub const fn set_rxlvl(&mut self, val: super::vals::Rxlvl) {
-        self.0 = (self.0 & !(0x01 << 3usize)) | (((val.to_bits() as u32) & 0x01) << 3usize);
+    pub const fn set_rxlvl(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
     }
 }
 impl Default for Fifointenset {
@@ -568,14 +568,7 @@ impl core::fmt::Debug for Fifointenset {
 #[cfg(feature = "defmt")]
 impl defmt::Format for Fifointenset {
     fn format(&self, f: defmt::Formatter) {
-        defmt::write!(
-            f,
-            "Fifointenset {{ txerr: {:?}, rxerr: {:?}, txlvl: {:?}, rxlvl: {:?} }}",
-            self.txerr(),
-            self.rxerr(),
-            self.txlvl(),
-            self.rxlvl()
-        )
+        defmt :: write ! (f , "Fifointenset {{ txerr: {=bool:?}, rxerr: {=bool:?}, txlvl: {=bool:?}, rxlvl: {=bool:?} }}" , self . txerr () , self . rxerr () , self . txlvl () , self . rxlvl ())
     }
 }
 #[doc = "FIFO interrupt status register."]
@@ -1020,26 +1013,26 @@ impl Fifotrig {
     #[doc = "Transmit FIFO level trigger enable. This trigger will become an interrupt if enabled in FIFOINTENSET, or a DMA trigger if DMATX in FIFOCFG is set."]
     #[must_use]
     #[inline(always)]
-    pub const fn txlvlena(&self) -> super::vals::Txlvlena {
+    pub const fn txlvlena(&self) -> bool {
         let val = (self.0 >> 0usize) & 0x01;
-        super::vals::Txlvlena::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Transmit FIFO level trigger enable. This trigger will become an interrupt if enabled in FIFOINTENSET, or a DMA trigger if DMATX in FIFOCFG is set."]
     #[inline(always)]
-    pub const fn set_txlvlena(&mut self, val: super::vals::Txlvlena) {
-        self.0 = (self.0 & !(0x01 << 0usize)) | (((val.to_bits() as u32) & 0x01) << 0usize);
+    pub const fn set_txlvlena(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
     }
     #[doc = "Receive FIFO level trigger enable. This trigger will become an interrupt if enabled in FIFOINTENSET, or a DMA trigger if DMARX in FIFOCFG is set."]
     #[must_use]
     #[inline(always)]
-    pub const fn rxlvlena(&self) -> super::vals::Rxlvlena {
+    pub const fn rxlvlena(&self) -> bool {
         let val = (self.0 >> 1usize) & 0x01;
-        super::vals::Rxlvlena::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Receive FIFO level trigger enable. This trigger will become an interrupt if enabled in FIFOINTENSET, or a DMA trigger if DMARX in FIFOCFG is set."]
     #[inline(always)]
-    pub const fn set_rxlvlena(&mut self, val: super::vals::Rxlvlena) {
-        self.0 = (self.0 & !(0x01 << 1usize)) | (((val.to_bits() as u32) & 0x01) << 1usize);
+    pub const fn set_rxlvlena(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
     }
     #[doc = "Transmit FIFO level trigger point. This field is used only when TXLVLENA = 1. If enabled to do so, the FIFO level can wake up the device just enough to perform DMA, then return to the reduced power mode. See Hardware Wake-up control register. 0 = trigger when the TX FIFO becomes empty. 1 = trigger when the TX FIFO level decreases to one entry. 15 = trigger when the TX FIFO level decreases to 15 entries (is no longer full)."]
     #[must_use]
@@ -1085,14 +1078,7 @@ impl core::fmt::Debug for Fifotrig {
 #[cfg(feature = "defmt")]
 impl defmt::Format for Fifotrig {
     fn format(&self, f: defmt::Formatter) {
-        defmt::write!(
-            f,
-            "Fifotrig {{ txlvlena: {:?}, rxlvlena: {:?}, txlvl: {=u8:?}, rxlvl: {=u8:?} }}",
-            self.txlvlena(),
-            self.rxlvlena(),
-            self.txlvl(),
-            self.rxlvl()
-        )
+        defmt :: write ! (f , "Fifotrig {{ txlvlena: {=bool:?}, rxlvlena: {=bool:?}, txlvl: {=u8:?}, rxlvl: {=u8:?} }}" , self . txlvlena () , self . rxlvlena () , self . txlvl () , self . rxlvl ())
     }
 }
 #[doc = "FIFO write data."]
@@ -1163,38 +1149,38 @@ impl Fifowr {
     #[doc = "End of transfer. The asserted SSEL will be deasserted at the end of a transfer and remain so far at least the time specified by the Transfer_delay value in the DLY register."]
     #[must_use]
     #[inline(always)]
-    pub const fn eot(&self) -> super::vals::Eot {
+    pub const fn eot(&self) -> bool {
         let val = (self.0 >> 20usize) & 0x01;
-        super::vals::Eot::from_bits(val as u8)
+        val != 0
     }
     #[doc = "End of transfer. The asserted SSEL will be deasserted at the end of a transfer and remain so far at least the time specified by the Transfer_delay value in the DLY register."]
     #[inline(always)]
-    pub const fn set_eot(&mut self, val: super::vals::Eot) {
-        self.0 = (self.0 & !(0x01 << 20usize)) | (((val.to_bits() as u32) & 0x01) << 20usize);
+    pub const fn set_eot(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
     }
     #[doc = "End of frame. Between frames, a delay may be inserted, as defined by the Frame_delay value in the DLY register. The end of a frame may not be particularly meaningful if the Frame_delay value = 0. This control can be used as part of the support for frame lengths greater than 16 bits."]
     #[must_use]
     #[inline(always)]
-    pub const fn eof(&self) -> super::vals::Eof {
+    pub const fn eof(&self) -> bool {
         let val = (self.0 >> 21usize) & 0x01;
-        super::vals::Eof::from_bits(val as u8)
+        val != 0
     }
     #[doc = "End of frame. Between frames, a delay may be inserted, as defined by the Frame_delay value in the DLY register. The end of a frame may not be particularly meaningful if the Frame_delay value = 0. This control can be used as part of the support for frame lengths greater than 16 bits."]
     #[inline(always)]
-    pub const fn set_eof(&mut self, val: super::vals::Eof) {
-        self.0 = (self.0 & !(0x01 << 21usize)) | (((val.to_bits() as u32) & 0x01) << 21usize);
+    pub const fn set_eof(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
     }
     #[doc = "Receive Ignore. This allows data to be transmitted using the SPI without the need to read unneeded data from the receiver. Setting this bit simplifies the transmit process and can be used with the DMA."]
     #[must_use]
     #[inline(always)]
-    pub const fn rxignore(&self) -> super::vals::Rxignore {
+    pub const fn rxignore(&self) -> bool {
         let val = (self.0 >> 22usize) & 0x01;
-        super::vals::Rxignore::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Receive Ignore. This allows data to be transmitted using the SPI without the need to read unneeded data from the receiver. Setting this bit simplifies the transmit process and can be used with the DMA."]
     #[inline(always)]
-    pub const fn set_rxignore(&mut self, val: super::vals::Rxignore) {
-        self.0 = (self.0 & !(0x01 << 22usize)) | (((val.to_bits() as u32) & 0x01) << 22usize);
+    pub const fn set_rxignore(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
     }
     #[doc = "Data Length. Specifies the data length from 4 to 16 bits. Note that transfer lengths greater than 16 bits are supported by implementing multiple sequential transmits. 0x0-2 = Reserved. 0x3 = Data transfer is 4 bits in length. 0x4 = Data transfer is 5 bits in length. 0xF = Data transfer is 16 bits in length."]
     #[must_use]
@@ -1233,7 +1219,7 @@ impl core::fmt::Debug for Fifowr {
 #[cfg(feature = "defmt")]
 impl defmt::Format for Fifowr {
     fn format(&self, f: defmt::Formatter) {
-        defmt :: write ! (f , "Fifowr {{ txdata: {=u16:?}, txssel0_n: {:?}, txssel1_n: {:?}, txssel2_n: {:?}, txssel3_n: {:?}, eot: {:?}, eof: {:?}, rxignore: {:?}, len: {=u8:?} }}" , self . txdata () , self . txssel0_n () , self . txssel1_n () , self . txssel2_n () , self . txssel3_n () , self . eot () , self . eof () , self . rxignore () , self . len ())
+        defmt :: write ! (f , "Fifowr {{ txdata: {=u16:?}, txssel0_n: {:?}, txssel1_n: {:?}, txssel2_n: {:?}, txssel3_n: {:?}, eot: {=bool:?}, eof: {=bool:?}, rxignore: {=bool:?}, len: {=u8:?} }}" , self . txdata () , self . txssel0_n () , self . txssel1_n () , self . txssel2_n () , self . txssel3_n () , self . eot () , self . eof () , self . rxignore () , self . len ())
     }
 }
 #[doc = "Peripheral identification register."]
@@ -1396,38 +1382,38 @@ impl Intenset {
     #[doc = "Slave select assert interrupt enable. Determines whether an interrupt occurs when the Slave Select is asserted."]
     #[must_use]
     #[inline(always)]
-    pub const fn ssaen(&self) -> super::vals::Ssaen {
+    pub const fn ssaen(&self) -> bool {
         let val = (self.0 >> 4usize) & 0x01;
-        super::vals::Ssaen::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Slave select assert interrupt enable. Determines whether an interrupt occurs when the Slave Select is asserted."]
     #[inline(always)]
-    pub const fn set_ssaen(&mut self, val: super::vals::Ssaen) {
-        self.0 = (self.0 & !(0x01 << 4usize)) | (((val.to_bits() as u32) & 0x01) << 4usize);
+    pub const fn set_ssaen(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
     }
     #[doc = "Slave select deassert interrupt enable. Determines whether an interrupt occurs when the Slave Select is deasserted."]
     #[must_use]
     #[inline(always)]
-    pub const fn ssden(&self) -> super::vals::Ssden {
+    pub const fn ssden(&self) -> bool {
         let val = (self.0 >> 5usize) & 0x01;
-        super::vals::Ssden::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Slave select deassert interrupt enable. Determines whether an interrupt occurs when the Slave Select is deasserted."]
     #[inline(always)]
-    pub const fn set_ssden(&mut self, val: super::vals::Ssden) {
-        self.0 = (self.0 & !(0x01 << 5usize)) | (((val.to_bits() as u32) & 0x01) << 5usize);
+    pub const fn set_ssden(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
     }
     #[doc = "Master idle interrupt enable."]
     #[must_use]
     #[inline(always)]
-    pub const fn mstidleen(&self) -> super::vals::Mstidleen {
+    pub const fn mstidleen(&self) -> bool {
         let val = (self.0 >> 8usize) & 0x01;
-        super::vals::Mstidleen::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Master idle interrupt enable."]
     #[inline(always)]
-    pub const fn set_mstidleen(&mut self, val: super::vals::Mstidleen) {
-        self.0 = (self.0 & !(0x01 << 8usize)) | (((val.to_bits() as u32) & 0x01) << 8usize);
+    pub const fn set_mstidleen(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
     }
 }
 impl Default for Intenset {
@@ -1450,7 +1436,7 @@ impl defmt::Format for Intenset {
     fn format(&self, f: defmt::Formatter) {
         defmt::write!(
             f,
-            "Intenset {{ ssaen: {:?}, ssden: {:?}, mstidleen: {:?} }}",
+            "Intenset {{ ssaen: {=bool:?}, ssden: {=bool:?}, mstidleen: {=bool:?} }}",
             self.ssaen(),
             self.ssden(),
             self.mstidleen()

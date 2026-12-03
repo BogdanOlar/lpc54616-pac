@@ -257,86 +257,86 @@ impl Pmcfg {
     #[doc = "Determines whether slice 0 is an endpoint."]
     #[must_use]
     #[inline(always)]
-    pub const fn prod_endpts0(&self) -> super::vals::ProdEndpts0 {
+    pub const fn prod_endpts0(&self) -> bool {
         let val = (self.0 >> 0usize) & 0x01;
-        super::vals::ProdEndpts0::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Determines whether slice 0 is an endpoint."]
     #[inline(always)]
-    pub const fn set_prod_endpts0(&mut self, val: super::vals::ProdEndpts0) {
-        self.0 = (self.0 & !(0x01 << 0usize)) | (((val.to_bits() as u32) & 0x01) << 0usize);
+    pub const fn set_prod_endpts0(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
     }
     #[doc = "Determines whether slice 1 is an endpoint."]
     #[must_use]
     #[inline(always)]
-    pub const fn prod_endpts1(&self) -> super::vals::ProdEndpts1 {
+    pub const fn prod_endpts1(&self) -> bool {
         let val = (self.0 >> 1usize) & 0x01;
-        super::vals::ProdEndpts1::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Determines whether slice 1 is an endpoint."]
     #[inline(always)]
-    pub const fn set_prod_endpts1(&mut self, val: super::vals::ProdEndpts1) {
-        self.0 = (self.0 & !(0x01 << 1usize)) | (((val.to_bits() as u32) & 0x01) << 1usize);
+    pub const fn set_prod_endpts1(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
     }
     #[doc = "Determines whether slice 2 is an endpoint."]
     #[must_use]
     #[inline(always)]
-    pub const fn prod_endpts2(&self) -> super::vals::ProdEndpts2 {
+    pub const fn prod_endpts2(&self) -> bool {
         let val = (self.0 >> 2usize) & 0x01;
-        super::vals::ProdEndpts2::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Determines whether slice 2 is an endpoint."]
     #[inline(always)]
-    pub const fn set_prod_endpts2(&mut self, val: super::vals::ProdEndpts2) {
-        self.0 = (self.0 & !(0x01 << 2usize)) | (((val.to_bits() as u32) & 0x01) << 2usize);
+    pub const fn set_prod_endpts2(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
     }
     #[doc = "Determines whether slice 3 is an endpoint."]
     #[must_use]
     #[inline(always)]
-    pub const fn prod_endpts3(&self) -> super::vals::ProdEndpts3 {
+    pub const fn prod_endpts3(&self) -> bool {
         let val = (self.0 >> 3usize) & 0x01;
-        super::vals::ProdEndpts3::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Determines whether slice 3 is an endpoint."]
     #[inline(always)]
-    pub const fn set_prod_endpts3(&mut self, val: super::vals::ProdEndpts3) {
-        self.0 = (self.0 & !(0x01 << 3usize)) | (((val.to_bits() as u32) & 0x01) << 3usize);
+    pub const fn set_prod_endpts3(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
     }
     #[doc = "Determines whether slice 4 is an endpoint."]
     #[must_use]
     #[inline(always)]
-    pub const fn prod_endpts4(&self) -> super::vals::ProdEndpts4 {
+    pub const fn prod_endpts4(&self) -> bool {
         let val = (self.0 >> 4usize) & 0x01;
-        super::vals::ProdEndpts4::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Determines whether slice 4 is an endpoint."]
     #[inline(always)]
-    pub const fn set_prod_endpts4(&mut self, val: super::vals::ProdEndpts4) {
-        self.0 = (self.0 & !(0x01 << 4usize)) | (((val.to_bits() as u32) & 0x01) << 4usize);
+    pub const fn set_prod_endpts4(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
     }
     #[doc = "Determines whether slice 5 is an endpoint."]
     #[must_use]
     #[inline(always)]
-    pub const fn prod_endpts5(&self) -> super::vals::ProdEndpts5 {
+    pub const fn prod_endpts5(&self) -> bool {
         let val = (self.0 >> 5usize) & 0x01;
-        super::vals::ProdEndpts5::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Determines whether slice 5 is an endpoint."]
     #[inline(always)]
-    pub const fn set_prod_endpts5(&mut self, val: super::vals::ProdEndpts5) {
-        self.0 = (self.0 & !(0x01 << 5usize)) | (((val.to_bits() as u32) & 0x01) << 5usize);
+    pub const fn set_prod_endpts5(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
     }
     #[doc = "Determines whether slice 6 is an endpoint."]
     #[must_use]
     #[inline(always)]
-    pub const fn prod_endpts6(&self) -> super::vals::ProdEndpts6 {
+    pub const fn prod_endpts6(&self) -> bool {
         let val = (self.0 >> 6usize) & 0x01;
-        super::vals::ProdEndpts6::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Determines whether slice 6 is an endpoint."]
     #[inline(always)]
-    pub const fn set_prod_endpts6(&mut self, val: super::vals::ProdEndpts6) {
-        self.0 = (self.0 & !(0x01 << 6usize)) | (((val.to_bits() as u32) & 0x01) << 6usize);
+    pub const fn set_prod_endpts6(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
     }
     #[doc = "Specifies the match contribution condition for bit slice 0."]
     #[must_use]
@@ -465,7 +465,7 @@ impl core::fmt::Debug for Pmcfg {
 #[cfg(feature = "defmt")]
 impl defmt::Format for Pmcfg {
     fn format(&self, f: defmt::Formatter) {
-        defmt :: write ! (f , "Pmcfg {{ prod_endpts0: {:?}, prod_endpts1: {:?}, prod_endpts2: {:?}, prod_endpts3: {:?}, prod_endpts4: {:?}, prod_endpts5: {:?}, prod_endpts6: {:?}, cfg0: {:?}, cfg1: {:?}, cfg2: {:?}, cfg3: {:?}, cfg4: {:?}, cfg5: {:?}, cfg6: {:?}, cfg7: {:?} }}" , self . prod_endpts0 () , self . prod_endpts1 () , self . prod_endpts2 () , self . prod_endpts3 () , self . prod_endpts4 () , self . prod_endpts5 () , self . prod_endpts6 () , self . cfg0 () , self . cfg1 () , self . cfg2 () , self . cfg3 () , self . cfg4 () , self . cfg5 () , self . cfg6 () , self . cfg7 ())
+        defmt :: write ! (f , "Pmcfg {{ prod_endpts0: {=bool:?}, prod_endpts1: {=bool:?}, prod_endpts2: {=bool:?}, prod_endpts3: {=bool:?}, prod_endpts4: {=bool:?}, prod_endpts5: {=bool:?}, prod_endpts6: {=bool:?}, cfg0: {:?}, cfg1: {:?}, cfg2: {:?}, cfg3: {:?}, cfg4: {:?}, cfg5: {:?}, cfg6: {:?}, cfg7: {:?} }}" , self . prod_endpts0 () , self . prod_endpts1 () , self . prod_endpts2 () , self . prod_endpts3 () , self . prod_endpts4 () , self . prod_endpts5 () , self . prod_endpts6 () , self . cfg0 () , self . cfg1 () , self . cfg2 () , self . cfg3 () , self . cfg4 () , self . cfg5 () , self . cfg6 () , self . cfg7 ())
     }
 }
 #[doc = "Pattern match interrupt control register."]
@@ -488,14 +488,14 @@ impl Pmctrl {
     #[doc = "Enables the RXEV output to the CPU and/or to a GPIO output when the specified boolean expression evaluates to true."]
     #[must_use]
     #[inline(always)]
-    pub const fn ena_rxev(&self) -> super::vals::EnaRxev {
+    pub const fn ena_rxev(&self) -> bool {
         let val = (self.0 >> 1usize) & 0x01;
-        super::vals::EnaRxev::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Enables the RXEV output to the CPU and/or to a GPIO output when the specified boolean expression evaluates to true."]
     #[inline(always)]
-    pub const fn set_ena_rxev(&mut self, val: super::vals::EnaRxev) {
-        self.0 = (self.0 & !(0x01 << 1usize)) | (((val.to_bits() as u32) & 0x01) << 1usize);
+    pub const fn set_ena_rxev(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
     }
     #[doc = "This field displays the current state of pattern matches. A 1 in any bit of this field indicates that the corresponding product term is matched by the current state of the appropriate inputs."]
     #[must_use]
@@ -530,7 +530,7 @@ impl defmt::Format for Pmctrl {
     fn format(&self, f: defmt::Formatter) {
         defmt::write!(
             f,
-            "Pmctrl {{ sel_pmatch: {:?}, ena_rxev: {:?}, pmat: {=u8:?} }}",
+            "Pmctrl {{ sel_pmatch: {:?}, ena_rxev: {=bool:?}, pmat: {=u8:?} }}",
             self.sel_pmatch(),
             self.ena_rxev(),
             self.pmat()

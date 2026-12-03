@@ -1117,14 +1117,14 @@ impl Asyncapbctrl {
     #[doc = "Enables the asynchronous APB bridge and subsystem."]
     #[must_use]
     #[inline(always)]
-    pub const fn enable(&self) -> super::vals::Enable {
+    pub const fn enable(&self) -> bool {
         let val = (self.0 >> 0usize) & 0x01;
-        super::vals::Enable::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Enables the asynchronous APB bridge and subsystem."]
     #[inline(always)]
-    pub const fn set_enable(&mut self, val: super::vals::Enable) {
-        self.0 = (self.0 & !(0x01 << 0usize)) | (((val.to_bits() as u32) & 0x01) << 0usize);
+    pub const fn set_enable(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
     }
 }
 impl Default for Asyncapbctrl {
@@ -1143,7 +1143,7 @@ impl core::fmt::Debug for Asyncapbctrl {
 #[cfg(feature = "defmt")]
 impl defmt::Format for Asyncapbctrl {
     fn format(&self, f: defmt::Formatter) {
-        defmt::write!(f, "Asyncapbctrl {{ enable: {:?} }}", self.enable())
+        defmt::write!(f, "Asyncapbctrl {{ enable: {=bool:?} }}", self.enable())
     }
 }
 #[doc = "Audio PLL clock source select."]
@@ -1227,14 +1227,14 @@ impl Audpllctrl {
     #[doc = "PLL bypass control."]
     #[must_use]
     #[inline(always)]
-    pub const fn bypass(&self) -> super::vals::AudpllctrlBypass {
+    pub const fn bypass(&self) -> bool {
         let val = (self.0 >> 15usize) & 0x01;
-        super::vals::AudpllctrlBypass::from_bits(val as u8)
+        val != 0
     }
     #[doc = "PLL bypass control."]
     #[inline(always)]
-    pub const fn set_bypass(&mut self, val: super::vals::AudpllctrlBypass) {
-        self.0 = (self.0 & !(0x01 << 15usize)) | (((val.to_bits() as u32) & 0x01) << 15usize);
+    pub const fn set_bypass(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
     }
     #[doc = "Disable upper frequency limiter."]
     #[must_use]
@@ -1263,14 +1263,14 @@ impl Audpllctrl {
     #[doc = "PLL direct output enable."]
     #[must_use]
     #[inline(always)]
-    pub const fn directo(&self) -> super::vals::AudpllctrlDirecto {
+    pub const fn directo(&self) -> bool {
         let val = (self.0 >> 20usize) & 0x01;
-        super::vals::AudpllctrlDirecto::from_bits(val as u8)
+        val != 0
     }
     #[doc = "PLL direct output enable."]
     #[inline(always)]
-    pub const fn set_directo(&mut self, val: super::vals::AudpllctrlDirecto) {
-        self.0 = (self.0 & !(0x01 << 20usize)) | (((val.to_bits() as u32) & 0x01) << 20usize);
+    pub const fn set_directo(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
     }
 }
 impl Default for Audpllctrl {
@@ -1295,7 +1295,7 @@ impl core::fmt::Debug for Audpllctrl {
 #[cfg(feature = "defmt")]
 impl defmt::Format for Audpllctrl {
     fn format(&self, f: defmt::Formatter) {
-        defmt :: write ! (f , "Audpllctrl {{ selr: {=u8:?}, seli: {=u8:?}, selp: {=u8:?}, bypass: {:?}, uplimoff: {=bool:?}, directi: {=bool:?}, directo: {:?} }}" , self . selr () , self . seli () , self . selp () , self . bypass () , self . uplimoff () , self . directi () , self . directo ())
+        defmt :: write ! (f , "Audpllctrl {{ selr: {=u8:?}, seli: {=u8:?}, selp: {=u8:?}, bypass: {=bool:?}, uplimoff: {=bool:?}, directi: {=bool:?}, directo: {=bool:?} }}" , self . selr () , self . seli () , self . selp () , self . bypass () , self . uplimoff () , self . directi () , self . directo ())
     }
 }
 #[doc = "Audio PLL fractional divider control."]
@@ -1672,14 +1672,14 @@ impl Bodctrl {
     #[doc = "BOD reset enable."]
     #[must_use]
     #[inline(always)]
-    pub const fn bodrstena(&self) -> super::vals::Bodrstena {
+    pub const fn bodrstena(&self) -> bool {
         let val = (self.0 >> 2usize) & 0x01;
-        super::vals::Bodrstena::from_bits(val as u8)
+        val != 0
     }
     #[doc = "BOD reset enable."]
     #[inline(always)]
-    pub const fn set_bodrstena(&mut self, val: super::vals::Bodrstena) {
-        self.0 = (self.0 & !(0x01 << 2usize)) | (((val.to_bits() as u32) & 0x01) << 2usize);
+    pub const fn set_bodrstena(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
     }
     #[doc = "BOD interrupt level."]
     #[must_use]
@@ -1696,14 +1696,14 @@ impl Bodctrl {
     #[doc = "BOD interrupt enable."]
     #[must_use]
     #[inline(always)]
-    pub const fn bodintena(&self) -> super::vals::Bodintena {
+    pub const fn bodintena(&self) -> bool {
         let val = (self.0 >> 5usize) & 0x01;
-        super::vals::Bodintena::from_bits(val as u8)
+        val != 0
     }
     #[doc = "BOD interrupt enable."]
     #[inline(always)]
-    pub const fn set_bodintena(&mut self, val: super::vals::Bodintena) {
-        self.0 = (self.0 & !(0x01 << 5usize)) | (((val.to_bits() as u32) & 0x01) << 5usize);
+    pub const fn set_bodintena(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
     }
     #[doc = "BOD reset status. When 1, a BOD reset has occurred. Cleared by writing 1 to this bit."]
     #[must_use]
@@ -1751,7 +1751,7 @@ impl core::fmt::Debug for Bodctrl {
 #[cfg(feature = "defmt")]
 impl defmt::Format for Bodctrl {
     fn format(&self, f: defmt::Formatter) {
-        defmt :: write ! (f , "Bodctrl {{ bodrstlev: {:?}, bodrstena: {:?}, bodintlev: {:?}, bodintena: {:?}, bodrststat: {=bool:?}, bodintstat: {=bool:?} }}" , self . bodrstlev () , self . bodrstena () , self . bodintlev () , self . bodintena () , self . bodrststat () , self . bodintstat ())
+        defmt :: write ! (f , "Bodctrl {{ bodrstlev: {:?}, bodrstena: {=bool:?}, bodintlev: {:?}, bodintena: {=bool:?}, bodrststat: {=bool:?}, bodintstat: {=bool:?} }}" , self . bodrstlev () , self . bodrstena () , self . bodintlev () , self . bodintena () , self . bodrststat () , self . bodintstat ())
     }
 }
 #[doc = "Clock divider."]
@@ -2252,38 +2252,38 @@ impl Flashcfg {
     #[doc = "Acceleration enable."]
     #[must_use]
     #[inline(always)]
-    pub const fn accel(&self) -> super::vals::Accel {
+    pub const fn accel(&self) -> bool {
         let val = (self.0 >> 4usize) & 0x01;
-        super::vals::Accel::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Acceleration enable."]
     #[inline(always)]
-    pub const fn set_accel(&mut self, val: super::vals::Accel) {
-        self.0 = (self.0 & !(0x01 << 4usize)) | (((val.to_bits() as u32) & 0x01) << 4usize);
+    pub const fn set_accel(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
     }
     #[doc = "Prefetch enable."]
     #[must_use]
     #[inline(always)]
-    pub const fn prefen(&self) -> super::vals::Prefen {
+    pub const fn prefen(&self) -> bool {
         let val = (self.0 >> 5usize) & 0x01;
-        super::vals::Prefen::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Prefetch enable."]
     #[inline(always)]
-    pub const fn set_prefen(&mut self, val: super::vals::Prefen) {
-        self.0 = (self.0 & !(0x01 << 5usize)) | (((val.to_bits() as u32) & 0x01) << 5usize);
+    pub const fn set_prefen(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
     }
     #[doc = "Prefetch override. This bit only applies when PREFEN = 1 and a buffered instruction is completing for which the next flash line is not already buffered or being prefetched."]
     #[must_use]
     #[inline(always)]
-    pub const fn prefovr(&self) -> super::vals::Prefovr {
+    pub const fn prefovr(&self) -> bool {
         let val = (self.0 >> 6usize) & 0x01;
-        super::vals::Prefovr::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Prefetch override. This bit only applies when PREFEN = 1 and a buffered instruction is completing for which the next flash line is not already buffered or being prefetched."]
     #[inline(always)]
-    pub const fn set_prefovr(&mut self, val: super::vals::Prefovr) {
-        self.0 = (self.0 & !(0x01 << 6usize)) | (((val.to_bits() as u32) & 0x01) << 6usize);
+    pub const fn set_prefovr(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
     }
     #[doc = "Flash memory access time. The number of system clocks used for flash accesses is equal to FLASHTIM +1."]
     #[must_use]
@@ -2319,7 +2319,7 @@ impl core::fmt::Debug for Flashcfg {
 #[cfg(feature = "defmt")]
 impl defmt::Format for Flashcfg {
     fn format(&self, f: defmt::Formatter) {
-        defmt :: write ! (f , "Flashcfg {{ fetchcfg: {:?}, datacfg: {:?}, accel: {:?}, prefen: {:?}, prefovr: {:?}, flashtim: {:?} }}" , self . fetchcfg () , self . datacfg () , self . accel () , self . prefen () , self . prefovr () , self . flashtim ())
+        defmt :: write ! (f , "Flashcfg {{ fetchcfg: {:?}, datacfg: {:?}, accel: {=bool:?}, prefen: {=bool:?}, prefovr: {=bool:?}, flashtim: {:?} }}" , self . fetchcfg () , self . datacfg () , self . accel () , self . prefen () , self . prefovr () , self . flashtim ())
     }
 }
 #[doc = "Frequency measure register."]
@@ -5090,14 +5090,14 @@ impl Syspllctrl {
     #[doc = "PLL bypass control."]
     #[must_use]
     #[inline(always)]
-    pub const fn bypass(&self) -> super::vals::SyspllctrlBypass {
+    pub const fn bypass(&self) -> bool {
         let val = (self.0 >> 15usize) & 0x01;
-        super::vals::SyspllctrlBypass::from_bits(val as u8)
+        val != 0
     }
     #[doc = "PLL bypass control."]
     #[inline(always)]
-    pub const fn set_bypass(&mut self, val: super::vals::SyspllctrlBypass) {
-        self.0 = (self.0 & !(0x01 << 15usize)) | (((val.to_bits() as u32) & 0x01) << 15usize);
+    pub const fn set_bypass(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
     }
     #[doc = "Disable upper frequency limiter."]
     #[must_use]
@@ -5126,14 +5126,14 @@ impl Syspllctrl {
     #[doc = "PLL0 direct output enable."]
     #[must_use]
     #[inline(always)]
-    pub const fn directo(&self) -> super::vals::SyspllctrlDirecto {
+    pub const fn directo(&self) -> bool {
         let val = (self.0 >> 20usize) & 0x01;
-        super::vals::SyspllctrlDirecto::from_bits(val as u8)
+        val != 0
     }
     #[doc = "PLL0 direct output enable."]
     #[inline(always)]
-    pub const fn set_directo(&mut self, val: super::vals::SyspllctrlDirecto) {
-        self.0 = (self.0 & !(0x01 << 20usize)) | (((val.to_bits() as u32) & 0x01) << 20usize);
+    pub const fn set_directo(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
     }
 }
 impl Default for Syspllctrl {
@@ -5158,7 +5158,7 @@ impl core::fmt::Debug for Syspllctrl {
 #[cfg(feature = "defmt")]
 impl defmt::Format for Syspllctrl {
     fn format(&self, f: defmt::Formatter) {
-        defmt :: write ! (f , "Syspllctrl {{ selr: {=u8:?}, seli: {=u8:?}, selp: {=u8:?}, bypass: {:?}, uplimoff: {=bool:?}, directi: {=bool:?}, directo: {:?} }}" , self . selr () , self . seli () , self . selp () , self . bypass () , self . uplimoff () , self . directi () , self . directo ())
+        defmt :: write ! (f , "Syspllctrl {{ selr: {=u8:?}, seli: {=u8:?}, selp: {=u8:?}, bypass: {=bool:?}, uplimoff: {=bool:?}, directi: {=bool:?}, directo: {=bool:?} }}" , self . selr () , self . seli () , self . selp () , self . bypass () , self . uplimoff () , self . directi () , self . directo ())
     }
 }
 #[doc = "System PLL M divider."]
@@ -5371,62 +5371,62 @@ impl Sysrststat {
     #[doc = "POR reset status."]
     #[must_use]
     #[inline(always)]
-    pub const fn por(&self) -> super::vals::Por {
+    pub const fn por(&self) -> bool {
         let val = (self.0 >> 0usize) & 0x01;
-        super::vals::Por::from_bits(val as u8)
+        val != 0
     }
     #[doc = "POR reset status."]
     #[inline(always)]
-    pub const fn set_por(&mut self, val: super::vals::Por) {
-        self.0 = (self.0 & !(0x01 << 0usize)) | (((val.to_bits() as u32) & 0x01) << 0usize);
+    pub const fn set_por(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
     }
     #[doc = "Status of the external RESET pin. External reset status."]
     #[must_use]
     #[inline(always)]
-    pub const fn extrst(&self) -> super::vals::Extrst {
+    pub const fn extrst(&self) -> bool {
         let val = (self.0 >> 1usize) & 0x01;
-        super::vals::Extrst::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Status of the external RESET pin. External reset status."]
     #[inline(always)]
-    pub const fn set_extrst(&mut self, val: super::vals::Extrst) {
-        self.0 = (self.0 & !(0x01 << 1usize)) | (((val.to_bits() as u32) & 0x01) << 1usize);
+    pub const fn set_extrst(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
     }
     #[doc = "Status of the Watchdog reset."]
     #[must_use]
     #[inline(always)]
-    pub const fn wdt(&self) -> super::vals::Wdt {
+    pub const fn wdt(&self) -> bool {
         let val = (self.0 >> 2usize) & 0x01;
-        super::vals::Wdt::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Status of the Watchdog reset."]
     #[inline(always)]
-    pub const fn set_wdt(&mut self, val: super::vals::Wdt) {
-        self.0 = (self.0 & !(0x01 << 2usize)) | (((val.to_bits() as u32) & 0x01) << 2usize);
+    pub const fn set_wdt(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
     }
     #[doc = "Status of the Brown-out detect reset."]
     #[must_use]
     #[inline(always)]
-    pub const fn bod(&self) -> super::vals::Bod {
+    pub const fn bod(&self) -> bool {
         let val = (self.0 >> 3usize) & 0x01;
-        super::vals::Bod::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Status of the Brown-out detect reset."]
     #[inline(always)]
-    pub const fn set_bod(&mut self, val: super::vals::Bod) {
-        self.0 = (self.0 & !(0x01 << 3usize)) | (((val.to_bits() as u32) & 0x01) << 3usize);
+    pub const fn set_bod(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
     }
     #[doc = "Status of the software system reset."]
     #[must_use]
     #[inline(always)]
-    pub const fn sysrst(&self) -> super::vals::Sysrst {
+    pub const fn sysrst(&self) -> bool {
         let val = (self.0 >> 4usize) & 0x01;
-        super::vals::Sysrst::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Status of the software system reset."]
     #[inline(always)]
-    pub const fn set_sysrst(&mut self, val: super::vals::Sysrst) {
-        self.0 = (self.0 & !(0x01 << 4usize)) | (((val.to_bits() as u32) & 0x01) << 4usize);
+    pub const fn set_sysrst(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
     }
 }
 impl Default for Sysrststat {
@@ -5449,15 +5449,7 @@ impl core::fmt::Debug for Sysrststat {
 #[cfg(feature = "defmt")]
 impl defmt::Format for Sysrststat {
     fn format(&self, f: defmt::Formatter) {
-        defmt::write!(
-            f,
-            "Sysrststat {{ por: {:?}, extrst: {:?}, wdt: {:?}, bod: {:?}, sysrst: {:?} }}",
-            self.por(),
-            self.extrst(),
-            self.wdt(),
-            self.bod(),
-            self.sysrst()
-        )
+        defmt :: write ! (f , "Sysrststat {{ por: {=bool:?}, extrst: {=bool:?}, wdt: {=bool:?}, bod: {=bool:?}, sysrst: {=bool:?} }}" , self . por () , self . extrst () , self . wdt () , self . bod () , self . sysrst ())
     }
 }
 #[doc = "System tick counter calibration."]
@@ -5935,26 +5927,26 @@ impl Usbpllctrl {
     #[doc = "Direct CCO clock output control."]
     #[must_use]
     #[inline(always)]
-    pub const fn direct(&self) -> super::vals::Direct {
+    pub const fn direct(&self) -> bool {
         let val = (self.0 >> 12usize) & 0x01;
-        super::vals::Direct::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Direct CCO clock output control."]
     #[inline(always)]
-    pub const fn set_direct(&mut self, val: super::vals::Direct) {
-        self.0 = (self.0 & !(0x01 << 12usize)) | (((val.to_bits() as u32) & 0x01) << 12usize);
+    pub const fn set_direct(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
     }
     #[doc = "Input clock bypass control."]
     #[must_use]
     #[inline(always)]
-    pub const fn bypass(&self) -> super::vals::UsbpllctrlBypass {
+    pub const fn bypass(&self) -> bool {
         let val = (self.0 >> 13usize) & 0x01;
-        super::vals::UsbpllctrlBypass::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Input clock bypass control."]
     #[inline(always)]
-    pub const fn set_bypass(&mut self, val: super::vals::UsbpllctrlBypass) {
-        self.0 = (self.0 & !(0x01 << 13usize)) | (((val.to_bits() as u32) & 0x01) << 13usize);
+    pub const fn set_bypass(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
     }
     #[doc = "Feedback divider input clock control."]
     #[must_use]
@@ -5990,7 +5982,7 @@ impl core::fmt::Debug for Usbpllctrl {
 #[cfg(feature = "defmt")]
 impl defmt::Format for Usbpllctrl {
     fn format(&self, f: defmt::Formatter) {
-        defmt :: write ! (f , "Usbpllctrl {{ msel: {=u8:?}, psel: {=u8:?}, nsel: {=u8:?}, direct: {:?}, bypass: {:?}, fbsel: {=bool:?} }}" , self . msel () , self . psel () , self . nsel () , self . direct () , self . bypass () , self . fbsel ())
+        defmt :: write ! (f , "Usbpllctrl {{ msel: {=u8:?}, psel: {=u8:?}, nsel: {=u8:?}, direct: {=bool:?}, bypass: {=bool:?}, fbsel: {=bool:?} }}" , self . msel () , self . psel () , self . nsel () , self . direct () , self . bypass () , self . fbsel ())
     }
 }
 #[doc = "USB PLL status."]

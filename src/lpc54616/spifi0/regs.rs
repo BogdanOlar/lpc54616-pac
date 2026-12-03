@@ -181,26 +181,26 @@ impl Ctrl {
     #[doc = "Cache prefetching enable. The SPIFI includes an internal cache. A 1 in this bit disables prefetching of cache lines."]
     #[must_use]
     #[inline(always)]
-    pub const fn prftch_dis(&self) -> super::vals::PrftchDis {
+    pub const fn prftch_dis(&self) -> bool {
         let val = (self.0 >> 27usize) & 0x01;
-        super::vals::PrftchDis::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Cache prefetching enable. The SPIFI includes an internal cache. A 1 in this bit disables prefetching of cache lines."]
     #[inline(always)]
-    pub const fn set_prftch_dis(&mut self, val: super::vals::PrftchDis) {
-        self.0 = (self.0 & !(0x01 << 27usize)) | (((val.to_bits() as u32) & 0x01) << 27usize);
+    pub const fn set_prftch_dis(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
     }
     #[doc = "Select dual protocol."]
     #[must_use]
     #[inline(always)]
-    pub const fn dual(&self) -> super::vals::Dual {
+    pub const fn dual(&self) -> bool {
         let val = (self.0 >> 28usize) & 0x01;
-        super::vals::Dual::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Select dual protocol."]
     #[inline(always)]
-    pub const fn set_dual(&mut self, val: super::vals::Dual) {
-        self.0 = (self.0 & !(0x01 << 28usize)) | (((val.to_bits() as u32) & 0x01) << 28usize);
+    pub const fn set_dual(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
     }
     #[doc = "Select active clock edge for input data."]
     #[must_use]
@@ -264,7 +264,7 @@ impl core::fmt::Debug for Ctrl {
 #[cfg(feature = "defmt")]
 impl defmt::Format for Ctrl {
     fn format(&self, f: defmt::Formatter) {
-        defmt :: write ! (f , "Ctrl {{ timeout: {=u16:?}, cshigh: {=u8:?}, d_prftch_dis: {=bool:?}, inten: {=bool:?}, mode3: {:?}, prftch_dis: {:?}, dual: {:?}, rfclk: {:?}, fbclk: {:?}, dmaen: {=bool:?} }}" , self . timeout () , self . cshigh () , self . d_prftch_dis () , self . inten () , self . mode3 () , self . prftch_dis () , self . dual () , self . rfclk () , self . fbclk () , self . dmaen ())
+        defmt :: write ! (f , "Ctrl {{ timeout: {=u16:?}, cshigh: {=u8:?}, d_prftch_dis: {=bool:?}, inten: {=bool:?}, mode3: {:?}, prftch_dis: {=bool:?}, dual: {=bool:?}, rfclk: {:?}, fbclk: {:?}, dmaen: {=bool:?} }}" , self . timeout () , self . cshigh () , self . d_prftch_dis () , self . inten () , self . mode3 () , self . prftch_dis () , self . dual () , self . rfclk () , self . fbclk () , self . dmaen ())
     }
 }
 #[doc = "SPIFI memory command register."]

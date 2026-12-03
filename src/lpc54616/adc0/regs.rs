@@ -291,14 +291,14 @@ impl Ctrl {
     #[doc = "Bypass Calibration. This bit may be set to avoid the need to calibrate if offset error is not a concern in the application."]
     #[must_use]
     #[inline(always)]
-    pub const fn bypasscal(&self) -> super::vals::Bypasscal {
+    pub const fn bypasscal(&self) -> bool {
         let val = (self.0 >> 11usize) & 0x01;
-        super::vals::Bypasscal::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Bypass Calibration. This bit may be set to avoid the need to calibrate if offset error is not a concern in the application."]
     #[inline(always)]
-    pub const fn set_bypasscal(&mut self, val: super::vals::Bypasscal) {
-        self.0 = (self.0 & !(0x01 << 11usize)) | (((val.to_bits() as u32) & 0x01) << 11usize);
+    pub const fn set_bypasscal(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
     }
     #[doc = "Sample Time. The default sampling period (TSAMP = '000') at the start of each conversion is 2.5 ADC clock periods. Depending on a variety of factors, including operating conditions and the output impedance of the analog source, longer sampling times may be required. See Section 28.7.10. The TSAMP field specifies the number of additional ADC clock cycles, from zero to seven, by which the sample period will be extended. The total conversion time will increase by the same number of clocks. 000 - The sample period will be the default 2.5 ADC clocks. A complete conversion with 12-bits of accuracy will require 15 clocks. 001- The sample period will be extended by one ADC clock to a total of 3.5 clock periods. A complete 12-bit conversion will require 16 clocks. 010 - The sample period will be extended by two clocks to 4.5 ADC clock cycles. A complete 12-bit conversion will require 17 ADC clocks. 111 - The sample period will be extended by seven clocks to 9.5 ADC clock cycles. A complete 12-bit conversion will require 22 ADC clocks."]
     #[must_use]
@@ -333,7 +333,7 @@ impl core::fmt::Debug for Ctrl {
 #[cfg(feature = "defmt")]
 impl defmt::Format for Ctrl {
     fn format(&self, f: defmt::Formatter) {
-        defmt :: write ! (f , "Ctrl {{ clkdiv: {=u8:?}, asynmode: {:?}, resol: {:?}, bypasscal: {:?}, tsamp: {=u8:?} }}" , self . clkdiv () , self . asynmode () , self . resol () , self . bypasscal () , self . tsamp ())
+        defmt :: write ! (f , "Ctrl {{ clkdiv: {=u8:?}, asynmode: {:?}, resol: {:?}, bypasscal: {=bool:?}, tsamp: {=u8:?} }}" , self . clkdiv () , self . asynmode () , self . resol () , self . bypasscal () , self . tsamp ())
     }
 }
 #[doc = "ADC Channel 0 Data register. This register contains the result of the most recent conversion completed on channel 0."]
@@ -895,38 +895,38 @@ impl Inten {
     #[doc = "Sequence A interrupt enable."]
     #[must_use]
     #[inline(always)]
-    pub const fn seqa_inten(&self) -> super::vals::SeqaInten {
+    pub const fn seqa_inten(&self) -> bool {
         let val = (self.0 >> 0usize) & 0x01;
-        super::vals::SeqaInten::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Sequence A interrupt enable."]
     #[inline(always)]
-    pub const fn set_seqa_inten(&mut self, val: super::vals::SeqaInten) {
-        self.0 = (self.0 & !(0x01 << 0usize)) | (((val.to_bits() as u32) & 0x01) << 0usize);
+    pub const fn set_seqa_inten(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
     }
     #[doc = "Sequence B interrupt enable."]
     #[must_use]
     #[inline(always)]
-    pub const fn seqb_inten(&self) -> super::vals::SeqbInten {
+    pub const fn seqb_inten(&self) -> bool {
         let val = (self.0 >> 1usize) & 0x01;
-        super::vals::SeqbInten::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Sequence B interrupt enable."]
     #[inline(always)]
-    pub const fn set_seqb_inten(&mut self, val: super::vals::SeqbInten) {
-        self.0 = (self.0 & !(0x01 << 1usize)) | (((val.to_bits() as u32) & 0x01) << 1usize);
+    pub const fn set_seqb_inten(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
     }
     #[doc = "Overrun interrupt enable."]
     #[must_use]
     #[inline(always)]
-    pub const fn ovr_inten(&self) -> super::vals::OvrInten {
+    pub const fn ovr_inten(&self) -> bool {
         let val = (self.0 >> 2usize) & 0x01;
-        super::vals::OvrInten::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Overrun interrupt enable."]
     #[inline(always)]
-    pub const fn set_ovr_inten(&mut self, val: super::vals::OvrInten) {
-        self.0 = (self.0 & !(0x01 << 2usize)) | (((val.to_bits() as u32) & 0x01) << 2usize);
+    pub const fn set_ovr_inten(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
     }
     #[doc = "Threshold comparison interrupt enable for channel 0."]
     #[must_use]
@@ -1103,7 +1103,7 @@ impl core::fmt::Debug for Inten {
 #[cfg(feature = "defmt")]
 impl defmt::Format for Inten {
     fn format(&self, f: defmt::Formatter) {
-        defmt :: write ! (f , "Inten {{ seqa_inten: {:?}, seqb_inten: {:?}, ovr_inten: {:?}, adcmpinten0: {:?}, adcmpinten1: {=u8:?}, adcmpinten2: {=u8:?}, adcmpinten3: {=u8:?}, adcmpinten4: {=u8:?}, adcmpinten5: {=u8:?}, adcmpinten6: {=u8:?}, adcmpinten7: {=u8:?}, adcmpinten8: {=u8:?}, adcmpinten9: {=u8:?}, adcmpinten10: {=u8:?}, adcmpinten11: {=u8:?} }}" , self . seqa_inten () , self . seqb_inten () , self . ovr_inten () , self . adcmpinten0 () , self . adcmpinten1 () , self . adcmpinten2 () , self . adcmpinten3 () , self . adcmpinten4 () , self . adcmpinten5 () , self . adcmpinten6 () , self . adcmpinten7 () , self . adcmpinten8 () , self . adcmpinten9 () , self . adcmpinten10 () , self . adcmpinten11 ())
+        defmt :: write ! (f , "Inten {{ seqa_inten: {=bool:?}, seqb_inten: {=bool:?}, ovr_inten: {=bool:?}, adcmpinten0: {:?}, adcmpinten1: {=u8:?}, adcmpinten2: {=u8:?}, adcmpinten3: {=u8:?}, adcmpinten4: {=u8:?}, adcmpinten5: {=u8:?}, adcmpinten6: {=u8:?}, adcmpinten7: {=u8:?}, adcmpinten8: {=u8:?}, adcmpinten9: {=u8:?}, adcmpinten10: {=u8:?}, adcmpinten11: {=u8:?} }}" , self . seqa_inten () , self . seqb_inten () , self . ovr_inten () , self . adcmpinten0 () , self . adcmpinten1 () , self . adcmpinten2 () , self . adcmpinten3 () , self . adcmpinten4 () , self . adcmpinten5 () , self . adcmpinten6 () , self . adcmpinten7 () , self . adcmpinten8 () , self . adcmpinten9 () , self . adcmpinten10 () , self . adcmpinten11 ())
     }
 }
 #[doc = "ADC Conversion Sequence-n control register: Controls triggering and channel selection for conversion sequence-n. Also specifies interrupt mode for sequence-n."]
@@ -1150,14 +1150,14 @@ impl SeqCtrl {
     #[doc = "Setting this bit allows the hardware trigger input to bypass synchronization flip-flop stages and therefore shorten the time between the trigger input signal and the start of a conversion. There are slightly different criteria for whether or not this bit can be set depending on the clock operating mode: Synchronous mode (the ASYNMODE in the CTRL register = 0): Synchronization may be bypassed (this bit may be set) if the selected trigger source is already synchronous with the main system clock (eg. coming from an on-chip, system-clock-based timer). Whether this bit is set or not, a trigger pulse must be maintained for at least one system clock period. Asynchronous mode (the ASYNMODE in the CTRL register = 1): Synchronization may be bypassed (this bit may be set) if it is certain that the duration of a trigger input pulse will be at least one cycle of the ADC clock (regardless of whether the trigger comes from and on-chip or off-chip source). If this bit is NOT set, the trigger pulse must at least be maintained for one system clock period."]
     #[must_use]
     #[inline(always)]
-    pub const fn syncbypass(&self) -> super::vals::Syncbypass {
+    pub const fn syncbypass(&self) -> bool {
         let val = (self.0 >> 19usize) & 0x01;
-        super::vals::Syncbypass::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Setting this bit allows the hardware trigger input to bypass synchronization flip-flop stages and therefore shorten the time between the trigger input signal and the start of a conversion. There are slightly different criteria for whether or not this bit can be set depending on the clock operating mode: Synchronous mode (the ASYNMODE in the CTRL register = 0): Synchronization may be bypassed (this bit may be set) if the selected trigger source is already synchronous with the main system clock (eg. coming from an on-chip, system-clock-based timer). Whether this bit is set or not, a trigger pulse must be maintained for at least one system clock period. Asynchronous mode (the ASYNMODE in the CTRL register = 1): Synchronization may be bypassed (this bit may be set) if it is certain that the duration of a trigger input pulse will be at least one cycle of the ADC clock (regardless of whether the trigger comes from and on-chip or off-chip source). If this bit is NOT set, the trigger pulse must at least be maintained for one system clock period."]
     #[inline(always)]
-    pub const fn set_syncbypass(&mut self, val: super::vals::Syncbypass) {
-        self.0 = (self.0 & !(0x01 << 19usize)) | (((val.to_bits() as u32) & 0x01) << 19usize);
+    pub const fn set_syncbypass(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
     }
     #[doc = "Writing a 1 to this field will launch one pass through this conversion sequence. The behavior will be identical to a sequence triggered by a hardware trigger. Do not write 1 to this bit if the BURST bit is set. This bit is only set to a 1 momentarily when written to launch a conversion sequence. It will consequently always read back as a zero."]
     #[must_use]
@@ -1222,14 +1222,14 @@ impl SeqCtrl {
     #[doc = "Sequence Enable. In order to avoid spuriously triggering the sequence, care should be taken to only set the SEQn_ENA bit when the selected trigger input is in its INACTIVE state (as defined by the TRIGPOL bit). If this condition is not met, the sequence will be triggered immediately upon being enabled. In order to avoid spuriously triggering the sequence, care should be taken to only set the SEQn_ENA bit when the selected trigger input is in its INACTIVE state (as defined by the TRIGPOL bit). If this condition is not met, the sequence will be triggered immediately upon being enabled."]
     #[must_use]
     #[inline(always)]
-    pub const fn seq_ena(&self) -> super::vals::SeqEna {
+    pub const fn seq_ena(&self) -> bool {
         let val = (self.0 >> 31usize) & 0x01;
-        super::vals::SeqEna::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Sequence Enable. In order to avoid spuriously triggering the sequence, care should be taken to only set the SEQn_ENA bit when the selected trigger input is in its INACTIVE state (as defined by the TRIGPOL bit). If this condition is not met, the sequence will be triggered immediately upon being enabled. In order to avoid spuriously triggering the sequence, care should be taken to only set the SEQn_ENA bit when the selected trigger input is in its INACTIVE state (as defined by the TRIGPOL bit). If this condition is not met, the sequence will be triggered immediately upon being enabled."]
     #[inline(always)]
-    pub const fn set_seq_ena(&mut self, val: super::vals::SeqEna) {
-        self.0 = (self.0 & !(0x01 << 31usize)) | (((val.to_bits() as u32) & 0x01) << 31usize);
+    pub const fn set_seq_ena(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
     }
 }
 impl Default for SeqCtrl {
@@ -1257,7 +1257,7 @@ impl core::fmt::Debug for SeqCtrl {
 #[cfg(feature = "defmt")]
 impl defmt::Format for SeqCtrl {
     fn format(&self, f: defmt::Formatter) {
-        defmt :: write ! (f , "SeqCtrl {{ channels: {=u16:?}, trigger: {=u8:?}, trigpol: {:?}, syncbypass: {:?}, start: {=bool:?}, burst: {=bool:?}, singlestep: {=bool:?}, lowprio: {:?}, mode: {:?}, seq_ena: {:?} }}" , self . channels () , self . trigger () , self . trigpol () , self . syncbypass () , self . start () , self . burst () , self . singlestep () , self . lowprio () , self . mode () , self . seq_ena ())
+        defmt :: write ! (f , "SeqCtrl {{ channels: {=u16:?}, trigger: {=u8:?}, trigpol: {:?}, syncbypass: {=bool:?}, start: {=bool:?}, burst: {=bool:?}, singlestep: {=bool:?}, lowprio: {:?}, mode: {:?}, seq_ena: {=bool:?} }}" , self . channels () , self . trigger () , self . trigpol () , self . syncbypass () , self . start () , self . burst () , self . singlestep () , self . lowprio () , self . mode () , self . seq_ena ())
     }
 }
 #[doc = "ADC Sequence-n Global Data register. This register contains the result of the most recent ADC conversion performed under sequence-n."]

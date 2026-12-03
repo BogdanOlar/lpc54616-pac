@@ -85,14 +85,14 @@ impl DcCtrl {
     #[doc = "Selects 16-bit saturation."]
     #[must_use]
     #[inline(always)]
-    pub const fn saturateat16bit(&self) -> super::vals::Saturateat16bit {
+    pub const fn saturateat16bit(&self) -> bool {
         let val = (self.0 >> 8usize) & 0x01;
-        super::vals::Saturateat16bit::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Selects 16-bit saturation."]
     #[inline(always)]
-    pub const fn set_saturateat16bit(&mut self, val: super::vals::Saturateat16bit) {
-        self.0 = (self.0 & !(0x01 << 8usize)) | (((val.to_bits() as u32) & 0x01) << 8usize);
+    pub const fn set_saturateat16bit(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
     }
 }
 impl Default for DcCtrl {
@@ -115,7 +115,7 @@ impl defmt::Format for DcCtrl {
     fn format(&self, f: defmt::Formatter) {
         defmt::write!(
             f,
-            "DcCtrl {{ dcpole: {:?}, dcgain: {=u8:?}, saturateat16bit: {:?} }}",
+            "DcCtrl {{ dcpole: {:?}, dcgain: {=u8:?}, saturateat16bit: {=bool:?} }}",
             self.dcpole(),
             self.dcgain(),
             self.saturateat16bit()
@@ -167,14 +167,14 @@ impl FifoCtrl {
     #[doc = "FIFO enable."]
     #[must_use]
     #[inline(always)]
-    pub const fn enable(&self) -> super::vals::Enable {
+    pub const fn enable(&self) -> bool {
         let val = (self.0 >> 0usize) & 0x01;
-        super::vals::Enable::from_bits(val as u8)
+        val != 0
     }
     #[doc = "FIFO enable."]
     #[inline(always)]
-    pub const fn set_enable(&mut self, val: super::vals::Enable) {
-        self.0 = (self.0 & !(0x01 << 0usize)) | (((val.to_bits() as u32) & 0x01) << 0usize);
+    pub const fn set_enable(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
     }
     #[doc = "FIFO reset."]
     #[must_use]
@@ -191,26 +191,26 @@ impl FifoCtrl {
     #[doc = "Interrupt enable."]
     #[must_use]
     #[inline(always)]
-    pub const fn inten(&self) -> super::vals::Inten {
+    pub const fn inten(&self) -> bool {
         let val = (self.0 >> 2usize) & 0x01;
-        super::vals::Inten::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Interrupt enable."]
     #[inline(always)]
-    pub const fn set_inten(&mut self, val: super::vals::Inten) {
-        self.0 = (self.0 & !(0x01 << 2usize)) | (((val.to_bits() as u32) & 0x01) << 2usize);
+    pub const fn set_inten(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
     }
     #[doc = "DMA enable."]
     #[must_use]
     #[inline(always)]
-    pub const fn dmaen(&self) -> super::vals::Dmaen {
+    pub const fn dmaen(&self) -> bool {
         let val = (self.0 >> 3usize) & 0x01;
-        super::vals::Dmaen::from_bits(val as u8)
+        val != 0
     }
     #[doc = "DMA enable."]
     #[inline(always)]
-    pub const fn set_dmaen(&mut self, val: super::vals::Dmaen) {
-        self.0 = (self.0 & !(0x01 << 3usize)) | (((val.to_bits() as u32) & 0x01) << 3usize);
+    pub const fn set_dmaen(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
     }
     #[doc = "FIFO trigger level. Selects the data trigger level for interrupt or DMA operation. If enabled to do so, the FIFO level can wake up the device just enough to perform DMA, then return to the reduced power mode See Section 4.5.66 'Hardware Wake-up control register'. 0 = trigger when the FIFO has received one entry (is no longer empty). 1 = trigger when the FIFO has received two entries. 15 = trigger when the FIFO has received 16 entries (has become full)."]
     #[must_use]
@@ -245,15 +245,7 @@ impl core::fmt::Debug for FifoCtrl {
 #[cfg(feature = "defmt")]
 impl defmt::Format for FifoCtrl {
     fn format(&self, f: defmt::Formatter) {
-        defmt::write!(
-            f,
-            "FifoCtrl {{ enable: {:?}, resetn: {:?}, inten: {:?}, dmaen: {:?}, triglvl: {=u8:?} }}",
-            self.enable(),
-            self.resetn(),
-            self.inten(),
-            self.dmaen(),
-            self.triglvl()
-        )
+        defmt :: write ! (f , "FifoCtrl {{ enable: {=bool:?}, resetn: {:?}, inten: {=bool:?}, dmaen: {=bool:?}, triglvl: {=u8:?} }}" , self . enable () , self . resetn () , self . inten () , self . dmaen () , self . triglvl ())
     }
 }
 #[doc = "FIFO Data Register 0."]
@@ -782,14 +774,14 @@ impl PhyCtrl {
     #[doc = "Half rate sampling."]
     #[must_use]
     #[inline(always)]
-    pub const fn phy_half(&self) -> super::vals::PhyHalf {
+    pub const fn phy_half(&self) -> bool {
         let val = (self.0 >> 1usize) & 0x01;
-        super::vals::PhyHalf::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Half rate sampling."]
     #[inline(always)]
-    pub const fn set_phy_half(&mut self, val: super::vals::PhyHalf) {
-        self.0 = (self.0 & !(0x01 << 1usize)) | (((val.to_bits() as u32) & 0x01) << 1usize);
+    pub const fn set_phy_half(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
     }
 }
 impl Default for PhyCtrl {
@@ -811,7 +803,7 @@ impl defmt::Format for PhyCtrl {
     fn format(&self, f: defmt::Formatter) {
         defmt::write!(
             f,
-            "PhyCtrl {{ phy_fall: {:?}, phy_half: {:?} }}",
+            "PhyCtrl {{ phy_fall: {:?}, phy_half: {=bool:?} }}",
             self.phy_fall(),
             self.phy_half()
         )

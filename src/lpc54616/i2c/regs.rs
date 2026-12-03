@@ -6,62 +6,62 @@ impl Cfg {
     #[doc = "Master Enable. When disabled, configurations settings for the Master function are not changed, but the Master function is internally reset."]
     #[must_use]
     #[inline(always)]
-    pub const fn msten(&self) -> super::vals::Msten {
+    pub const fn msten(&self) -> bool {
         let val = (self.0 >> 0usize) & 0x01;
-        super::vals::Msten::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Master Enable. When disabled, configurations settings for the Master function are not changed, but the Master function is internally reset."]
     #[inline(always)]
-    pub const fn set_msten(&mut self, val: super::vals::Msten) {
-        self.0 = (self.0 & !(0x01 << 0usize)) | (((val.to_bits() as u32) & 0x01) << 0usize);
+    pub const fn set_msten(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
     }
     #[doc = "Slave Enable. When disabled, configurations settings for the Slave function are not changed, but the Slave function is internally reset."]
     #[must_use]
     #[inline(always)]
-    pub const fn slven(&self) -> super::vals::Slven {
+    pub const fn slven(&self) -> bool {
         let val = (self.0 >> 1usize) & 0x01;
-        super::vals::Slven::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Slave Enable. When disabled, configurations settings for the Slave function are not changed, but the Slave function is internally reset."]
     #[inline(always)]
-    pub const fn set_slven(&mut self, val: super::vals::Slven) {
-        self.0 = (self.0 & !(0x01 << 1usize)) | (((val.to_bits() as u32) & 0x01) << 1usize);
+    pub const fn set_slven(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
     }
     #[doc = "Monitor Enable. When disabled, configurations settings for the Monitor function are not changed, but the Monitor function is internally reset."]
     #[must_use]
     #[inline(always)]
-    pub const fn monen(&self) -> super::vals::Monen {
+    pub const fn monen(&self) -> bool {
         let val = (self.0 >> 2usize) & 0x01;
-        super::vals::Monen::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Monitor Enable. When disabled, configurations settings for the Monitor function are not changed, but the Monitor function is internally reset."]
     #[inline(always)]
-    pub const fn set_monen(&mut self, val: super::vals::Monen) {
-        self.0 = (self.0 & !(0x01 << 2usize)) | (((val.to_bits() as u32) & 0x01) << 2usize);
+    pub const fn set_monen(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
     }
     #[doc = "I2C bus Time-out Enable. When disabled, the time-out function is internally reset."]
     #[must_use]
     #[inline(always)]
-    pub const fn timeouten(&self) -> super::vals::Timeouten {
+    pub const fn timeouten(&self) -> bool {
         let val = (self.0 >> 3usize) & 0x01;
-        super::vals::Timeouten::from_bits(val as u8)
+        val != 0
     }
     #[doc = "I2C bus Time-out Enable. When disabled, the time-out function is internally reset."]
     #[inline(always)]
-    pub const fn set_timeouten(&mut self, val: super::vals::Timeouten) {
-        self.0 = (self.0 & !(0x01 << 3usize)) | (((val.to_bits() as u32) & 0x01) << 3usize);
+    pub const fn set_timeouten(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
     }
     #[doc = "Monitor function Clock Stretching."]
     #[must_use]
     #[inline(always)]
-    pub const fn monclkstr(&self) -> super::vals::Monclkstr {
+    pub const fn monclkstr(&self) -> bool {
         let val = (self.0 >> 4usize) & 0x01;
-        super::vals::Monclkstr::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Monitor function Clock Stretching."]
     #[inline(always)]
-    pub const fn set_monclkstr(&mut self, val: super::vals::Monclkstr) {
-        self.0 = (self.0 & !(0x01 << 4usize)) | (((val.to_bits() as u32) & 0x01) << 4usize);
+    pub const fn set_monclkstr(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
     }
     #[doc = "High-speed mode Capable enable. Since High Speed mode alters the way I2C pins drive and filter, as well as the timing for certain I2C signalling, enabling High-speed mode applies to all functions: Master, Slave, and Monitor."]
     #[must_use]
@@ -97,7 +97,7 @@ impl core::fmt::Debug for Cfg {
 #[cfg(feature = "defmt")]
 impl defmt::Format for Cfg {
     fn format(&self, f: defmt::Formatter) {
-        defmt :: write ! (f , "Cfg {{ msten: {:?}, slven: {:?}, monen: {:?}, timeouten: {:?}, monclkstr: {:?}, hscapable: {:?} }}" , self . msten () , self . slven () , self . monen () , self . timeouten () , self . monclkstr () , self . hscapable ())
+        defmt :: write ! (f , "Cfg {{ msten: {=bool:?}, slven: {=bool:?}, monen: {=bool:?}, timeouten: {=bool:?}, monclkstr: {=bool:?}, hscapable: {:?} }}" , self . msten () , self . slven () , self . monen () , self . timeouten () , self . monclkstr () , self . hscapable ())
     }
 }
 #[doc = "Clock pre-divider for the entire I2C interface. This determines what time increments are used for the MSTTIME register, and controls some timing of the Slave function."]
@@ -395,134 +395,134 @@ impl Intenset {
     #[doc = "Master Pending interrupt Enable."]
     #[must_use]
     #[inline(always)]
-    pub const fn mstpendingen(&self) -> super::vals::Mstpendingen {
+    pub const fn mstpendingen(&self) -> bool {
         let val = (self.0 >> 0usize) & 0x01;
-        super::vals::Mstpendingen::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Master Pending interrupt Enable."]
     #[inline(always)]
-    pub const fn set_mstpendingen(&mut self, val: super::vals::Mstpendingen) {
-        self.0 = (self.0 & !(0x01 << 0usize)) | (((val.to_bits() as u32) & 0x01) << 0usize);
+    pub const fn set_mstpendingen(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
     }
     #[doc = "Master Arbitration Loss interrupt Enable."]
     #[must_use]
     #[inline(always)]
-    pub const fn mstarblossen(&self) -> super::vals::Mstarblossen {
+    pub const fn mstarblossen(&self) -> bool {
         let val = (self.0 >> 4usize) & 0x01;
-        super::vals::Mstarblossen::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Master Arbitration Loss interrupt Enable."]
     #[inline(always)]
-    pub const fn set_mstarblossen(&mut self, val: super::vals::Mstarblossen) {
-        self.0 = (self.0 & !(0x01 << 4usize)) | (((val.to_bits() as u32) & 0x01) << 4usize);
+    pub const fn set_mstarblossen(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
     }
     #[doc = "Master Start/Stop Error interrupt Enable."]
     #[must_use]
     #[inline(always)]
-    pub const fn mstststperren(&self) -> super::vals::Mstststperren {
+    pub const fn mstststperren(&self) -> bool {
         let val = (self.0 >> 6usize) & 0x01;
-        super::vals::Mstststperren::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Master Start/Stop Error interrupt Enable."]
     #[inline(always)]
-    pub const fn set_mstststperren(&mut self, val: super::vals::Mstststperren) {
-        self.0 = (self.0 & !(0x01 << 6usize)) | (((val.to_bits() as u32) & 0x01) << 6usize);
+    pub const fn set_mstststperren(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
     }
     #[doc = "Slave Pending interrupt Enable."]
     #[must_use]
     #[inline(always)]
-    pub const fn slvpendingen(&self) -> super::vals::Slvpendingen {
+    pub const fn slvpendingen(&self) -> bool {
         let val = (self.0 >> 8usize) & 0x01;
-        super::vals::Slvpendingen::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Slave Pending interrupt Enable."]
     #[inline(always)]
-    pub const fn set_slvpendingen(&mut self, val: super::vals::Slvpendingen) {
-        self.0 = (self.0 & !(0x01 << 8usize)) | (((val.to_bits() as u32) & 0x01) << 8usize);
+    pub const fn set_slvpendingen(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
     }
     #[doc = "Slave Not Stretching interrupt Enable."]
     #[must_use]
     #[inline(always)]
-    pub const fn slvnotstren(&self) -> super::vals::Slvnotstren {
+    pub const fn slvnotstren(&self) -> bool {
         let val = (self.0 >> 11usize) & 0x01;
-        super::vals::Slvnotstren::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Slave Not Stretching interrupt Enable."]
     #[inline(always)]
-    pub const fn set_slvnotstren(&mut self, val: super::vals::Slvnotstren) {
-        self.0 = (self.0 & !(0x01 << 11usize)) | (((val.to_bits() as u32) & 0x01) << 11usize);
+    pub const fn set_slvnotstren(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
     }
     #[doc = "Slave Deselect interrupt Enable."]
     #[must_use]
     #[inline(always)]
-    pub const fn slvdeselen(&self) -> super::vals::Slvdeselen {
+    pub const fn slvdeselen(&self) -> bool {
         let val = (self.0 >> 15usize) & 0x01;
-        super::vals::Slvdeselen::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Slave Deselect interrupt Enable."]
     #[inline(always)]
-    pub const fn set_slvdeselen(&mut self, val: super::vals::Slvdeselen) {
-        self.0 = (self.0 & !(0x01 << 15usize)) | (((val.to_bits() as u32) & 0x01) << 15usize);
+    pub const fn set_slvdeselen(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
     }
     #[doc = "Monitor data Ready interrupt Enable."]
     #[must_use]
     #[inline(always)]
-    pub const fn monrdyen(&self) -> super::vals::Monrdyen {
+    pub const fn monrdyen(&self) -> bool {
         let val = (self.0 >> 16usize) & 0x01;
-        super::vals::Monrdyen::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Monitor data Ready interrupt Enable."]
     #[inline(always)]
-    pub const fn set_monrdyen(&mut self, val: super::vals::Monrdyen) {
-        self.0 = (self.0 & !(0x01 << 16usize)) | (((val.to_bits() as u32) & 0x01) << 16usize);
+    pub const fn set_monrdyen(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
     }
     #[doc = "Monitor Overrun interrupt Enable."]
     #[must_use]
     #[inline(always)]
-    pub const fn monoven(&self) -> super::vals::Monoven {
+    pub const fn monoven(&self) -> bool {
         let val = (self.0 >> 17usize) & 0x01;
-        super::vals::Monoven::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Monitor Overrun interrupt Enable."]
     #[inline(always)]
-    pub const fn set_monoven(&mut self, val: super::vals::Monoven) {
-        self.0 = (self.0 & !(0x01 << 17usize)) | (((val.to_bits() as u32) & 0x01) << 17usize);
+    pub const fn set_monoven(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
     }
     #[doc = "Monitor Idle interrupt Enable."]
     #[must_use]
     #[inline(always)]
-    pub const fn monidleen(&self) -> super::vals::Monidleen {
+    pub const fn monidleen(&self) -> bool {
         let val = (self.0 >> 19usize) & 0x01;
-        super::vals::Monidleen::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Monitor Idle interrupt Enable."]
     #[inline(always)]
-    pub const fn set_monidleen(&mut self, val: super::vals::Monidleen) {
-        self.0 = (self.0 & !(0x01 << 19usize)) | (((val.to_bits() as u32) & 0x01) << 19usize);
+    pub const fn set_monidleen(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
     }
     #[doc = "Event time-out interrupt Enable."]
     #[must_use]
     #[inline(always)]
-    pub const fn eventtimeouten(&self) -> super::vals::Eventtimeouten {
+    pub const fn eventtimeouten(&self) -> bool {
         let val = (self.0 >> 24usize) & 0x01;
-        super::vals::Eventtimeouten::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Event time-out interrupt Enable."]
     #[inline(always)]
-    pub const fn set_eventtimeouten(&mut self, val: super::vals::Eventtimeouten) {
-        self.0 = (self.0 & !(0x01 << 24usize)) | (((val.to_bits() as u32) & 0x01) << 24usize);
+    pub const fn set_eventtimeouten(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
     }
     #[doc = "SCL time-out interrupt Enable."]
     #[must_use]
     #[inline(always)]
-    pub const fn scltimeouten(&self) -> super::vals::Scltimeouten {
+    pub const fn scltimeouten(&self) -> bool {
         let val = (self.0 >> 25usize) & 0x01;
-        super::vals::Scltimeouten::from_bits(val as u8)
+        val != 0
     }
     #[doc = "SCL time-out interrupt Enable."]
     #[inline(always)]
-    pub const fn set_scltimeouten(&mut self, val: super::vals::Scltimeouten) {
-        self.0 = (self.0 & !(0x01 << 25usize)) | (((val.to_bits() as u32) & 0x01) << 25usize);
+    pub const fn set_scltimeouten(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
     }
 }
 impl Default for Intenset {
@@ -551,7 +551,7 @@ impl core::fmt::Debug for Intenset {
 #[cfg(feature = "defmt")]
 impl defmt::Format for Intenset {
     fn format(&self, f: defmt::Formatter) {
-        defmt :: write ! (f , "Intenset {{ mstpendingen: {:?}, mstarblossen: {:?}, mstststperren: {:?}, slvpendingen: {:?}, slvnotstren: {:?}, slvdeselen: {:?}, monrdyen: {:?}, monoven: {:?}, monidleen: {:?}, eventtimeouten: {:?}, scltimeouten: {:?} }}" , self . mstpendingen () , self . mstarblossen () , self . mstststperren () , self . slvpendingen () , self . slvnotstren () , self . slvdeselen () , self . monrdyen () , self . monoven () , self . monidleen () , self . eventtimeouten () , self . scltimeouten ())
+        defmt :: write ! (f , "Intenset {{ mstpendingen: {=bool:?}, mstarblossen: {=bool:?}, mstststperren: {=bool:?}, slvpendingen: {=bool:?}, slvnotstren: {=bool:?}, slvdeselen: {=bool:?}, monrdyen: {=bool:?}, monoven: {=bool:?}, monidleen: {=bool:?}, eventtimeouten: {=bool:?}, scltimeouten: {=bool:?} }}" , self . mstpendingen () , self . mstarblossen () , self . mstststperren () , self . slvpendingen () , self . slvnotstren () , self . slvdeselen () , self . monrdyen () , self . monoven () , self . monidleen () , self . eventtimeouten () , self . scltimeouten ())
     }
 }
 #[doc = "Interrupt Status register for Master, Slave, and Monitor functions."]
@@ -741,38 +741,38 @@ impl Monrxdat {
     #[doc = "Monitor Received Start."]
     #[must_use]
     #[inline(always)]
-    pub const fn monstart(&self) -> super::vals::Monstart {
+    pub const fn monstart(&self) -> bool {
         let val = (self.0 >> 8usize) & 0x01;
-        super::vals::Monstart::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Monitor Received Start."]
     #[inline(always)]
-    pub const fn set_monstart(&mut self, val: super::vals::Monstart) {
-        self.0 = (self.0 & !(0x01 << 8usize)) | (((val.to_bits() as u32) & 0x01) << 8usize);
+    pub const fn set_monstart(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
     }
     #[doc = "Monitor Received Repeated Start."]
     #[must_use]
     #[inline(always)]
-    pub const fn monrestart(&self) -> super::vals::Monrestart {
+    pub const fn monrestart(&self) -> bool {
         let val = (self.0 >> 9usize) & 0x01;
-        super::vals::Monrestart::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Monitor Received Repeated Start."]
     #[inline(always)]
-    pub const fn set_monrestart(&mut self, val: super::vals::Monrestart) {
-        self.0 = (self.0 & !(0x01 << 9usize)) | (((val.to_bits() as u32) & 0x01) << 9usize);
+    pub const fn set_monrestart(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
     }
     #[doc = "Monitor Received NACK."]
     #[must_use]
     #[inline(always)]
-    pub const fn monnack(&self) -> super::vals::Monnack {
+    pub const fn monnack(&self) -> bool {
         let val = (self.0 >> 10usize) & 0x01;
-        super::vals::Monnack::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Monitor Received NACK."]
     #[inline(always)]
-    pub const fn set_monnack(&mut self, val: super::vals::Monnack) {
-        self.0 = (self.0 & !(0x01 << 10usize)) | (((val.to_bits() as u32) & 0x01) << 10usize);
+    pub const fn set_monnack(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
     }
 }
 impl Default for Monrxdat {
@@ -794,14 +794,7 @@ impl core::fmt::Debug for Monrxdat {
 #[cfg(feature = "defmt")]
 impl defmt::Format for Monrxdat {
     fn format(&self, f: defmt::Formatter) {
-        defmt::write!(
-            f,
-            "Monrxdat {{ monrxdat: {=u8:?}, monstart: {:?}, monrestart: {:?}, monnack: {:?} }}",
-            self.monrxdat(),
-            self.monstart(),
-            self.monrestart(),
-            self.monnack()
-        )
+        defmt :: write ! (f , "Monrxdat {{ monrxdat: {=u8:?}, monstart: {=bool:?}, monrestart: {=bool:?}, monnack: {=bool:?} }}" , self . monrxdat () , self . monstart () , self . monrestart () , self . monnack ())
     }
 }
 #[doc = "Master control register."]
@@ -812,50 +805,50 @@ impl Mstctl {
     #[doc = "Master Continue. This bit is write-only."]
     #[must_use]
     #[inline(always)]
-    pub const fn mstcontinue(&self) -> super::vals::Mstcontinue {
+    pub const fn mstcontinue(&self) -> bool {
         let val = (self.0 >> 0usize) & 0x01;
-        super::vals::Mstcontinue::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Master Continue. This bit is write-only."]
     #[inline(always)]
-    pub const fn set_mstcontinue(&mut self, val: super::vals::Mstcontinue) {
-        self.0 = (self.0 & !(0x01 << 0usize)) | (((val.to_bits() as u32) & 0x01) << 0usize);
+    pub const fn set_mstcontinue(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
     }
     #[doc = "Master Start control. This bit is write-only."]
     #[must_use]
     #[inline(always)]
-    pub const fn mststart(&self) -> super::vals::Mststart {
+    pub const fn mststart(&self) -> bool {
         let val = (self.0 >> 1usize) & 0x01;
-        super::vals::Mststart::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Master Start control. This bit is write-only."]
     #[inline(always)]
-    pub const fn set_mststart(&mut self, val: super::vals::Mststart) {
-        self.0 = (self.0 & !(0x01 << 1usize)) | (((val.to_bits() as u32) & 0x01) << 1usize);
+    pub const fn set_mststart(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
     }
     #[doc = "Master Stop control. This bit is write-only."]
     #[must_use]
     #[inline(always)]
-    pub const fn mststop(&self) -> super::vals::Mststop {
+    pub const fn mststop(&self) -> bool {
         let val = (self.0 >> 2usize) & 0x01;
-        super::vals::Mststop::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Master Stop control. This bit is write-only."]
     #[inline(always)]
-    pub const fn set_mststop(&mut self, val: super::vals::Mststop) {
-        self.0 = (self.0 & !(0x01 << 2usize)) | (((val.to_bits() as u32) & 0x01) << 2usize);
+    pub const fn set_mststop(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
     }
     #[doc = "Master DMA enable. Data operations of the I2C can be performed with DMA. Protocol type operations such as Start, address, Stop, and address match must always be done with software, typically via an interrupt. Address acknowledgement must also be done by software except when the I2C is configured to be HSCAPABLE (and address acknowledgement is handled entirely by hardware) or when Automatic Operation is enabled. When a DMA data transfer is complete, MSTDMA must be cleared prior to beginning the next operation, typically a Start or Stop.This bit is read/write."]
     #[must_use]
     #[inline(always)]
-    pub const fn mstdma(&self) -> super::vals::Mstdma {
+    pub const fn mstdma(&self) -> bool {
         let val = (self.0 >> 3usize) & 0x01;
-        super::vals::Mstdma::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Master DMA enable. Data operations of the I2C can be performed with DMA. Protocol type operations such as Start, address, Stop, and address match must always be done with software, typically via an interrupt. Address acknowledgement must also be done by software except when the I2C is configured to be HSCAPABLE (and address acknowledgement is handled entirely by hardware) or when Automatic Operation is enabled. When a DMA data transfer is complete, MSTDMA must be cleared prior to beginning the next operation, typically a Start or Stop.This bit is read/write."]
     #[inline(always)]
-    pub const fn set_mstdma(&mut self, val: super::vals::Mstdma) {
-        self.0 = (self.0 & !(0x01 << 3usize)) | (((val.to_bits() as u32) & 0x01) << 3usize);
+    pub const fn set_mstdma(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
     }
 }
 impl Default for Mstctl {
@@ -877,14 +870,7 @@ impl core::fmt::Debug for Mstctl {
 #[cfg(feature = "defmt")]
 impl defmt::Format for Mstctl {
     fn format(&self, f: defmt::Formatter) {
-        defmt::write!(
-            f,
-            "Mstctl {{ mstcontinue: {:?}, mststart: {:?}, mststop: {:?}, mstdma: {:?} }}",
-            self.mstcontinue(),
-            self.mststart(),
-            self.mststop(),
-            self.mstdma()
-        )
+        defmt :: write ! (f , "Mstctl {{ mstcontinue: {=bool:?}, mststart: {=bool:?}, mststop: {=bool:?}, mstdma: {=bool:?} }}" , self . mstcontinue () , self . mststart () , self . mststop () , self . mstdma ())
     }
 }
 #[doc = "Combined Master receiver and transmitter data register."]
@@ -987,14 +973,14 @@ impl Slvadr {
     #[doc = "Slave Address n Disable."]
     #[must_use]
     #[inline(always)]
-    pub const fn sadisable(&self) -> super::vals::Sadisable {
+    pub const fn sadisable(&self) -> bool {
         let val = (self.0 >> 0usize) & 0x01;
-        super::vals::Sadisable::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Slave Address n Disable."]
     #[inline(always)]
-    pub const fn set_sadisable(&mut self, val: super::vals::Sadisable) {
-        self.0 = (self.0 & !(0x01 << 0usize)) | (((val.to_bits() as u32) & 0x01) << 0usize);
+    pub const fn set_sadisable(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
     }
     #[doc = "Slave Address. Seven bit slave address that is compared to received addresses if enabled."]
     #[must_use]
@@ -1011,14 +997,14 @@ impl Slvadr {
     #[doc = "Automatic NACK operation. Used in conjunction with AUTOACK and AUTOMATCHREAD, allows software to ignore I2C traffic while handling previous I2C data or other operations."]
     #[must_use]
     #[inline(always)]
-    pub const fn autonack(&self) -> super::vals::Autonack {
+    pub const fn autonack(&self) -> bool {
         let val = (self.0 >> 15usize) & 0x01;
-        super::vals::Autonack::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Automatic NACK operation. Used in conjunction with AUTOACK and AUTOMATCHREAD, allows software to ignore I2C traffic while handling previous I2C data or other operations."]
     #[inline(always)]
-    pub const fn set_autonack(&mut self, val: super::vals::Autonack) {
-        self.0 = (self.0 & !(0x01 << 15usize)) | (((val.to_bits() as u32) & 0x01) << 15usize);
+    pub const fn set_autonack(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
     }
 }
 impl Default for Slvadr {
@@ -1041,7 +1027,7 @@ impl defmt::Format for Slvadr {
     fn format(&self, f: defmt::Formatter) {
         defmt::write!(
             f,
-            "Slvadr {{ sadisable: {:?}, slvadr: {=u8:?}, autonack: {:?} }}",
+            "Slvadr {{ sadisable: {=bool:?}, slvadr: {=u8:?}, autonack: {=bool:?} }}",
             self.sadisable(),
             self.slvadr(),
             self.autonack()
@@ -1056,50 +1042,50 @@ impl Slvctl {
     #[doc = "Slave Continue."]
     #[must_use]
     #[inline(always)]
-    pub const fn slvcontinue(&self) -> super::vals::Slvcontinue {
+    pub const fn slvcontinue(&self) -> bool {
         let val = (self.0 >> 0usize) & 0x01;
-        super::vals::Slvcontinue::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Slave Continue."]
     #[inline(always)]
-    pub const fn set_slvcontinue(&mut self, val: super::vals::Slvcontinue) {
-        self.0 = (self.0 & !(0x01 << 0usize)) | (((val.to_bits() as u32) & 0x01) << 0usize);
+    pub const fn set_slvcontinue(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
     }
     #[doc = "Slave NACK."]
     #[must_use]
     #[inline(always)]
-    pub const fn slvnack(&self) -> super::vals::Slvnack {
+    pub const fn slvnack(&self) -> bool {
         let val = (self.0 >> 1usize) & 0x01;
-        super::vals::Slvnack::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Slave NACK."]
     #[inline(always)]
-    pub const fn set_slvnack(&mut self, val: super::vals::Slvnack) {
-        self.0 = (self.0 & !(0x01 << 1usize)) | (((val.to_bits() as u32) & 0x01) << 1usize);
+    pub const fn set_slvnack(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
     }
     #[doc = "Slave DMA enable."]
     #[must_use]
     #[inline(always)]
-    pub const fn slvdma(&self) -> super::vals::Slvdma {
+    pub const fn slvdma(&self) -> bool {
         let val = (self.0 >> 3usize) & 0x01;
-        super::vals::Slvdma::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Slave DMA enable."]
     #[inline(always)]
-    pub const fn set_slvdma(&mut self, val: super::vals::Slvdma) {
-        self.0 = (self.0 & !(0x01 << 3usize)) | (((val.to_bits() as u32) & 0x01) << 3usize);
+    pub const fn set_slvdma(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
     }
     #[doc = "Automatic Acknowledge.When this bit is set, it will cause an I2C header which matches SLVADR0 and the direction set by AUTOMATCHREAD to be ACKed immediately; this is used with DMA to allow processing of the data without intervention. If this bit is clear and a header matches SLVADR0, the behavior is controlled by AUTONACK in the SLVADR0 register: allowing NACK or interrupt."]
     #[must_use]
     #[inline(always)]
-    pub const fn autoack(&self) -> super::vals::Autoack {
+    pub const fn autoack(&self) -> bool {
         let val = (self.0 >> 8usize) & 0x01;
-        super::vals::Autoack::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Automatic Acknowledge.When this bit is set, it will cause an I2C header which matches SLVADR0 and the direction set by AUTOMATCHREAD to be ACKed immediately; this is used with DMA to allow processing of the data without intervention. If this bit is clear and a header matches SLVADR0, the behavior is controlled by AUTONACK in the SLVADR0 register: allowing NACK or interrupt."]
     #[inline(always)]
-    pub const fn set_autoack(&mut self, val: super::vals::Autoack) {
-        self.0 = (self.0 & !(0x01 << 8usize)) | (((val.to_bits() as u32) & 0x01) << 8usize);
+    pub const fn set_autoack(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
     }
     #[doc = "When AUTOACK is set, this bit controls whether it matches a read or write request on the next header with an address matching SLVADR0. Since DMA needs to be configured to match the transfer direction, the direction needs to be specified. This bit allows a direction to be chosen for the next operation."]
     #[must_use]
@@ -1134,7 +1120,7 @@ impl core::fmt::Debug for Slvctl {
 #[cfg(feature = "defmt")]
 impl defmt::Format for Slvctl {
     fn format(&self, f: defmt::Formatter) {
-        defmt :: write ! (f , "Slvctl {{ slvcontinue: {:?}, slvnack: {:?}, slvdma: {:?}, autoack: {:?}, automatchread: {:?} }}" , self . slvcontinue () , self . slvnack () , self . slvdma () , self . autoack () , self . automatchread ())
+        defmt :: write ! (f , "Slvctl {{ slvcontinue: {=bool:?}, slvnack: {=bool:?}, slvdma: {=bool:?}, autoack: {=bool:?}, automatchread: {:?} }}" , self . slvcontinue () , self . slvnack () , self . slvdma () , self . autoack () , self . automatchread ())
     }
 }
 #[doc = "Combined Slave receiver and transmitter data register."]
@@ -1237,14 +1223,14 @@ impl Stat {
     #[doc = "Master Pending. Indicates that the Master is waiting to continue communication on the I2C-bus (pending) or is idle. When the master is pending, the MSTSTATE bits indicate what type of software service if any the master expects. This flag will cause an interrupt when set if, enabled via the INTENSET register. The MSTPENDING flag is not set when the DMA is handling an event (if the MSTDMA bit in the MSTCTL register is set). If the master is in the idle state, and no communication is needed, mask this interrupt."]
     #[must_use]
     #[inline(always)]
-    pub const fn mstpending(&self) -> super::vals::Mstpending {
+    pub const fn mstpending(&self) -> bool {
         let val = (self.0 >> 0usize) & 0x01;
-        super::vals::Mstpending::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Master Pending. Indicates that the Master is waiting to continue communication on the I2C-bus (pending) or is idle. When the master is pending, the MSTSTATE bits indicate what type of software service if any the master expects. This flag will cause an interrupt when set if, enabled via the INTENSET register. The MSTPENDING flag is not set when the DMA is handling an event (if the MSTDMA bit in the MSTCTL register is set). If the master is in the idle state, and no communication is needed, mask this interrupt."]
     #[inline(always)]
-    pub const fn set_mstpending(&mut self, val: super::vals::Mstpending) {
-        self.0 = (self.0 & !(0x01 << 0usize)) | (((val.to_bits() as u32) & 0x01) << 0usize);
+    pub const fn set_mstpending(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
     }
     #[doc = "Master State code. The master state code reflects the master state when the MSTPENDING bit is set, that is the master is pending or in the idle state. Each value of this field indicates a specific required service for the Master function. All other values are reserved. See Table 400 for details of state values and appropriate responses."]
     #[must_use]
@@ -1261,38 +1247,38 @@ impl Stat {
     #[doc = "Master Arbitration Loss flag. This flag can be cleared by software writing a 1 to this bit. It is also cleared automatically a 1 is written to MSTCONTINUE."]
     #[must_use]
     #[inline(always)]
-    pub const fn mstarbloss(&self) -> super::vals::Mstarbloss {
+    pub const fn mstarbloss(&self) -> bool {
         let val = (self.0 >> 4usize) & 0x01;
-        super::vals::Mstarbloss::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Master Arbitration Loss flag. This flag can be cleared by software writing a 1 to this bit. It is also cleared automatically a 1 is written to MSTCONTINUE."]
     #[inline(always)]
-    pub const fn set_mstarbloss(&mut self, val: super::vals::Mstarbloss) {
-        self.0 = (self.0 & !(0x01 << 4usize)) | (((val.to_bits() as u32) & 0x01) << 4usize);
+    pub const fn set_mstarbloss(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
     }
     #[doc = "Master Start/Stop Error flag. This flag can be cleared by software writing a 1 to this bit. It is also cleared automatically a 1 is written to MSTCONTINUE."]
     #[must_use]
     #[inline(always)]
-    pub const fn mstststperr(&self) -> super::vals::Mstststperr {
+    pub const fn mstststperr(&self) -> bool {
         let val = (self.0 >> 6usize) & 0x01;
-        super::vals::Mstststperr::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Master Start/Stop Error flag. This flag can be cleared by software writing a 1 to this bit. It is also cleared automatically a 1 is written to MSTCONTINUE."]
     #[inline(always)]
-    pub const fn set_mstststperr(&mut self, val: super::vals::Mstststperr) {
-        self.0 = (self.0 & !(0x01 << 6usize)) | (((val.to_bits() as u32) & 0x01) << 6usize);
+    pub const fn set_mstststperr(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
     }
     #[doc = "Slave Pending. Indicates that the Slave function is waiting to continue communication on the I2C-bus and needs software service. This flag will cause an interrupt when set if enabled via INTENSET. The SLVPENDING flag is not set when the DMA is handling an event (if the SLVDMA bit in the SLVCTL register is set). The SLVPENDING flag is read-only and is automatically cleared when a 1 is written to the SLVCONTINUE bit in the SLVCTL register. The point in time when SlvPending is set depends on whether the I2C interface is in HSCAPABLE mode. See Section 25.7.2.2.2. When the I2C interface is configured to be HSCAPABLE, HS master codes are detected automatically. Due to the requirements of the HS I2C specification, slave addresses must also be detected automatically, since the address must be acknowledged before the clock can be stretched."]
     #[must_use]
     #[inline(always)]
-    pub const fn slvpending(&self) -> super::vals::Slvpending {
+    pub const fn slvpending(&self) -> bool {
         let val = (self.0 >> 8usize) & 0x01;
-        super::vals::Slvpending::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Slave Pending. Indicates that the Slave function is waiting to continue communication on the I2C-bus and needs software service. This flag will cause an interrupt when set if enabled via INTENSET. The SLVPENDING flag is not set when the DMA is handling an event (if the SLVDMA bit in the SLVCTL register is set). The SLVPENDING flag is read-only and is automatically cleared when a 1 is written to the SLVCONTINUE bit in the SLVCTL register. The point in time when SlvPending is set depends on whether the I2C interface is in HSCAPABLE mode. See Section 25.7.2.2.2. When the I2C interface is configured to be HSCAPABLE, HS master codes are detected automatically. Due to the requirements of the HS I2C specification, slave addresses must also be detected automatically, since the address must be acknowledged before the clock can be stretched."]
     #[inline(always)]
-    pub const fn set_slvpending(&mut self, val: super::vals::Slvpending) {
-        self.0 = (self.0 & !(0x01 << 8usize)) | (((val.to_bits() as u32) & 0x01) << 8usize);
+    pub const fn set_slvpending(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
     }
     #[doc = "Slave State code. Each value of this field indicates a specific required service for the Slave function. All other values are reserved. See Table 401 for state values and actions. note that the occurrence of some states and how they are handled are affected by DMA mode and Automatic Operation modes."]
     #[must_use]
@@ -1309,14 +1295,14 @@ impl Stat {
     #[doc = "Slave Not Stretching. Indicates when the slave function is stretching the I2C clock. This is needed in order to gracefully invoke Deep Sleep or Power-down modes during slave operation. This read-only flag reflects the slave function status in real time."]
     #[must_use]
     #[inline(always)]
-    pub const fn slvnotstr(&self) -> super::vals::Slvnotstr {
+    pub const fn slvnotstr(&self) -> bool {
         let val = (self.0 >> 11usize) & 0x01;
-        super::vals::Slvnotstr::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Slave Not Stretching. Indicates when the slave function is stretching the I2C clock. This is needed in order to gracefully invoke Deep Sleep or Power-down modes during slave operation. This read-only flag reflects the slave function status in real time."]
     #[inline(always)]
-    pub const fn set_slvnotstr(&mut self, val: super::vals::Slvnotstr) {
-        self.0 = (self.0 & !(0x01 << 11usize)) | (((val.to_bits() as u32) & 0x01) << 11usize);
+    pub const fn set_slvnotstr(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
     }
     #[doc = "Slave address match Index. This field is valid when the I2C slave function has been selected by receiving an address that matches one of the slave addresses defined by any enabled slave address registers, and provides an identification of the address that was matched. It is possible that more than one address could be matched, but only one match can be reported here."]
     #[must_use]
@@ -1333,98 +1319,98 @@ impl Stat {
     #[doc = "Slave selected flag. SLVSEL is set after an address match when software tells the Slave function to acknowledge the address, or when the address has been automatically acknowledged. It is cleared when another address cycle presents an address that does not match an enabled address on the Slave function, when slave software decides to NACK a matched address, when there is a Stop detected on the bus, when the master NACKs slave data, and in some combinations of Automatic Operation. SLVSEL is not cleared if software NACKs data."]
     #[must_use]
     #[inline(always)]
-    pub const fn slvsel(&self) -> super::vals::Slvsel {
+    pub const fn slvsel(&self) -> bool {
         let val = (self.0 >> 14usize) & 0x01;
-        super::vals::Slvsel::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Slave selected flag. SLVSEL is set after an address match when software tells the Slave function to acknowledge the address, or when the address has been automatically acknowledged. It is cleared when another address cycle presents an address that does not match an enabled address on the Slave function, when slave software decides to NACK a matched address, when there is a Stop detected on the bus, when the master NACKs slave data, and in some combinations of Automatic Operation. SLVSEL is not cleared if software NACKs data."]
     #[inline(always)]
-    pub const fn set_slvsel(&mut self, val: super::vals::Slvsel) {
-        self.0 = (self.0 & !(0x01 << 14usize)) | (((val.to_bits() as u32) & 0x01) << 14usize);
+    pub const fn set_slvsel(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
     }
     #[doc = "Slave Deselected flag. This flag will cause an interrupt when set if enabled via INTENSET. This flag can be cleared by writing a 1 to this bit."]
     #[must_use]
     #[inline(always)]
-    pub const fn slvdesel(&self) -> super::vals::Slvdesel {
+    pub const fn slvdesel(&self) -> bool {
         let val = (self.0 >> 15usize) & 0x01;
-        super::vals::Slvdesel::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Slave Deselected flag. This flag will cause an interrupt when set if enabled via INTENSET. This flag can be cleared by writing a 1 to this bit."]
     #[inline(always)]
-    pub const fn set_slvdesel(&mut self, val: super::vals::Slvdesel) {
-        self.0 = (self.0 & !(0x01 << 15usize)) | (((val.to_bits() as u32) & 0x01) << 15usize);
+    pub const fn set_slvdesel(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
     }
     #[doc = "Monitor Ready. This flag is cleared when the MONRXDAT register is read."]
     #[must_use]
     #[inline(always)]
-    pub const fn monrdy(&self) -> super::vals::Monrdy {
+    pub const fn monrdy(&self) -> bool {
         let val = (self.0 >> 16usize) & 0x01;
-        super::vals::Monrdy::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Monitor Ready. This flag is cleared when the MONRXDAT register is read."]
     #[inline(always)]
-    pub const fn set_monrdy(&mut self, val: super::vals::Monrdy) {
-        self.0 = (self.0 & !(0x01 << 16usize)) | (((val.to_bits() as u32) & 0x01) << 16usize);
+    pub const fn set_monrdy(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
     }
     #[doc = "Monitor Overflow flag."]
     #[must_use]
     #[inline(always)]
-    pub const fn monov(&self) -> super::vals::Monov {
+    pub const fn monov(&self) -> bool {
         let val = (self.0 >> 17usize) & 0x01;
-        super::vals::Monov::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Monitor Overflow flag."]
     #[inline(always)]
-    pub const fn set_monov(&mut self, val: super::vals::Monov) {
-        self.0 = (self.0 & !(0x01 << 17usize)) | (((val.to_bits() as u32) & 0x01) << 17usize);
+    pub const fn set_monov(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
     }
     #[doc = "Monitor Active flag. Indicates when the Monitor function considers the I 2C bus to be active. Active is defined here as when some Master is on the bus: a bus Start has occurred more recently than a bus Stop."]
     #[must_use]
     #[inline(always)]
-    pub const fn monactive(&self) -> super::vals::Monactive {
+    pub const fn monactive(&self) -> bool {
         let val = (self.0 >> 18usize) & 0x01;
-        super::vals::Monactive::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Monitor Active flag. Indicates when the Monitor function considers the I 2C bus to be active. Active is defined here as when some Master is on the bus: a bus Start has occurred more recently than a bus Stop."]
     #[inline(always)]
-    pub const fn set_monactive(&mut self, val: super::vals::Monactive) {
-        self.0 = (self.0 & !(0x01 << 18usize)) | (((val.to_bits() as u32) & 0x01) << 18usize);
+    pub const fn set_monactive(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
     }
     #[doc = "Monitor Idle flag. This flag is set when the Monitor function sees the I2C bus change from active to inactive. This can be used by software to decide when to process data accumulated by the Monitor function. This flag will cause an interrupt when set if enabled via the INTENSET register. The flag can be cleared by writing a 1 to this bit."]
     #[must_use]
     #[inline(always)]
-    pub const fn monidle(&self) -> super::vals::Monidle {
+    pub const fn monidle(&self) -> bool {
         let val = (self.0 >> 19usize) & 0x01;
-        super::vals::Monidle::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Monitor Idle flag. This flag is set when the Monitor function sees the I2C bus change from active to inactive. This can be used by software to decide when to process data accumulated by the Monitor function. This flag will cause an interrupt when set if enabled via the INTENSET register. The flag can be cleared by writing a 1 to this bit."]
     #[inline(always)]
-    pub const fn set_monidle(&mut self, val: super::vals::Monidle) {
-        self.0 = (self.0 & !(0x01 << 19usize)) | (((val.to_bits() as u32) & 0x01) << 19usize);
+    pub const fn set_monidle(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
     }
     #[doc = "Event Time-out Interrupt flag. Indicates when the time between events has been longer than the time specified by the TIMEOUT register. Events include Start, Stop, and clock edges. The flag is cleared by writing a 1 to this bit. No time-out is created when the I2C-bus is idle."]
     #[must_use]
     #[inline(always)]
-    pub const fn eventtimeout(&self) -> super::vals::Eventtimeout {
+    pub const fn eventtimeout(&self) -> bool {
         let val = (self.0 >> 24usize) & 0x01;
-        super::vals::Eventtimeout::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Event Time-out Interrupt flag. Indicates when the time between events has been longer than the time specified by the TIMEOUT register. Events include Start, Stop, and clock edges. The flag is cleared by writing a 1 to this bit. No time-out is created when the I2C-bus is idle."]
     #[inline(always)]
-    pub const fn set_eventtimeout(&mut self, val: super::vals::Eventtimeout) {
-        self.0 = (self.0 & !(0x01 << 24usize)) | (((val.to_bits() as u32) & 0x01) << 24usize);
+    pub const fn set_eventtimeout(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
     }
     #[doc = "SCL Time-out Interrupt flag. Indicates when SCL has remained low longer than the time specific by the TIMEOUT register. The flag is cleared by writing a 1 to this bit."]
     #[must_use]
     #[inline(always)]
-    pub const fn scltimeout(&self) -> super::vals::Scltimeout {
+    pub const fn scltimeout(&self) -> bool {
         let val = (self.0 >> 25usize) & 0x01;
-        super::vals::Scltimeout::from_bits(val as u8)
+        val != 0
     }
     #[doc = "SCL Time-out Interrupt flag. Indicates when SCL has remained low longer than the time specific by the TIMEOUT register. The flag is cleared by writing a 1 to this bit."]
     #[inline(always)]
-    pub const fn set_scltimeout(&mut self, val: super::vals::Scltimeout) {
-        self.0 = (self.0 & !(0x01 << 25usize)) | (((val.to_bits() as u32) & 0x01) << 25usize);
+    pub const fn set_scltimeout(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
     }
 }
 impl Default for Stat {
@@ -1458,7 +1444,7 @@ impl core::fmt::Debug for Stat {
 #[cfg(feature = "defmt")]
 impl defmt::Format for Stat {
     fn format(&self, f: defmt::Formatter) {
-        defmt :: write ! (f , "Stat {{ mstpending: {:?}, mststate: {:?}, mstarbloss: {:?}, mstststperr: {:?}, slvpending: {:?}, slvstate: {:?}, slvnotstr: {:?}, slvidx: {:?}, slvsel: {:?}, slvdesel: {:?}, monrdy: {:?}, monov: {:?}, monactive: {:?}, monidle: {:?}, eventtimeout: {:?}, scltimeout: {:?} }}" , self . mstpending () , self . mststate () , self . mstarbloss () , self . mstststperr () , self . slvpending () , self . slvstate () , self . slvnotstr () , self . slvidx () , self . slvsel () , self . slvdesel () , self . monrdy () , self . monov () , self . monactive () , self . monidle () , self . eventtimeout () , self . scltimeout ())
+        defmt :: write ! (f , "Stat {{ mstpending: {=bool:?}, mststate: {:?}, mstarbloss: {=bool:?}, mstststperr: {=bool:?}, slvpending: {=bool:?}, slvstate: {:?}, slvnotstr: {=bool:?}, slvidx: {:?}, slvsel: {=bool:?}, slvdesel: {=bool:?}, monrdy: {=bool:?}, monov: {=bool:?}, monactive: {=bool:?}, monidle: {=bool:?}, eventtimeout: {=bool:?}, scltimeout: {=bool:?} }}" , self . mstpending () , self . mststate () , self . mstarbloss () , self . mstststperr () , self . slvpending () , self . slvstate () , self . slvnotstr () , self . slvidx () , self . slvsel () , self . slvdesel () , self . monrdy () , self . monov () , self . monactive () , self . monidle () , self . eventtimeout () , self . scltimeout ())
     }
 }
 #[doc = "Time-out value register."]

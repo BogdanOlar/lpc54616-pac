@@ -6,26 +6,26 @@ impl Cfg {
     #[doc = "Peripheral request Enable. If a DMA channel is used to perform a memory-to-memory move, any peripheral DMA request associated with that channel can be disabled to prevent any interaction between the peripheral and the DMA controller."]
     #[must_use]
     #[inline(always)]
-    pub const fn periphreqen(&self) -> super::vals::Periphreqen {
+    pub const fn periphreqen(&self) -> bool {
         let val = (self.0 >> 0usize) & 0x01;
-        super::vals::Periphreqen::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Peripheral request Enable. If a DMA channel is used to perform a memory-to-memory move, any peripheral DMA request associated with that channel can be disabled to prevent any interaction between the peripheral and the DMA controller."]
     #[inline(always)]
-    pub const fn set_periphreqen(&mut self, val: super::vals::Periphreqen) {
-        self.0 = (self.0 & !(0x01 << 0usize)) | (((val.to_bits() as u32) & 0x01) << 0usize);
+    pub const fn set_periphreqen(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
     }
     #[doc = "Hardware Triggering Enable for this channel."]
     #[must_use]
     #[inline(always)]
-    pub const fn hwtrigen(&self) -> super::vals::Hwtrigen {
+    pub const fn hwtrigen(&self) -> bool {
         let val = (self.0 >> 1usize) & 0x01;
-        super::vals::Hwtrigen::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Hardware Triggering Enable for this channel."]
     #[inline(always)]
-    pub const fn set_hwtrigen(&mut self, val: super::vals::Hwtrigen) {
-        self.0 = (self.0 & !(0x01 << 1usize)) | (((val.to_bits() as u32) & 0x01) << 1usize);
+    pub const fn set_hwtrigen(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
     }
     #[doc = "Trigger Polarity. Selects the polarity of a hardware trigger for this channel."]
     #[must_use]
@@ -54,14 +54,14 @@ impl Cfg {
     #[doc = "Trigger Burst. Selects whether hardware triggers cause a single or burst transfer."]
     #[must_use]
     #[inline(always)]
-    pub const fn trigburst(&self) -> super::vals::Trigburst {
+    pub const fn trigburst(&self) -> bool {
         let val = (self.0 >> 6usize) & 0x01;
-        super::vals::Trigburst::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Trigger Burst. Selects whether hardware triggers cause a single or burst transfer."]
     #[inline(always)]
-    pub const fn set_trigburst(&mut self, val: super::vals::Trigburst) {
-        self.0 = (self.0 & !(0x01 << 6usize)) | (((val.to_bits() as u32) & 0x01) << 6usize);
+    pub const fn set_trigburst(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
     }
     #[doc = "Burst Power is used in two ways. It always selects the address wrap size when SRCBURSTWRAP and/or DSTBURSTWRAP modes are selected (see descriptions elsewhere in this register). When the TRIGBURST field elsewhere in this register = 1, Burst Power selects how many transfers are performed for each DMA trigger. This can be used, for example, with peripherals that contain a FIFO that can initiate a DMA operation when the FIFO reaches a certain level. 0000: Burst size = 1 (20). 0001: Burst size = 2 (21). 0010: Burst size = 4 (22). 1010: Burst size = 1024 (210). This corresponds to the maximum supported transfer count. others: not supported. The total transfer length as defined in the XFERCOUNT bits in the XFERCFG register must be an even multiple of the burst size."]
     #[must_use]
@@ -78,26 +78,26 @@ impl Cfg {
     #[doc = "Source Burst Wrap. When enabled, the source data address for the DMA is 'wrapped', meaning that the source address range for each burst will be the same. As an example, this could be used to read several sequential registers from a peripheral for each DMA burst, reading the same registers again for each burst."]
     #[must_use]
     #[inline(always)]
-    pub const fn srcburstwrap(&self) -> super::vals::Srcburstwrap {
+    pub const fn srcburstwrap(&self) -> bool {
         let val = (self.0 >> 14usize) & 0x01;
-        super::vals::Srcburstwrap::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Source Burst Wrap. When enabled, the source data address for the DMA is 'wrapped', meaning that the source address range for each burst will be the same. As an example, this could be used to read several sequential registers from a peripheral for each DMA burst, reading the same registers again for each burst."]
     #[inline(always)]
-    pub const fn set_srcburstwrap(&mut self, val: super::vals::Srcburstwrap) {
-        self.0 = (self.0 & !(0x01 << 14usize)) | (((val.to_bits() as u32) & 0x01) << 14usize);
+    pub const fn set_srcburstwrap(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
     }
     #[doc = "Destination Burst Wrap. When enabled, the destination data address for the DMA is 'wrapped', meaning that the destination address range for each burst will be the same. As an example, this could be used to write several sequential registers to a peripheral for each DMA burst, writing the same registers again for each burst."]
     #[must_use]
     #[inline(always)]
-    pub const fn dstburstwrap(&self) -> super::vals::Dstburstwrap {
+    pub const fn dstburstwrap(&self) -> bool {
         let val = (self.0 >> 15usize) & 0x01;
-        super::vals::Dstburstwrap::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Destination Burst Wrap. When enabled, the destination data address for the DMA is 'wrapped', meaning that the destination address range for each burst will be the same. As an example, this could be used to write several sequential registers to a peripheral for each DMA burst, writing the same registers again for each burst."]
     #[inline(always)]
-    pub const fn set_dstburstwrap(&mut self, val: super::vals::Dstburstwrap) {
-        self.0 = (self.0 & !(0x01 << 15usize)) | (((val.to_bits() as u32) & 0x01) << 15usize);
+    pub const fn set_dstburstwrap(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
     }
     #[doc = "Priority of this channel when multiple DMA requests are pending. Eight priority levels are supported: 0x0 = highest priority. 0x7 = lowest priority."]
     #[must_use]
@@ -136,7 +136,7 @@ impl core::fmt::Debug for Cfg {
 #[cfg(feature = "defmt")]
 impl defmt::Format for Cfg {
     fn format(&self, f: defmt::Formatter) {
-        defmt :: write ! (f , "Cfg {{ periphreqen: {:?}, hwtrigen: {:?}, trigpol: {:?}, trigtype: {:?}, trigburst: {:?}, burstpower: {=u8:?}, srcburstwrap: {:?}, dstburstwrap: {:?}, chpriority: {=u8:?} }}" , self . periphreqen () , self . hwtrigen () , self . trigpol () , self . trigtype () , self . trigburst () , self . burstpower () , self . srcburstwrap () , self . dstburstwrap () , self . chpriority ())
+        defmt :: write ! (f , "Cfg {{ periphreqen: {=bool:?}, hwtrigen: {=bool:?}, trigpol: {:?}, trigtype: {:?}, trigburst: {=bool:?}, burstpower: {=u8:?}, srcburstwrap: {=bool:?}, dstburstwrap: {=bool:?}, chpriority: {=u8:?} }}" , self . periphreqen () , self . hwtrigen () , self . trigpol () , self . trigtype () , self . trigburst () , self . burstpower () , self . srcburstwrap () , self . dstburstwrap () , self . chpriority ())
     }
 }
 #[doc = "Control and status register for DMA channel."]
@@ -147,26 +147,26 @@ impl Ctlstat {
     #[doc = "Valid pending flag for this channel. This bit is set when a 1 is written to the corresponding bit in the related SETVALID register when CFGVALID = 1 for the same channel."]
     #[must_use]
     #[inline(always)]
-    pub const fn validpending(&self) -> super::vals::Validpending {
+    pub const fn validpending(&self) -> bool {
         let val = (self.0 >> 0usize) & 0x01;
-        super::vals::Validpending::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Valid pending flag for this channel. This bit is set when a 1 is written to the corresponding bit in the related SETVALID register when CFGVALID = 1 for the same channel."]
     #[inline(always)]
-    pub const fn set_validpending(&mut self, val: super::vals::Validpending) {
-        self.0 = (self.0 & !(0x01 << 0usize)) | (((val.to_bits() as u32) & 0x01) << 0usize);
+    pub const fn set_validpending(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
     }
     #[doc = "Trigger flag. Indicates that the trigger for this channel is currently set. This bit is cleared at the end of an entire transfer or upon reload when CLRTRIG = 1."]
     #[must_use]
     #[inline(always)]
-    pub const fn trig(&self) -> super::vals::Trig {
+    pub const fn trig(&self) -> bool {
         let val = (self.0 >> 2usize) & 0x01;
-        super::vals::Trig::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Trigger flag. Indicates that the trigger for this channel is currently set. This bit is cleared at the end of an entire transfer or upon reload when CLRTRIG = 1."]
     #[inline(always)]
-    pub const fn set_trig(&mut self, val: super::vals::Trig) {
-        self.0 = (self.0 & !(0x01 << 2usize)) | (((val.to_bits() as u32) & 0x01) << 2usize);
+    pub const fn set_trig(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
     }
 }
 impl Default for Ctlstat {
@@ -188,7 +188,7 @@ impl defmt::Format for Ctlstat {
     fn format(&self, f: defmt::Formatter) {
         defmt::write!(
             f,
-            "Ctlstat {{ validpending: {:?}, trig: {:?} }}",
+            "Ctlstat {{ validpending: {=bool:?}, trig: {=bool:?} }}",
             self.validpending(),
             self.trig()
         )
@@ -202,14 +202,14 @@ impl Ctrl {
     #[doc = "DMA controller master enable."]
     #[must_use]
     #[inline(always)]
-    pub const fn enable(&self) -> super::vals::Enable {
+    pub const fn enable(&self) -> bool {
         let val = (self.0 >> 0usize) & 0x01;
-        super::vals::Enable::from_bits(val as u8)
+        val != 0
     }
     #[doc = "DMA controller master enable."]
     #[inline(always)]
-    pub const fn set_enable(&mut self, val: super::vals::Enable) {
-        self.0 = (self.0 & !(0x01 << 0usize)) | (((val.to_bits() as u32) & 0x01) << 0usize);
+    pub const fn set_enable(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
     }
 }
 impl Default for Ctrl {
@@ -228,7 +228,7 @@ impl core::fmt::Debug for Ctrl {
 #[cfg(feature = "defmt")]
 impl defmt::Format for Ctrl {
     fn format(&self, f: defmt::Formatter) {
-        defmt::write!(f, "Ctrl {{ enable: {:?} }}", self.enable())
+        defmt::write!(f, "Ctrl {{ enable: {=bool:?} }}", self.enable())
     }
 }
 #[doc = "Interrupt status."]
@@ -239,26 +239,26 @@ impl Intstat {
     #[doc = "Summarizes whether any enabled interrupts (other than error interrupts) are pending."]
     #[must_use]
     #[inline(always)]
-    pub const fn activeint(&self) -> super::vals::Activeint {
+    pub const fn activeint(&self) -> bool {
         let val = (self.0 >> 1usize) & 0x01;
-        super::vals::Activeint::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Summarizes whether any enabled interrupts (other than error interrupts) are pending."]
     #[inline(always)]
-    pub const fn set_activeint(&mut self, val: super::vals::Activeint) {
-        self.0 = (self.0 & !(0x01 << 1usize)) | (((val.to_bits() as u32) & 0x01) << 1usize);
+    pub const fn set_activeint(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
     }
     #[doc = "Summarizes whether any error interrupts are pending."]
     #[must_use]
     #[inline(always)]
-    pub const fn activeerrint(&self) -> super::vals::Activeerrint {
+    pub const fn activeerrint(&self) -> bool {
         let val = (self.0 >> 2usize) & 0x01;
-        super::vals::Activeerrint::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Summarizes whether any error interrupts are pending."]
     #[inline(always)]
-    pub const fn set_activeerrint(&mut self, val: super::vals::Activeerrint) {
-        self.0 = (self.0 & !(0x01 << 2usize)) | (((val.to_bits() as u32) & 0x01) << 2usize);
+    pub const fn set_activeerrint(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
     }
 }
 impl Default for Intstat {
@@ -280,7 +280,7 @@ impl defmt::Format for Intstat {
     fn format(&self, f: defmt::Formatter) {
         defmt::write!(
             f,
-            "Intstat {{ activeint: {:?}, activeerrint: {:?} }}",
+            "Intstat {{ activeint: {=bool:?}, activeerrint: {=bool:?} }}",
             self.activeint(),
             self.activeerrint()
         )
@@ -331,74 +331,74 @@ impl Xfercfg {
     #[doc = "Configuration Valid flag. This bit indicates whether the current channel descriptor is valid and can potentially be acted upon, if all other activation criteria are fulfilled."]
     #[must_use]
     #[inline(always)]
-    pub const fn cfgvalid(&self) -> super::vals::Cfgvalid {
+    pub const fn cfgvalid(&self) -> bool {
         let val = (self.0 >> 0usize) & 0x01;
-        super::vals::Cfgvalid::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Configuration Valid flag. This bit indicates whether the current channel descriptor is valid and can potentially be acted upon, if all other activation criteria are fulfilled."]
     #[inline(always)]
-    pub const fn set_cfgvalid(&mut self, val: super::vals::Cfgvalid) {
-        self.0 = (self.0 & !(0x01 << 0usize)) | (((val.to_bits() as u32) & 0x01) << 0usize);
+    pub const fn set_cfgvalid(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
     }
     #[doc = "Indicates whether the channel's control structure will be reloaded when the current descriptor is exhausted. Reloading allows ping-pong and linked transfers."]
     #[must_use]
     #[inline(always)]
-    pub const fn reload(&self) -> super::vals::Reload {
+    pub const fn reload(&self) -> bool {
         let val = (self.0 >> 1usize) & 0x01;
-        super::vals::Reload::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Indicates whether the channel's control structure will be reloaded when the current descriptor is exhausted. Reloading allows ping-pong and linked transfers."]
     #[inline(always)]
-    pub const fn set_reload(&mut self, val: super::vals::Reload) {
-        self.0 = (self.0 & !(0x01 << 1usize)) | (((val.to_bits() as u32) & 0x01) << 1usize);
+    pub const fn set_reload(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
     }
     #[doc = "Software Trigger."]
     #[must_use]
     #[inline(always)]
-    pub const fn swtrig(&self) -> super::vals::Swtrig {
+    pub const fn swtrig(&self) -> bool {
         let val = (self.0 >> 2usize) & 0x01;
-        super::vals::Swtrig::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Software Trigger."]
     #[inline(always)]
-    pub const fn set_swtrig(&mut self, val: super::vals::Swtrig) {
-        self.0 = (self.0 & !(0x01 << 2usize)) | (((val.to_bits() as u32) & 0x01) << 2usize);
+    pub const fn set_swtrig(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
     }
     #[doc = "Clear Trigger."]
     #[must_use]
     #[inline(always)]
-    pub const fn clrtrig(&self) -> super::vals::Clrtrig {
+    pub const fn clrtrig(&self) -> bool {
         let val = (self.0 >> 3usize) & 0x01;
-        super::vals::Clrtrig::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Clear Trigger."]
     #[inline(always)]
-    pub const fn set_clrtrig(&mut self, val: super::vals::Clrtrig) {
-        self.0 = (self.0 & !(0x01 << 3usize)) | (((val.to_bits() as u32) & 0x01) << 3usize);
+    pub const fn set_clrtrig(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
     }
     #[doc = "Set Interrupt flag A for this channel. There is no hardware distinction between interrupt A and B. They can be used by software to assist with more complex descriptor usage. By convention, interrupt A may be used when only one interrupt flag is needed."]
     #[must_use]
     #[inline(always)]
-    pub const fn setinta(&self) -> super::vals::Setinta {
+    pub const fn setinta(&self) -> bool {
         let val = (self.0 >> 4usize) & 0x01;
-        super::vals::Setinta::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Set Interrupt flag A for this channel. There is no hardware distinction between interrupt A and B. They can be used by software to assist with more complex descriptor usage. By convention, interrupt A may be used when only one interrupt flag is needed."]
     #[inline(always)]
-    pub const fn set_setinta(&mut self, val: super::vals::Setinta) {
-        self.0 = (self.0 & !(0x01 << 4usize)) | (((val.to_bits() as u32) & 0x01) << 4usize);
+    pub const fn set_setinta(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
     }
     #[doc = "Set Interrupt flag B for this channel. There is no hardware distinction between interrupt A and B. They can be used by software to assist with more complex descriptor usage. By convention, interrupt A may be used when only one interrupt flag is needed."]
     #[must_use]
     #[inline(always)]
-    pub const fn setintb(&self) -> super::vals::Setintb {
+    pub const fn setintb(&self) -> bool {
         let val = (self.0 >> 5usize) & 0x01;
-        super::vals::Setintb::from_bits(val as u8)
+        val != 0
     }
     #[doc = "Set Interrupt flag B for this channel. There is no hardware distinction between interrupt A and B. They can be used by software to assist with more complex descriptor usage. By convention, interrupt A may be used when only one interrupt flag is needed."]
     #[inline(always)]
-    pub const fn set_setintb(&mut self, val: super::vals::Setintb) {
-        self.0 = (self.0 & !(0x01 << 5usize)) | (((val.to_bits() as u32) & 0x01) << 5usize);
+    pub const fn set_setintb(&mut self, val: bool) {
+        self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
     }
     #[doc = "Transfer width used for this DMA channel."]
     #[must_use]
@@ -474,6 +474,6 @@ impl core::fmt::Debug for Xfercfg {
 #[cfg(feature = "defmt")]
 impl defmt::Format for Xfercfg {
     fn format(&self, f: defmt::Formatter) {
-        defmt :: write ! (f , "Xfercfg {{ cfgvalid: {:?}, reload: {:?}, swtrig: {:?}, clrtrig: {:?}, setinta: {:?}, setintb: {:?}, width: {:?}, srcinc: {:?}, dstinc: {:?}, xfercount: {=u16:?} }}" , self . cfgvalid () , self . reload () , self . swtrig () , self . clrtrig () , self . setinta () , self . setintb () , self . width () , self . srcinc () , self . dstinc () , self . xfercount ())
+        defmt :: write ! (f , "Xfercfg {{ cfgvalid: {=bool:?}, reload: {=bool:?}, swtrig: {=bool:?}, clrtrig: {=bool:?}, setinta: {=bool:?}, setintb: {=bool:?}, width: {:?}, srcinc: {:?}, dstinc: {:?}, xfercount: {=u16:?} }}" , self . cfgvalid () , self . reload () , self . swtrig () , self . clrtrig () , self . setinta () , self . setintb () , self . width () , self . srcinc () , self . dstinc () , self . xfercount ())
     }
 }
