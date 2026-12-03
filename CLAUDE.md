@@ -93,7 +93,8 @@ The starting transforms are `Sanitize`; deleting the Cortex-M core peripherals (
 ETM, which `cortex-m` provides); `DeleteFieldsets useless`; and `CleanDescriptions`. Builds clean.
 
 **IR counts:** 48 blocks, 766 fieldsets, 1694 enums. About 132k lines of Rust. After CAN/SYSCON/IOCON (3 Dec):
-49 blocks, 561 fieldsets, 373 enums, about 62k lines.
+49 blocks, 561 fieldsets, 373 enums, about 62k lines. After PINT/GINT/INPUTMUX (3 Dec): 46 blocks, 544 fieldsets,
+160 enums.
 
 **Where the bulk is:**
 - **IOCON:** 192 registers (`pio00` … `pio531`), 192 fieldsets, **1334 enums**. That's 79 % of all enums and the
@@ -176,14 +177,24 @@ ETM, which `cortex-m` provides); `DeleteFieldsets useless`; and `CleanDescriptio
    `fctr`/`fbwst` (reserved bits non-zero). **EEPROM:** done: controller block rewritten from UM10912 ch. 47, the six
    interrupt registers share `Int` (`prog_done`), enums `Cmd::EraseProgram` and `Autoprog`; WARNINGs on `cmd` and
    `wstate`. EEPROM controller registers weren't read on the board (CLAUDE.md rule).
+   **PINT/GINT/INPUTMUX:** done (UM10912 ch. 12, 14, 11). PINT: per-interrupt field arrays (`isel.pmode(n)` with
+   `Pmode::{Edge, Level}`, `ienr.enrl(n)`, `ienf.enaf(n)`, `rise.rdet(n)`, `fall.fdet(n)`, `ist.pstat(n)`,
+   `pmctrl.pmat(n)`, `pmsrc.src(n)` as u8, `pmcfg.prod_endpts(n)` (7) / `cfg(n)` with one `Cfg` enum); SIENR/CIENR
+   share `Ienr`, SIENF/CIENF share `Ienf`, write-only. WARNINGs on `ienr`/`ienf` (races), `rise`/`fall` (W1C), `ist`
+   (write 1 toggles the active level in level mode), `pmctrl`, `pmsrc`/`pmcfg` (writes erase sticky edges). GINT:
+   `Trig::{Edge, Level}`, WARNING on `ctrl` (W1C `int`); `port_pol/port_ena` stay u32. INPUTMUX: enums `Sct0Input`,
+   `DmaTrigger` (both with `None` = 0x1F), `FreqmeasClock` (REF/TARGET share `Freqmeas`); `pintsel.intpin` and
+   `dma_otrig_inmux.inp` stay numbers. Board write test (INPUTMUX clock on, write/read back, restored): PINTSEL.INTPIN
+   is 7 bits (reset 0x7F = none), FREQMEAS CLKIN 4 bits (reset 0xF = `FreqmeasClock::None`), not UM10912's 8/5 bits;
+   SCT0/DMA muxes are 5 bits as documented. PMCFG resets to 0xDB6D_B600 (all slices `ConstantZero`), not 0.
 6. Everything else (ENET, EMC, SDIF, SCT0, DMIC, SPIFI, SMARTCARD, USB0/USBFSH/USBHSH, ADC): generic duplicate
    merging (`FindDuplicateEnums` / `FindDuplicateFieldsets` help find candidates), then field arrays where obvious.
 7. Generic passes:
    - ~~Flag-like one-bit enums → bools~~ (done: 63 `!DeleteEnumsWithVariants` patterns, one per variant pair, before
      `!Sort`; 323 → 171 enums). Kept: pairs where both values are choices (Low/High, Master/Slave, edges, …) and
      those whose field description doesn't say what `true` means (Reset/Normal, Up/UpDown, …): revisit per peripheral.
-   - Open: the "LPC5411x …"/"LPC5460x …" prefixes (25 block and 77 peripheral descriptions, from older SVDs). No
-     chiptool transform edits descriptions.
+   - Won't fix (user decision): the "LPC5411x …"/"LPC5460x …" prefixes in block and peripheral descriptions, left over
+     from older SVDs. Harmless; don't add transforms just to fix another controller's name in a description.
    - Open: rename SVD typos.
 
 ## footguns.md

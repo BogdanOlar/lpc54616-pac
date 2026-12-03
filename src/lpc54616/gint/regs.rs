@@ -1,28 +1,28 @@
-#[doc = "GPIO grouped interrupt control register."]
+#[doc = "Group interrupt control."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
 pub struct Ctrl(pub u32);
 impl Ctrl {
-    #[doc = "Group interrupt status. This bit is cleared by writing a one to it. Writing zero has no effect."]
+    #[doc = "Group interrupt request active. Write 1 to clear."]
     #[must_use]
     #[inline(always)]
     pub const fn int(&self) -> bool {
         let val = (self.0 >> 0usize) & 0x01;
         val != 0
     }
-    #[doc = "Group interrupt status. This bit is cleared by writing a one to it. Writing zero has no effect."]
+    #[doc = "Group interrupt request active. Write 1 to clear."]
     #[inline(always)]
     pub const fn set_int(&mut self, val: bool) {
         self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
     }
-    #[doc = "Combine enabled inputs for group interrupt."]
+    #[doc = "How the enabled inputs are combined."]
     #[must_use]
     #[inline(always)]
     pub const fn comb(&self) -> super::vals::Comb {
         let val = (self.0 >> 1usize) & 0x01;
         super::vals::Comb::from_bits(val as u8)
     }
-    #[doc = "Combine enabled inputs for group interrupt."]
+    #[doc = "How the enabled inputs are combined."]
     #[inline(always)]
     pub const fn set_comb(&mut self, val: super::vals::Comb) {
         self.0 = (self.0 & !(0x01 << 1usize)) | (((val.to_bits() as u32) & 0x01) << 1usize);

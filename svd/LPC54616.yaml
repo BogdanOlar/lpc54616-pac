@@ -1412,6 +1412,259 @@ transforms:
           fieldset: usbhsd::regs::Intsetstat
         - { name: eptoggle, description: Endpoint data toggle., byte_offset: 0x34, access: Read, fieldset: usbhsd::regs::Eptoggle }
   # ===========================================================================
+  # PINT (UM10912 chapter 12), GINT (chapter 14), INPUTMUX (chapter 11)
+  # ===========================================================================
+  # PINT: every pin interrupt register has one bit per interrupt n = 0..7 (the pin chosen by inputmux.pintsel(n)):
+  # field arrays. SIENR/CIENR share Ienr and SIENF/CIENF share Ienf (as SYSCON's SET/CLR), write-only as in UM10912 and
+  # the SDK. PMSRC/PMCFG slices become src(n)/cfg(n) (stride 3) with one Cfg enum; prod_endpts(n) has 7 entries (slice 7
+  # is always an endpoint); pmctrl.pmat(n). Board (Zephyr, PINT clocked): all 0 except PMCFG = 0xDB6D_B600 (every
+  # cfg(n) = 6, ConstantZero), not UM10912's reset value 0.
+  # GINT: CTRL rewritten (int bool, Comb, Trig::{Edge, Level}); PORT_POL/PORT_ENA stay u32 masks for ports 0 and 1.
+  # Board: GINT0/1 unclocked, reset values (POL = 0xFFFF_FFFF).
+  # INPUTMUX: enums for the SCT0 input, DMA trigger input and frequency-measure clock selects (from UM10912 tables
+  # 261, 263, 265 and the SDK's fsl_inputmux_connections.h). Value 0x1F (reset) selects nothing for the SCT0/DMA muxes.
+  # FREQMEAS_REF/TARGET share Freqmeas. Board write test (3 Dec 2026, INPUTMUX clocked, all-ones then 0 written and
+  # read back, then restored): PINTSEL.INTPIN is 7 bits (6:0), reset 0x7F; FREQMEAS CLKIN is 4 bits (3:0), reset 0xF.
+  # UM10912 says 8 bits / reset 0 and 5 bits / reset 0x1F. Both reset to all ones = nothing selected, as the 5-bit
+  # SCT0/DMA muxes (which are 5 bits as documented: SCT0_INMUX6, DMA_ITRIG_INMUX29, DMA_OTRIG_INMUX3 read back 0x1F).
+  - !Add
+      ir:
+        block/pint::Pint:
+          description: Pin interrupts and pattern match engine.
+          items:
+            - { name: isel, description: "Pin interrupt mode: edge or level sensitive.", byte_offset: 0x00, fieldset: pint::regs::Isel }
+            - name: ienr
+              description: "Rising-edge interrupt enable (edge mode) or level interrupt enable (level mode).<br><br>**WARNING:** Change single bits with `sienr`/`cienr`: a `modify()` races with any other context changing another pin interrupt."
+              byte_offset: 0x04
+              fieldset: pint::regs::Ienr
+            - { name: sienr, description: "Set bits in ienr: write 1 to enable the rising-edge (edge mode) or level (level mode) interrupt.", byte_offset: 0x08, access: Write, fieldset: pint::regs::Ienr }
+            - { name: cienr, description: "Clear bits in ienr: write 1 to disable the rising-edge (edge mode) or level (level mode) interrupt.", byte_offset: 0x0c, access: Write, fieldset: pint::regs::Ienr }
+            - name: ienf
+              description: "Falling-edge interrupt enable (edge mode) or active level (level mode: true = HIGH).<br><br>**WARNING:** Change single bits with `sienf`/`cienf`: a `modify()` races with any other context changing another pin interrupt. In level mode, writing 1 to `ist` also toggles the bit here."
+              byte_offset: 0x10
+              fieldset: pint::regs::Ienf
+            - { name: sienf, description: "Set bits in ienf: write 1 to enable the falling-edge interrupt (edge mode) or select active HIGH (level mode).", byte_offset: 0x14, access: Write, fieldset: pint::regs::Ienf }
+            - { name: cienf, description: "Clear bits in ienf: write 1 to disable the falling-edge interrupt (edge mode) or select active LOW (level mode).", byte_offset: 0x18, access: Write, fieldset: pint::regs::Ienf }
+            - name: rise
+              description: "Rising edge detected, whether the interrupt is enabled or not.<br><br>**WARNING:** Write 1 to clear, 0 has no effect: use `write()` with only the bits to clear, never `modify()`, which would also clear every other detected edge."
+              byte_offset: 0x1c
+              fieldset: pint::regs::Rise
+            - name: fall
+              description: "Falling edge detected, whether the interrupt is enabled or not.<br><br>**WARNING:** Write 1 to clear, 0 has no effect: use `write()` with only the bits to clear, never `modify()`, which would also clear every other detected edge."
+              byte_offset: 0x20
+              fieldset: pint::regs::Fall
+            - name: ist
+              description: "Pin interrupt status: reads 1 while the interrupt is requested.<br><br>**WARNING:** Writing 1 clears both rise and fall of an edge-mode interrupt, but **toggles the active level** (ienf) of a level-mode one. Use `write()` with only the edge-mode bits to clear, never `modify()`."
+              byte_offset: 0x24
+              fieldset: pint::regs::Ist
+            - name: pmctrl
+              description: "Pattern match control. Leave sel_pmatch and ena_rxev at 0 when the pattern match engine isn't used (saves power).<br><br>**WARNING:** Set up pmsrc and pmcfg before enabling, or spurious interrupts can fire. Clearing both sel_pmatch and ena_rxev erases the sticky edge history."
+              byte_offset: 0x28
+              fieldset: pint::regs::Pmctrl
+            - name: pmsrc
+              description: "Pattern match bit slice sources.<br><br>**WARNING:** Any write, including a `modify()` of one slice, erases the sticky edge history of all slices."
+              byte_offset: 0x2c
+              fieldset: pint::regs::Pmsrc
+            - name: pmcfg
+              description: "Pattern match bit slice configuration.<br><br>**WARNING:** Any write, including a `modify()` of one slice, erases the sticky edge history of all slices."
+              byte_offset: 0x30
+              fieldset: pint::regs::Pmcfg
+        fieldset/pint::regs::Isel:
+          description: Pin interrupt mode.
+          fields:
+            - { name: pmode, description: "Mode of pin interrupt n.", bit_offset: 0, bit_size: 1, array: { len: 8, stride: 1 }, enum: pint::vals::Pmode }
+        enum/pint::vals::Pmode:
+          description: Pin interrupt mode.
+          bit_size: 1
+          variants:
+            - { name: Edge, value: 0, description: "Edge sensitive: ienr/ienf enable the rising/falling edge." }
+            - { name: Level, value: 1, description: "Level sensitive: ienr enables, ienf selects the active level." }
+        fieldset/pint::regs::Ienr:
+          description: Rising-edge or level interrupt enable.
+          fields:
+            - { name: enrl, description: "Pin interrupt n: rising-edge interrupt enabled (edge mode) or level interrupt enabled (level mode).", bit_offset: 0, bit_size: 1, array: { len: 8, stride: 1 } }
+        fieldset/pint::regs::Ienf:
+          description: Falling-edge interrupt enable or active level.
+          fields:
+            - { name: enaf, description: "Pin interrupt n: falling-edge interrupt enabled (edge mode) or active HIGH (level mode; false = active LOW).", bit_offset: 0, bit_size: 1, array: { len: 8, stride: 1 } }
+        fieldset/pint::regs::Rise:
+          description: Rising edge detect.
+          fields:
+            - { name: rdet, description: "Rising edge on pin interrupt n since reset or since the bit was cleared. Write 1 to clear.", bit_offset: 0, bit_size: 1, array: { len: 8, stride: 1 } }
+        fieldset/pint::regs::Fall:
+          description: Falling edge detect.
+          fields:
+            - { name: fdet, description: "Falling edge on pin interrupt n since reset or since the bit was cleared. Write 1 to clear.", bit_offset: 0, bit_size: 1, array: { len: 8, stride: 1 } }
+        fieldset/pint::regs::Ist:
+          description: Pin interrupt status.
+          fields:
+            - { name: pstat, description: "Pin interrupt n is requesting an interrupt. Write 1: clear the edge detection (edge mode) or toggle the active level (level mode).", bit_offset: 0, bit_size: 1, array: { len: 8, stride: 1 } }
+        fieldset/pint::regs::Pmctrl:
+          description: Pattern match control.
+          fields:
+            - { name: sel_pmatch, description: "Source of the 8 pin interrupt requests.", bit_offset: 0, bit_size: 1, enum: pint::vals::SelPmatch }
+            - { name: ena_rxev, description: "Assert RXEV to the CPU when any product term matches (also with sel_pmatch = PinInterrupt).", bit_offset: 1, bit_size: 1 }
+            - { name: pmat, description: "Product term ending at slice n currently matches. Read-only.", bit_offset: 24, bit_size: 1, array: { len: 8, stride: 1 } }
+        enum/pint::vals::SelPmatch:
+          description: Pin interrupt request source.
+          bit_size: 1
+          variants:
+            - { name: PinInterrupt, value: 0, description: "Pin interrupts: requests come from the pin interrupt registers (isel, ienr, ienf, ...)." }
+            - { name: PatternMatch, value: 1, description: "Pattern match: interrupt n is raised when the product term ending at slice n matches." }
+        fieldset/pint::regs::Pmsrc:
+          description: Pattern match bit slice sources.
+          fields:
+            - { name: src, description: "Input of bit slice n: pin interrupt input 0..7 (the pin chosen by inputmux.pintsel(input)).", bit_offset: 8, bit_size: 3, array: { len: 8, stride: 3 } }
+        fieldset/pint::regs::Pmcfg:
+          description: Pattern match bit slice configuration.
+          fields:
+            - { name: prod_endpts, description: "Slice n ends a product term: pin interrupt n is raised when the term matches, and slice n + 1 starts a new term. Slice 7 is always an endpoint.", bit_offset: 0, bit_size: 1, array: { len: 7, stride: 1 } }
+            - { name: cfg, description: "Match condition of bit slice n.", bit_offset: 8, bit_size: 3, array: { len: 8, stride: 3 }, enum: pint::vals::Cfg }
+        enum/pint::vals::Cfg:
+          description: Bit slice match condition. The sticky edges stay detected until pmsrc or pmcfg is written.
+          bit_size: 3
+          variants:
+            - { name: ConstantHigh, value: 0, description: "Always matches." }
+            - { name: StickyRisingEdge, value: 1, description: "A rising edge occurred since the edge detection was last cleared." }
+            - { name: StickyFallingEdge, value: 2, description: "A falling edge occurred since the edge detection was last cleared." }
+            - { name: StickyRisingFallingEdge, value: 3, description: "A rising or falling edge occurred since the edge detection was last cleared." }
+            - { name: HighLevel, value: 4, description: "The input is HIGH." }
+            - { name: LowLevel, value: 5, description: "The input is LOW." }
+            - { name: ConstantZero, value: 6, description: "Never matches: use for unused slices." }
+            - { name: Event, value: 7, description: "Non-sticky rising or falling edge: matches for one clock after the edge." }
+        block/gint::Gint:
+          description: Group GPIO input interrupt.
+          items:
+            - name: ctrl
+              description: "Group interrupt control.<br><br>**WARNING:** int is write-1-to-clear in a configuration register: a `modify()` that changes comb or trig also clears a pending interrupt, and a `write()` that clears int must set comb and trig again."
+              byte_offset: 0x00
+              fieldset: gint::regs::Ctrl
+            - { name: port_pol, description: "Polarity of port n pins (n = 0, 1): bit k = PIOn_k, 1 = active HIGH (reset), 0 = active LOW.", byte_offset: 0x20, array: { len: 2, stride: 4 } }
+            - { name: port_ena, description: "Port n pins (n = 0, 1) contributing to the group interrupt: bit k = PIOn_k. The pins must not be in analog mode (iocon digimode).", byte_offset: 0x40, array: { len: 2, stride: 4 } }
+        fieldset/gint::regs::Ctrl:
+          description: Group interrupt control.
+          fields:
+            - { name: int, description: "Group interrupt request active. Write 1 to clear.", bit_offset: 0, bit_size: 1 }
+            - { name: comb, description: "How the enabled inputs are combined.", bit_offset: 1, bit_size: 1, enum: gint::vals::Comb }
+            - { name: trig, description: "Group interrupt trigger.", bit_offset: 2, bit_size: 1, enum: gint::vals::Trig }
+        enum/gint::vals::Comb:
+          description: Combination of the enabled inputs.
+          bit_size: 1
+          variants:
+            - { name: Or, value: 0, description: "Interrupt when any enabled input is active." }
+            - { name: And, value: 1, description: "Interrupt when all enabled inputs are active." }
+        enum/gint::vals::Trig:
+          description: Group interrupt trigger.
+          bit_size: 1
+          variants:
+            - { name: Edge, value: 0, description: Edge triggered. }
+            - { name: Level, value: 1, description: Level triggered. }
+        block/inputmux::Inputmux:
+          description: Input multiplexing.
+          items:
+            - { name: sct0_inmux, description: "Source of SCT0 input n (0 to 6; input 7 is the SCT async PLL clock).", byte_offset: 0x000, array: { len: 7, stride: 4 }, fieldset: inputmux::regs::Sct0Inmux }
+            - name: pintsel
+              description: "Pin of pin interrupt / pattern match input n (0 to 7). The pin needn't be GPIO in IOCON (the input bypasses the function select), but must not be in analog mode (iocon digimode)."
+              byte_offset: 0x0c0
+              array: { len: 8, stride: 4 }
+              fieldset: inputmux::regs::Pintsel
+            - { name: dma_itrig_inmux, description: "Trigger input of DMA channel n (0 to 29).", byte_offset: 0x0e0, array: { len: 30, stride: 4 }, fieldset: inputmux::regs::DmaItrigInmux }
+            - { name: dma_otrig_inmux, description: "DMA output trigger feedback n (0 to 3): selects the DMA channel whose trigger output becomes DmaTrigger::Otrig(n).", byte_offset: 0x160, array: { len: 4, stride: 4 }, fieldset: inputmux::regs::DmaOtrigInmux }
+            - { name: freqmeas_ref, description: "Reference clock of the frequency measure function (syscon freqmectrl).", byte_offset: 0x180, fieldset: inputmux::regs::Freqmeas }
+            - { name: freqmeas_target, description: "Target clock of the frequency measure function (syscon freqmectrl).", byte_offset: 0x184, fieldset: inputmux::regs::Freqmeas }
+        fieldset/inputmux::regs::Sct0Inmux:
+          description: SCT0 input mux.
+          fields:
+            - { name: inp_n, description: "Source of the SCT0 input.", bit_offset: 0, bit_size: 5, enum: inputmux::vals::Sct0Input }
+        enum/inputmux::vals::Sct0Input:
+          description: SCT0 input source.
+          bit_size: 5
+          variants:
+            - { name: SctGpi0, value: 0, description: SCT_GPI0 function selected in IOCON. }
+            - { name: SctGpi1, value: 1, description: SCT_GPI1 function selected in IOCON. }
+            - { name: SctGpi2, value: 2, description: SCT_GPI2 function selected in IOCON. }
+            - { name: SctGpi3, value: 3, description: SCT_GPI3 function selected in IOCON. }
+            - { name: SctGpi4, value: 4, description: SCT_GPI4 function selected in IOCON. }
+            - { name: SctGpi5, value: 5, description: SCT_GPI5 function selected in IOCON. }
+            - { name: SctGpi6, value: 6, description: SCT_GPI6 function selected in IOCON. }
+            - { name: SctGpi7, value: 7, description: SCT_GPI7 function selected in IOCON. }
+            - { name: T0Out0, value: 8, description: CTIMER0 match output 0. }
+            - { name: T1Out0, value: 9, description: CTIMER1 match output 0. }
+            - { name: T2Out0, value: 10, description: CTIMER2 match output 0. }
+            - { name: T3Out0, value: 11, description: CTIMER3 match output 0. }
+            - { name: T4Out0, value: 12, description: CTIMER4 match output 0. }
+            - { name: AdcThcmpIrq, value: 13, description: ADC threshold compare interrupt. }
+            - { name: GpiointBmatch, value: 14, description: Pattern match engine output (GPIOINT_BMATCH). }
+            - { name: Usb0FrameToggle, value: 15, description: USB0 frame toggle. }
+            - { name: Usb1FrameToggle, value: 16, description: USB1 frame toggle. }
+            - { name: ArmTxev, value: 17, description: Cortex-M4 TXEV. }
+            - { name: DebugHalted, value: 18, description: CPU halted by the debugger. }
+            - { name: Smartcard0TxActive, value: 19, description: SMARTCARD0 transmit active. }
+            - { name: Smartcard0RxActive, value: 20, description: SMARTCARD0 receive active. }
+            - { name: Smartcard1TxActive, value: 21, description: SMARTCARD1 transmit active. }
+            - { name: Smartcard1RxActive, value: 22, description: SMARTCARD1 receive active. }
+            - { name: I2s6Sclk, value: 23, description: Flexcomm 6 I2S SCK. }
+            - { name: I2s7Sclk, value: 24, description: Flexcomm 7 I2S SCK. }
+            - { name: None, value: 31, description: No input (reset value). }
+        fieldset/inputmux::regs::Pintsel:
+          description: Pin interrupt select.
+          fields:
+            - { name: intpin, description: "Pin number port * 32 + pin, ports 0 and 1 only (0..63, the same index as iocon.pin(n)). 0x7F (reset): no pin. 7 bits wide on the board (UM10912: 8 bits, reset 0).", bit_offset: 0, bit_size: 7 }
+        fieldset/inputmux::regs::DmaItrigInmux:
+          description: DMA trigger input mux.
+          fields:
+            - { name: inp, description: "Trigger input of the DMA channel.", bit_offset: 0, bit_size: 5, enum: inputmux::vals::DmaTrigger }
+        enum/inputmux::vals::DmaTrigger:
+          description: DMA trigger input.
+          bit_size: 5
+          variants:
+            - { name: Adc0SeqaIrq, value: 0, description: ADC0 sequence A interrupt. }
+            - { name: Adc0SeqbIrq, value: 1, description: ADC0 sequence B interrupt. }
+            - { name: Sct0DmaReq0, value: 2, description: SCT0 DMA request 0. }
+            - { name: Sct0DmaReq1, value: 3, description: SCT0 DMA request 1. }
+            - { name: PinInt0, value: 4, description: Pin interrupt 0. }
+            - { name: PinInt1, value: 5, description: Pin interrupt 1. }
+            - { name: PinInt2, value: 6, description: Pin interrupt 2. }
+            - { name: PinInt3, value: 7, description: Pin interrupt 3. }
+            - { name: Ctimer0Match0, value: 8, description: CTIMER0 match 0. }
+            - { name: Ctimer0Match1, value: 9, description: CTIMER0 match 1. }
+            - { name: Ctimer1Match0, value: 10, description: CTIMER1 match 0. }
+            - { name: Ctimer1Match1, value: 11, description: CTIMER1 match 1. }
+            - { name: Ctimer2Match0, value: 12, description: CTIMER2 match 0. }
+            - { name: Ctimer2Match1, value: 13, description: CTIMER2 match 1. }
+            - { name: Ctimer3Match0, value: 14, description: CTIMER3 match 0. }
+            - { name: Ctimer3Match1, value: 15, description: CTIMER3 match 1. }
+            - { name: Ctimer4Match0, value: 16, description: CTIMER4 match 0. }
+            - { name: Ctimer4Match1, value: 17, description: CTIMER4 match 1. }
+            - { name: Otrig0, value: 18, description: "DMA output trigger feedback 0 (dma_otrig_inmux(0))." }
+            - { name: Otrig1, value: 19, description: "DMA output trigger feedback 1 (dma_otrig_inmux(1))." }
+            - { name: Otrig2, value: 20, description: "DMA output trigger feedback 2 (dma_otrig_inmux(2))." }
+            - { name: Otrig3, value: 21, description: "DMA output trigger feedback 3 (dma_otrig_inmux(3))." }
+            - { name: None, value: 31, description: No trigger (reset value). }
+        fieldset/inputmux::regs::DmaOtrigInmux:
+          description: DMA output trigger feedback mux.
+          fields:
+            - { name: inp, description: "DMA channel (0 to 29) whose trigger output is fed back. 0x1F (reset): none.", bit_offset: 0, bit_size: 5 }
+        fieldset/inputmux::regs::Freqmeas:
+          description: Frequency measure clock select.
+          fields:
+            - { name: clkin, description: "Clock. 4 bits wide on the board (UM10912: 5 bits, reset 0x1F).", bit_offset: 0, bit_size: 4, enum: inputmux::vals::FreqmeasClock }
+        enum/inputmux::vals::FreqmeasClock:
+          description: Frequency measure clock.
+          bit_size: 4
+          variants:
+            - { name: ClkIn, value: 0, description: "Crystal oscillator (clk_in)." }
+            - { name: Fro12m, value: 1, description: "FRO 12 MHz (fro_12m)." }
+            - { name: FroHf, value: 2, description: "FRO 96 or 48 MHz (fro_hf)." }
+            - { name: WdtOsc, value: 3, description: "Watchdog oscillator (wdt_clk)." }
+            - { name: Osc32k, value: 4, description: "32 kHz RTC oscillator (32k_clk)." }
+            - { name: MainClk, value: 5, description: "Main clock (main_clk)." }
+            - { name: GpioClkA, value: 6, description: FREQME_GPIO_CLK_A pin. }
+            - { name: GpioClkB, value: 7, description: FREQME_GPIO_CLK_B pin. }
+            - { name: None, value: 15, description: No clock (reset value). }
+  - !DeleteFieldsets { from: "pint::regs::(Sienr|Cienr|Sienf|Cienf)|inputmux::regs::Freqmeas(Ref|Target)" }
+  - !DeleteEnums { from: "pint::vals::(Cfg[0-7]|Src[0-7])" }
+  # ===========================================================================
   # Generic: flag-like one-bit enums become bools (value 0 = "not X", 1 = "X", incl. inverted names like
   # sadisable/Enabled-Disabled where the field name already says what true means). Enums whose two values are both
   # real choices stay (Low/High, Master/Slave, edges, Or/And, Input/Output, Analog/Digital, ...), and so do those

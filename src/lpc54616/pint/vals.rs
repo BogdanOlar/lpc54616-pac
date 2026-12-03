@@ -1,27 +1,28 @@
+#[doc = "Bit slice match condition. The sticky edges stay detected until pmsrc or pmcfg is written."]
 #[repr(u8)]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum Cfg0 {
-    #[doc = "Constant HIGH. This bit slice always contributes to a product term match."]
+pub enum Cfg {
+    #[doc = "Always matches."]
     ConstantHigh = 0x0,
-    #[doc = "Sticky rising edge. Match occurs if a rising edge on the specified input has occurred since the last time the edge detection for this bit slice was cleared. This bit is only cleared when the PMCFG or the PMSRC registers are written to."]
+    #[doc = "A rising edge occurred since the edge detection was last cleared."]
     StickyRisingEdge = 0x01,
-    #[doc = "Sticky falling edge. Match occurs if a falling edge on the specified input has occurred since the last time the edge detection for this bit slice was cleared. This bit is only cleared when the PMCFG or the PMSRC registers are written to."]
+    #[doc = "A falling edge occurred since the edge detection was last cleared."]
     StickyFallingEdge = 0x02,
-    #[doc = "Sticky rising or falling edge. Match occurs if either a rising or falling edge on the specified input has occurred since the last time the edge detection for this bit slice was cleared. This bit is only cleared when the PMCFG or the PMSRC registers are written to."]
+    #[doc = "A rising or falling edge occurred since the edge detection was last cleared."]
     StickyRisingFallingEdge = 0x03,
-    #[doc = "High level. Match (for this bit slice) occurs when there is a high level on the input specified for this bit slice in the PMSRC register."]
+    #[doc = "The input is HIGH."]
     HighLevel = 0x04,
-    #[doc = "Low level. Match occurs when there is a low level on the specified input."]
+    #[doc = "The input is LOW."]
     LowLevel = 0x05,
-    #[doc = "Constant 0. This bit slice never contributes to a match (should be used to disable any unused bit slices)."]
+    #[doc = "Never matches: use for unused slices."]
     ConstantZero = 0x06,
-    #[doc = "Event. Non-sticky rising or falling edge. Match occurs on an event - i.e. when either a rising or falling edge is first detected on the specified input (this is a non-sticky version of value 0x3) . This bit is cleared after one clock cycle."]
+    #[doc = "Non-sticky rising or falling edge: matches for one clock after the edge."]
     Event = 0x07,
 }
-impl Cfg0 {
+impl Cfg {
     #[inline(always)]
-    pub const fn from_bits(val: u8) -> Cfg0 {
+    pub const fn from_bits(val: u8) -> Cfg {
         unsafe { core::mem::transmute(val & 0x07) }
     }
     #[inline(always)]
@@ -29,326 +30,58 @@ impl Cfg0 {
         unsafe { core::mem::transmute(self) }
     }
 }
-impl From<u8> for Cfg0 {
+impl From<u8> for Cfg {
     #[inline(always)]
-    fn from(val: u8) -> Cfg0 {
-        Cfg0::from_bits(val)
+    fn from(val: u8) -> Cfg {
+        Cfg::from_bits(val)
     }
 }
-impl From<Cfg0> for u8 {
+impl From<Cfg> for u8 {
     #[inline(always)]
-    fn from(val: Cfg0) -> u8 {
-        Cfg0::to_bits(val)
+    fn from(val: Cfg) -> u8 {
+        Cfg::to_bits(val)
     }
 }
+#[doc = "Pin interrupt mode."]
 #[repr(u8)]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum Cfg1 {
-    #[doc = "Constant HIGH. This bit slice always contributes to a product term match."]
-    ConstantHigh = 0x0,
-    #[doc = "Sticky rising edge. Match occurs if a rising edge on the specified input has occurred since the last time the edge detection for this bit slice was cleared. This bit is only cleared when the PMCFG or the PMSRC registers are written to."]
-    StickyRisingEdge = 0x01,
-    #[doc = "Sticky falling edge. Match occurs if a falling edge on the specified input has occurred since the last time the edge detection for this bit slice was cleared. This bit is only cleared when the PMCFG or the PMSRC registers are written to."]
-    StickyFallingEdge = 0x02,
-    #[doc = "Sticky rising or falling edge. Match occurs if either a rising or falling edge on the specified input has occurred since the last time the edge detection for this bit slice was cleared. This bit is only cleared when the PMCFG or the PMSRC registers are written to."]
-    StickyRisingFallingEdge = 0x03,
-    #[doc = "High level. Match (for this bit slice) occurs when there is a high level on the input specified for this bit slice in the PMSRC register."]
-    HighLevel = 0x04,
-    #[doc = "Low level. Match occurs when there is a low level on the specified input."]
-    LowLevel = 0x05,
-    #[doc = "Constant 0. This bit slice never contributes to a match (should be used to disable any unused bit slices)."]
-    ConstantZero = 0x06,
-    #[doc = "Event. Non-sticky rising or falling edge. Match occurs on an event - i.e. when either a rising or falling edge is first detected on the specified input (this is a non-sticky version of value 0x3) . This bit is cleared after one clock cycle."]
-    Event = 0x07,
+pub enum Pmode {
+    #[doc = "Edge sensitive: ienr/ienf enable the rising/falling edge."]
+    Edge = 0x0,
+    #[doc = "Level sensitive: ienr enables, ienf selects the active level."]
+    Level = 0x01,
 }
-impl Cfg1 {
+impl Pmode {
     #[inline(always)]
-    pub const fn from_bits(val: u8) -> Cfg1 {
-        unsafe { core::mem::transmute(val & 0x07) }
+    pub const fn from_bits(val: u8) -> Pmode {
+        unsafe { core::mem::transmute(val & 0x01) }
     }
     #[inline(always)]
     pub const fn to_bits(self) -> u8 {
         unsafe { core::mem::transmute(self) }
     }
 }
-impl From<u8> for Cfg1 {
+impl From<u8> for Pmode {
     #[inline(always)]
-    fn from(val: u8) -> Cfg1 {
-        Cfg1::from_bits(val)
+    fn from(val: u8) -> Pmode {
+        Pmode::from_bits(val)
     }
 }
-impl From<Cfg1> for u8 {
+impl From<Pmode> for u8 {
     #[inline(always)]
-    fn from(val: Cfg1) -> u8 {
-        Cfg1::to_bits(val)
+    fn from(val: Pmode) -> u8 {
+        Pmode::to_bits(val)
     }
 }
-#[repr(u8)]
-#[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
-#[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum Cfg2 {
-    #[doc = "Constant HIGH. This bit slice always contributes to a product term match."]
-    ConstantHigh = 0x0,
-    #[doc = "Sticky rising edge. Match occurs if a rising edge on the specified input has occurred since the last time the edge detection for this bit slice was cleared. This bit is only cleared when the PMCFG or the PMSRC registers are written to."]
-    StickyRisingEdge = 0x01,
-    #[doc = "Sticky falling edge. Match occurs if a falling edge on the specified input has occurred since the last time the edge detection for this bit slice was cleared. This bit is only cleared when the PMCFG or the PMSRC registers are written to."]
-    StickyFallingEdge = 0x02,
-    #[doc = "Sticky rising or falling edge. Match occurs if either a rising or falling edge on the specified input has occurred since the last time the edge detection for this bit slice was cleared. This bit is only cleared when the PMCFG or the PMSRC registers are written to."]
-    StickyRisingFallingEdge = 0x03,
-    #[doc = "High level. Match (for this bit slice) occurs when there is a high level on the input specified for this bit slice in the PMSRC register."]
-    HighLevel = 0x04,
-    #[doc = "Low level. Match occurs when there is a low level on the specified input."]
-    LowLevel = 0x05,
-    #[doc = "Constant 0. This bit slice never contributes to a match (should be used to disable any unused bit slices)."]
-    ConstantZero = 0x06,
-    #[doc = "Event. Non-sticky rising or falling edge. Match occurs on an event - i.e. when either a rising or falling edge is first detected on the specified input (this is a non-sticky version of value 0x3) . This bit is cleared after one clock cycle."]
-    Event = 0x07,
-}
-impl Cfg2 {
-    #[inline(always)]
-    pub const fn from_bits(val: u8) -> Cfg2 {
-        unsafe { core::mem::transmute(val & 0x07) }
-    }
-    #[inline(always)]
-    pub const fn to_bits(self) -> u8 {
-        unsafe { core::mem::transmute(self) }
-    }
-}
-impl From<u8> for Cfg2 {
-    #[inline(always)]
-    fn from(val: u8) -> Cfg2 {
-        Cfg2::from_bits(val)
-    }
-}
-impl From<Cfg2> for u8 {
-    #[inline(always)]
-    fn from(val: Cfg2) -> u8 {
-        Cfg2::to_bits(val)
-    }
-}
-#[repr(u8)]
-#[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
-#[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum Cfg3 {
-    #[doc = "Constant HIGH. This bit slice always contributes to a product term match."]
-    ConstantHigh = 0x0,
-    #[doc = "Sticky rising edge. Match occurs if a rising edge on the specified input has occurred since the last time the edge detection for this bit slice was cleared. This bit is only cleared when the PMCFG or the PMSRC registers are written to."]
-    StickyRisingEdge = 0x01,
-    #[doc = "Sticky falling edge. Match occurs if a falling edge on the specified input has occurred since the last time the edge detection for this bit slice was cleared. This bit is only cleared when the PMCFG or the PMSRC registers are written to."]
-    StickyFallingEdge = 0x02,
-    #[doc = "Sticky rising or falling edge. Match occurs if either a rising or falling edge on the specified input has occurred since the last time the edge detection for this bit slice was cleared. This bit is only cleared when the PMCFG or the PMSRC registers are written to."]
-    StickyRisingFallingEdge = 0x03,
-    #[doc = "High level. Match (for this bit slice) occurs when there is a high level on the input specified for this bit slice in the PMSRC register."]
-    HighLevel = 0x04,
-    #[doc = "Low level. Match occurs when there is a low level on the specified input."]
-    LowLevel = 0x05,
-    #[doc = "Constant 0. This bit slice never contributes to a match (should be used to disable any unused bit slices)."]
-    ConstantZero = 0x06,
-    #[doc = "Event. Non-sticky rising or falling edge. Match occurs on an event - i.e. when either a rising or falling edge is first detected on the specified input (this is a non-sticky version of value 0x3) . This bit is cleared after one clock cycle."]
-    Event = 0x07,
-}
-impl Cfg3 {
-    #[inline(always)]
-    pub const fn from_bits(val: u8) -> Cfg3 {
-        unsafe { core::mem::transmute(val & 0x07) }
-    }
-    #[inline(always)]
-    pub const fn to_bits(self) -> u8 {
-        unsafe { core::mem::transmute(self) }
-    }
-}
-impl From<u8> for Cfg3 {
-    #[inline(always)]
-    fn from(val: u8) -> Cfg3 {
-        Cfg3::from_bits(val)
-    }
-}
-impl From<Cfg3> for u8 {
-    #[inline(always)]
-    fn from(val: Cfg3) -> u8 {
-        Cfg3::to_bits(val)
-    }
-}
-#[repr(u8)]
-#[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
-#[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum Cfg4 {
-    #[doc = "Constant HIGH. This bit slice always contributes to a product term match."]
-    ConstantHigh = 0x0,
-    #[doc = "Sticky rising edge. Match occurs if a rising edge on the specified input has occurred since the last time the edge detection for this bit slice was cleared. This bit is only cleared when the PMCFG or the PMSRC registers are written to."]
-    StickyRisingEdge = 0x01,
-    #[doc = "Sticky falling edge. Match occurs if a falling edge on the specified input has occurred since the last time the edge detection for this bit slice was cleared. This bit is only cleared when the PMCFG or the PMSRC registers are written to."]
-    StickyFallingEdge = 0x02,
-    #[doc = "Sticky rising or falling edge. Match occurs if either a rising or falling edge on the specified input has occurred since the last time the edge detection for this bit slice was cleared. This bit is only cleared when the PMCFG or the PMSRC registers are written to."]
-    StickyRisingFallingEdge = 0x03,
-    #[doc = "High level. Match (for this bit slice) occurs when there is a high level on the input specified for this bit slice in the PMSRC register."]
-    HighLevel = 0x04,
-    #[doc = "Low level. Match occurs when there is a low level on the specified input."]
-    LowLevel = 0x05,
-    #[doc = "Constant 0. This bit slice never contributes to a match (should be used to disable any unused bit slices)."]
-    ConstantZero = 0x06,
-    #[doc = "Event. Non-sticky rising or falling edge. Match occurs on an event - i.e. when either a rising or falling edge is first detected on the specified input (this is a non-sticky version of value 0x3) . This bit is cleared after one clock cycle."]
-    Event = 0x07,
-}
-impl Cfg4 {
-    #[inline(always)]
-    pub const fn from_bits(val: u8) -> Cfg4 {
-        unsafe { core::mem::transmute(val & 0x07) }
-    }
-    #[inline(always)]
-    pub const fn to_bits(self) -> u8 {
-        unsafe { core::mem::transmute(self) }
-    }
-}
-impl From<u8> for Cfg4 {
-    #[inline(always)]
-    fn from(val: u8) -> Cfg4 {
-        Cfg4::from_bits(val)
-    }
-}
-impl From<Cfg4> for u8 {
-    #[inline(always)]
-    fn from(val: Cfg4) -> u8 {
-        Cfg4::to_bits(val)
-    }
-}
-#[repr(u8)]
-#[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
-#[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum Cfg5 {
-    #[doc = "Constant HIGH. This bit slice always contributes to a product term match."]
-    ConstantHigh = 0x0,
-    #[doc = "Sticky rising edge. Match occurs if a rising edge on the specified input has occurred since the last time the edge detection for this bit slice was cleared. This bit is only cleared when the PMCFG or the PMSRC registers are written to."]
-    StickyRisingEdge = 0x01,
-    #[doc = "Sticky falling edge. Match occurs if a falling edge on the specified input has occurred since the last time the edge detection for this bit slice was cleared. This bit is only cleared when the PMCFG or the PMSRC registers are written to."]
-    StickyFallingEdge = 0x02,
-    #[doc = "Sticky rising or falling edge. Match occurs if either a rising or falling edge on the specified input has occurred since the last time the edge detection for this bit slice was cleared. This bit is only cleared when the PMCFG or the PMSRC registers are written to."]
-    StickyRisingFallingEdge = 0x03,
-    #[doc = "High level. Match (for this bit slice) occurs when there is a high level on the input specified for this bit slice in the PMSRC register."]
-    HighLevel = 0x04,
-    #[doc = "Low level. Match occurs when there is a low level on the specified input."]
-    LowLevel = 0x05,
-    #[doc = "Constant 0. This bit slice never contributes to a match (should be used to disable any unused bit slices)."]
-    ConstantZero = 0x06,
-    #[doc = "Event. Non-sticky rising or falling edge. Match occurs on an event - i.e. when either a rising or falling edge is first detected on the specified input (this is a non-sticky version of value 0x3) . This bit is cleared after one clock cycle."]
-    Event = 0x07,
-}
-impl Cfg5 {
-    #[inline(always)]
-    pub const fn from_bits(val: u8) -> Cfg5 {
-        unsafe { core::mem::transmute(val & 0x07) }
-    }
-    #[inline(always)]
-    pub const fn to_bits(self) -> u8 {
-        unsafe { core::mem::transmute(self) }
-    }
-}
-impl From<u8> for Cfg5 {
-    #[inline(always)]
-    fn from(val: u8) -> Cfg5 {
-        Cfg5::from_bits(val)
-    }
-}
-impl From<Cfg5> for u8 {
-    #[inline(always)]
-    fn from(val: Cfg5) -> u8 {
-        Cfg5::to_bits(val)
-    }
-}
-#[repr(u8)]
-#[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
-#[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum Cfg6 {
-    #[doc = "Constant HIGH. This bit slice always contributes to a product term match."]
-    ConstantHigh = 0x0,
-    #[doc = "Sticky rising edge. Match occurs if a rising edge on the specified input has occurred since the last time the edge detection for this bit slice was cleared. This bit is only cleared when the PMCFG or the PMSRC registers are written to."]
-    StickyRisingEdge = 0x01,
-    #[doc = "Sticky falling edge. Match occurs if a falling edge on the specified input has occurred since the last time the edge detection for this bit slice was cleared. This bit is only cleared when the PMCFG or the PMSRC registers are written to."]
-    StickyFallingEdge = 0x02,
-    #[doc = "Sticky rising or falling edge. Match occurs if either a rising or falling edge on the specified input has occurred since the last time the edge detection for this bit slice was cleared. This bit is only cleared when the PMCFG or the PMSRC registers are written to."]
-    StickyRisingFallingEdge = 0x03,
-    #[doc = "High level. Match (for this bit slice) occurs when there is a high level on the input specified for this bit slice in the PMSRC register."]
-    HighLevel = 0x04,
-    #[doc = "Low level. Match occurs when there is a low level on the specified input."]
-    LowLevel = 0x05,
-    #[doc = "Constant 0. This bit slice never contributes to a match (should be used to disable any unused bit slices)."]
-    ConstantZero = 0x06,
-    #[doc = "Event. Non-sticky rising or falling edge. Match occurs on an event - i.e. when either a rising or falling edge is first detected on the specified input (this is a non-sticky version of value 0x3) . This bit is cleared after one clock cycle."]
-    Event = 0x07,
-}
-impl Cfg6 {
-    #[inline(always)]
-    pub const fn from_bits(val: u8) -> Cfg6 {
-        unsafe { core::mem::transmute(val & 0x07) }
-    }
-    #[inline(always)]
-    pub const fn to_bits(self) -> u8 {
-        unsafe { core::mem::transmute(self) }
-    }
-}
-impl From<u8> for Cfg6 {
-    #[inline(always)]
-    fn from(val: u8) -> Cfg6 {
-        Cfg6::from_bits(val)
-    }
-}
-impl From<Cfg6> for u8 {
-    #[inline(always)]
-    fn from(val: Cfg6) -> u8 {
-        Cfg6::to_bits(val)
-    }
-}
-#[repr(u8)]
-#[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
-#[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum Cfg7 {
-    #[doc = "Constant HIGH. This bit slice always contributes to a product term match."]
-    ConstantHigh = 0x0,
-    #[doc = "Sticky rising edge. Match occurs if a rising edge on the specified input has occurred since the last time the edge detection for this bit slice was cleared. This bit is only cleared when the PMCFG or the PMSRC registers are written to."]
-    StickyRisingEdge = 0x01,
-    #[doc = "Sticky falling edge. Match occurs if a falling edge on the specified input has occurred since the last time the edge detection for this bit slice was cleared. This bit is only cleared when the PMCFG or the PMSRC registers are written to."]
-    StickyFallingEdge = 0x02,
-    #[doc = "Sticky rising or falling edge. Match occurs if either a rising or falling edge on the specified input has occurred since the last time the edge detection for this bit slice was cleared. This bit is only cleared when the PMCFG or the PMSRC registers are written to."]
-    StickyRisingFallingEdge = 0x03,
-    #[doc = "High level. Match (for this bit slice) occurs when there is a high level on the input specified for this bit slice in the PMSRC register."]
-    HighLevel = 0x04,
-    #[doc = "Low level. Match occurs when there is a low level on the specified input."]
-    LowLevel = 0x05,
-    #[doc = "Constant 0. This bit slice never contributes to a match (should be used to disable any unused bit slices)."]
-    ConstantZero = 0x06,
-    #[doc = "Event. Non-sticky rising or falling edge. Match occurs on an event - i.e. when either a rising or falling edge is first detected on the specified input (this is a non-sticky version of value 0x3) . This bit is cleared after one clock cycle."]
-    Event = 0x07,
-}
-impl Cfg7 {
-    #[inline(always)]
-    pub const fn from_bits(val: u8) -> Cfg7 {
-        unsafe { core::mem::transmute(val & 0x07) }
-    }
-    #[inline(always)]
-    pub const fn to_bits(self) -> u8 {
-        unsafe { core::mem::transmute(self) }
-    }
-}
-impl From<u8> for Cfg7 {
-    #[inline(always)]
-    fn from(val: u8) -> Cfg7 {
-        Cfg7::from_bits(val)
-    }
-}
-impl From<Cfg7> for u8 {
-    #[inline(always)]
-    fn from(val: Cfg7) -> u8 {
-        Cfg7::to_bits(val)
-    }
-}
+#[doc = "Pin interrupt request source."]
 #[repr(u8)]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub enum SelPmatch {
-    #[doc = "Pin interrupt. Interrupts are driven in response to the standard pin interrupt function."]
+    #[doc = "Pin interrupts: requests come from the pin interrupt registers (isel, ienr, ienf, ...)."]
     PinInterrupt = 0x0,
-    #[doc = "Pattern match. Interrupts are driven in response to pattern matches."]
+    #[doc = "Pattern match: interrupt n is raised when the product term ending at slice n matches."]
     PatternMatch = 0x01,
 }
 impl SelPmatch {
@@ -371,349 +104,5 @@ impl From<SelPmatch> for u8 {
     #[inline(always)]
     fn from(val: SelPmatch) -> u8 {
         SelPmatch::to_bits(val)
-    }
-}
-#[repr(u8)]
-#[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
-#[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum Src0 {
-    #[doc = "Input 0. Selects the pin selected in the PINTSEL0 register as the source to bit slice 0."]
-    Input0 = 0x0,
-    #[doc = "Input 1. Selects the pin selected in the PINTSEL1 register as the source to bit slice 0."]
-    Input1 = 0x01,
-    #[doc = "Input 2. Selects the pin selected in the PINTSEL2 register as the source to bit slice 0."]
-    Input2 = 0x02,
-    #[doc = "Input 3. Selects the pin selected in the PINTSEL3 register as the source to bit slice 0."]
-    Input3 = 0x03,
-    #[doc = "Input 4. Selects the pin selected in the PINTSEL4 register as the source to bit slice 0."]
-    Input4 = 0x04,
-    #[doc = "Input 5. Selects the pin selected in the PINTSEL5 register as the source to bit slice 0."]
-    Input5 = 0x05,
-    #[doc = "Input 6. Selects the pin selected in the PINTSEL6 register as the source to bit slice 0."]
-    Input6 = 0x06,
-    #[doc = "Input 7. Selects the pin selected in the PINTSEL7 register as the source to bit slice 0."]
-    Input7 = 0x07,
-}
-impl Src0 {
-    #[inline(always)]
-    pub const fn from_bits(val: u8) -> Src0 {
-        unsafe { core::mem::transmute(val & 0x07) }
-    }
-    #[inline(always)]
-    pub const fn to_bits(self) -> u8 {
-        unsafe { core::mem::transmute(self) }
-    }
-}
-impl From<u8> for Src0 {
-    #[inline(always)]
-    fn from(val: u8) -> Src0 {
-        Src0::from_bits(val)
-    }
-}
-impl From<Src0> for u8 {
-    #[inline(always)]
-    fn from(val: Src0) -> u8 {
-        Src0::to_bits(val)
-    }
-}
-#[repr(u8)]
-#[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
-#[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum Src1 {
-    #[doc = "Input 0. Selects the pin selected in the PINTSEL0 register as the source to bit slice 1."]
-    Input0 = 0x0,
-    #[doc = "Input 1. Selects the pin selected in the PINTSEL1 register as the source to bit slice 1."]
-    Input1 = 0x01,
-    #[doc = "Input 2. Selects the pin selected in the PINTSEL2 register as the source to bit slice 1."]
-    Input2 = 0x02,
-    #[doc = "Input 3. Selects the pin selected in the PINTSEL3 register as the source to bit slice 1."]
-    Input3 = 0x03,
-    #[doc = "Input 4. Selects the pin selected in the PINTSEL4 register as the source to bit slice 1."]
-    Input4 = 0x04,
-    #[doc = "Input 5. Selects the pin selected in the PINTSEL5 register as the source to bit slice 1."]
-    Input5 = 0x05,
-    #[doc = "Input 6. Selects the pin selected in the PINTSEL6 register as the source to bit slice 1."]
-    Input6 = 0x06,
-    #[doc = "Input 7. Selects the pin selected in the PINTSEL7 register as the source to bit slice 1."]
-    Input7 = 0x07,
-}
-impl Src1 {
-    #[inline(always)]
-    pub const fn from_bits(val: u8) -> Src1 {
-        unsafe { core::mem::transmute(val & 0x07) }
-    }
-    #[inline(always)]
-    pub const fn to_bits(self) -> u8 {
-        unsafe { core::mem::transmute(self) }
-    }
-}
-impl From<u8> for Src1 {
-    #[inline(always)]
-    fn from(val: u8) -> Src1 {
-        Src1::from_bits(val)
-    }
-}
-impl From<Src1> for u8 {
-    #[inline(always)]
-    fn from(val: Src1) -> u8 {
-        Src1::to_bits(val)
-    }
-}
-#[repr(u8)]
-#[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
-#[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum Src2 {
-    #[doc = "Input 0. Selects the pin selected in the PINTSEL0 register as the source to bit slice 2."]
-    Input0 = 0x0,
-    #[doc = "Input 1. Selects the pin selected in the PINTSEL1 register as the source to bit slice 2."]
-    Input1 = 0x01,
-    #[doc = "Input 2. Selects the pin selected in the PINTSEL2 register as the source to bit slice 2."]
-    Input2 = 0x02,
-    #[doc = "Input 3. Selects the pin selected in the PINTSEL3 register as the source to bit slice 2."]
-    Input3 = 0x03,
-    #[doc = "Input 4. Selects the pin selected in the PINTSEL4 register as the source to bit slice 2."]
-    Input4 = 0x04,
-    #[doc = "Input 5. Selects the pin selected in the PINTSEL5 register as the source to bit slice 2."]
-    Input5 = 0x05,
-    #[doc = "Input 6. Selects the pin selected in the PINTSEL6 register as the source to bit slice 2."]
-    Input6 = 0x06,
-    #[doc = "Input 7. Selects the pin selected in the PINTSEL7 register as the source to bit slice 2."]
-    Input7 = 0x07,
-}
-impl Src2 {
-    #[inline(always)]
-    pub const fn from_bits(val: u8) -> Src2 {
-        unsafe { core::mem::transmute(val & 0x07) }
-    }
-    #[inline(always)]
-    pub const fn to_bits(self) -> u8 {
-        unsafe { core::mem::transmute(self) }
-    }
-}
-impl From<u8> for Src2 {
-    #[inline(always)]
-    fn from(val: u8) -> Src2 {
-        Src2::from_bits(val)
-    }
-}
-impl From<Src2> for u8 {
-    #[inline(always)]
-    fn from(val: Src2) -> u8 {
-        Src2::to_bits(val)
-    }
-}
-#[repr(u8)]
-#[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
-#[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum Src3 {
-    #[doc = "Input 0. Selects the pin selected in the PINTSEL0 register as the source to bit slice 3."]
-    Input0 = 0x0,
-    #[doc = "Input 1. Selects the pin selected in the PINTSEL1 register as the source to bit slice 3."]
-    Input1 = 0x01,
-    #[doc = "Input 2. Selects the pin selected in the PINTSEL2 register as the source to bit slice 3."]
-    Input2 = 0x02,
-    #[doc = "Input 3. Selects the pin selected in the PINTSEL3 register as the source to bit slice 3."]
-    Input3 = 0x03,
-    #[doc = "Input 4. Selects the pin selected in the PINTSEL4 register as the source to bit slice 3."]
-    Input4 = 0x04,
-    #[doc = "Input 5. Selects the pin selected in the PINTSEL5 register as the source to bit slice 3."]
-    Input5 = 0x05,
-    #[doc = "Input 6. Selects the pin selected in the PINTSEL6 register as the source to bit slice 3."]
-    Input6 = 0x06,
-    #[doc = "Input 7. Selects the pin selected in the PINTSEL7 register as the source to bit slice 3."]
-    Input7 = 0x07,
-}
-impl Src3 {
-    #[inline(always)]
-    pub const fn from_bits(val: u8) -> Src3 {
-        unsafe { core::mem::transmute(val & 0x07) }
-    }
-    #[inline(always)]
-    pub const fn to_bits(self) -> u8 {
-        unsafe { core::mem::transmute(self) }
-    }
-}
-impl From<u8> for Src3 {
-    #[inline(always)]
-    fn from(val: u8) -> Src3 {
-        Src3::from_bits(val)
-    }
-}
-impl From<Src3> for u8 {
-    #[inline(always)]
-    fn from(val: Src3) -> u8 {
-        Src3::to_bits(val)
-    }
-}
-#[repr(u8)]
-#[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
-#[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum Src4 {
-    #[doc = "Input 0. Selects the pin selected in the PINTSEL0 register as the source to bit slice 4."]
-    Input0 = 0x0,
-    #[doc = "Input 1. Selects the pin selected in the PINTSEL1 register as the source to bit slice 4."]
-    Input1 = 0x01,
-    #[doc = "Input 2. Selects the pin selected in the PINTSEL2 register as the source to bit slice 4."]
-    Input2 = 0x02,
-    #[doc = "Input 3. Selects the pin selected in the PINTSEL3 register as the source to bit slice 4."]
-    Input3 = 0x03,
-    #[doc = "Input 4. Selects the pin selected in the PINTSEL4 register as the source to bit slice 4."]
-    Input4 = 0x04,
-    #[doc = "Input 5. Selects the pin selected in the PINTSEL5 register as the source to bit slice 4."]
-    Input5 = 0x05,
-    #[doc = "Input 6. Selects the pin selected in the PINTSEL6 register as the source to bit slice 4."]
-    Input6 = 0x06,
-    #[doc = "Input 7. Selects the pin selected in the PINTSEL7 register as the source to bit slice 4."]
-    Input7 = 0x07,
-}
-impl Src4 {
-    #[inline(always)]
-    pub const fn from_bits(val: u8) -> Src4 {
-        unsafe { core::mem::transmute(val & 0x07) }
-    }
-    #[inline(always)]
-    pub const fn to_bits(self) -> u8 {
-        unsafe { core::mem::transmute(self) }
-    }
-}
-impl From<u8> for Src4 {
-    #[inline(always)]
-    fn from(val: u8) -> Src4 {
-        Src4::from_bits(val)
-    }
-}
-impl From<Src4> for u8 {
-    #[inline(always)]
-    fn from(val: Src4) -> u8 {
-        Src4::to_bits(val)
-    }
-}
-#[repr(u8)]
-#[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
-#[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum Src5 {
-    #[doc = "Input 0. Selects the pin selected in the PINTSEL0 register as the source to bit slice 5."]
-    Input0 = 0x0,
-    #[doc = "Input 1. Selects the pin selected in the PINTSEL1 register as the source to bit slice 5."]
-    Input1 = 0x01,
-    #[doc = "Input 2. Selects the pin selected in the PINTSEL2 register as the source to bit slice 5."]
-    Input2 = 0x02,
-    #[doc = "Input 3. Selects the pin selected in the PINTSEL3 register as the source to bit slice 5."]
-    Input3 = 0x03,
-    #[doc = "Input 4. Selects the pin selected in the PINTSEL4 register as the source to bit slice 5."]
-    Input4 = 0x04,
-    #[doc = "Input 5. Selects the pin selected in the PINTSEL5 register as the source to bit slice 5."]
-    Input5 = 0x05,
-    #[doc = "Input 6. Selects the pin selected in the PINTSEL6 register as the source to bit slice 5."]
-    Input6 = 0x06,
-    #[doc = "Input 7. Selects the pin selected in the PINTSEL7 register as the source to bit slice 5."]
-    Input7 = 0x07,
-}
-impl Src5 {
-    #[inline(always)]
-    pub const fn from_bits(val: u8) -> Src5 {
-        unsafe { core::mem::transmute(val & 0x07) }
-    }
-    #[inline(always)]
-    pub const fn to_bits(self) -> u8 {
-        unsafe { core::mem::transmute(self) }
-    }
-}
-impl From<u8> for Src5 {
-    #[inline(always)]
-    fn from(val: u8) -> Src5 {
-        Src5::from_bits(val)
-    }
-}
-impl From<Src5> for u8 {
-    #[inline(always)]
-    fn from(val: Src5) -> u8 {
-        Src5::to_bits(val)
-    }
-}
-#[repr(u8)]
-#[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
-#[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum Src6 {
-    #[doc = "Input 0. Selects the pin selected in the PINTSEL0 register as the source to bit slice 6."]
-    Input0 = 0x0,
-    #[doc = "Input 1. Selects the pin selected in the PINTSEL1 register as the source to bit slice 6."]
-    Input1 = 0x01,
-    #[doc = "Input 2. Selects the pin selected in the PINTSEL2 register as the source to bit slice 6."]
-    Input2 = 0x02,
-    #[doc = "Input 3. Selects the pin selected in the PINTSEL3 register as the source to bit slice 6."]
-    Input3 = 0x03,
-    #[doc = "Input 4. Selects the pin selected in the PINTSEL4 register as the source to bit slice 6."]
-    Input4 = 0x04,
-    #[doc = "Input 5. Selects the pin selected in the PINTSEL5 register as the source to bit slice 6."]
-    Input5 = 0x05,
-    #[doc = "Input 6. Selects the pin selected in the PINTSEL6 register as the source to bit slice 6."]
-    Input6 = 0x06,
-    #[doc = "Input 7. Selects the pin selected in the PINTSEL7 register as the source to bit slice 6."]
-    Input7 = 0x07,
-}
-impl Src6 {
-    #[inline(always)]
-    pub const fn from_bits(val: u8) -> Src6 {
-        unsafe { core::mem::transmute(val & 0x07) }
-    }
-    #[inline(always)]
-    pub const fn to_bits(self) -> u8 {
-        unsafe { core::mem::transmute(self) }
-    }
-}
-impl From<u8> for Src6 {
-    #[inline(always)]
-    fn from(val: u8) -> Src6 {
-        Src6::from_bits(val)
-    }
-}
-impl From<Src6> for u8 {
-    #[inline(always)]
-    fn from(val: Src6) -> u8 {
-        Src6::to_bits(val)
-    }
-}
-#[repr(u8)]
-#[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
-#[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum Src7 {
-    #[doc = "Input 0. Selects the pin selected in the PINTSEL0 register as the source to bit slice 7."]
-    Input0 = 0x0,
-    #[doc = "Input 1. Selects the pin selected in the PINTSEL1 register as the source to bit slice 7."]
-    Input1 = 0x01,
-    #[doc = "Input 2. Selects the pin selected in the PINTSEL2 register as the source to bit slice 7."]
-    Input2 = 0x02,
-    #[doc = "Input 3. Selects the pin selected in the PINTSEL3 register as the source to bit slice 7."]
-    Input3 = 0x03,
-    #[doc = "Input 4. Selects the pin selected in the PINTSEL4 register as the source to bit slice 7."]
-    Input4 = 0x04,
-    #[doc = "Input 5. Selects the pin selected in the PINTSEL5 register as the source to bit slice 7."]
-    Input5 = 0x05,
-    #[doc = "Input 6. Selects the pin selected in the PINTSEL6 register as the source to bit slice 7."]
-    Input6 = 0x06,
-    #[doc = "Input 7. Selects the pin selected in the PINTSEL7 register as the source to bit slice 7."]
-    Input7 = 0x07,
-}
-impl Src7 {
-    #[inline(always)]
-    pub const fn from_bits(val: u8) -> Src7 {
-        unsafe { core::mem::transmute(val & 0x07) }
-    }
-    #[inline(always)]
-    pub const fn to_bits(self) -> u8 {
-        unsafe { core::mem::transmute(self) }
-    }
-}
-impl From<u8> for Src7 {
-    #[inline(always)]
-    fn from(val: u8) -> Src7 {
-        Src7::from_bits(val)
-    }
-}
-impl From<Src7> for u8 {
-    #[inline(always)]
-    fn from(val: Src7) -> u8 {
-        Src7::to_bits(val)
     }
 }

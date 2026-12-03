@@ -33,6 +33,8 @@ Safe pattern: `write()` with only the bits to clear.
 | `usart::stat` | Mixed: read-only state (`rxidle`, `txidle`, `cts`, `txdisstat`, `rxbrk`) plus seven W1C flags. | warned |
 | `usart::fifostat` | `txerr`, `rxerr` W1C; the rest read-only. | warned |
 | `wwdt::mod_` | `wdint` is W1C, but `wdtof` is **write-0-to-clear**: `modify()` clears a pending warning interrupt, `write()` clears the time-out flag (the only record of a watchdog reset besides SYSRSTSTAT). | warned |
+| `pint::rise`, `pint::fall` | Edges detected on other pin interrupts are lost. | warned |
+| `gint::ctrl` | Mixed: `comb`/`trig` configuration plus the W1C `int`. A `modify()` of the configuration clears a pending group interrupt; a `write()` that clears `int` must repeat `comb` and `trig`. | warned |
 
 ## 2. Write-1-to-request: `modify()` repeats pending requests
 
@@ -81,6 +83,7 @@ Another context's change between the read and the write is lost. Safe pattern: t
 | `usbhsd::devcmdstat` (`dsus`: a `modify()` that reads 0 and writes 0 after the device suspended signals remote wake-up; no way around it, the SDK has the same race) | warned |
 | `usbhsd::epinuse` (the hardware toggles the bits of double-buffered endpoints) | noted |
 | `gpio::dir(p)` (use `dirset`/`dirclr`; they work for all 32 bits despite UM10912, see below) | warned |
+| `pint::ienr`, `pint::ienf` (use `sienr`/`cienr`, `sienf`/`cienf`) | warned |
 
 ## 6. Writes silently ignored
 
@@ -120,6 +123,8 @@ Writes do nothing, so a "clear" or "set" silently has no effect.
 | `iocon::pin(160..191)` | Only PIO5_0..10 exist (`pin(160..170)`); `pin(171..191)` are reserved. On the 100-pin package many more pins don't exist (data sheet table 4). | noted |
 | `gpio::pin(p)`, `gpio::mpin(p)` | Reads return pin levels, writes load output bits. `modify()` copies the level of every input or externally driven pin into its output bit. Read output bits from `set(p)`. | warned |
 | `gpio::dirset/dirclr/dirnot(p)` | UM10912 marks bits 31:29 reserved and the SDK masks them (`0x1FFFFFFF`), but on the board DIRSET4/DIRCLR4 set and cleared bit 30 (P4_30, no pad on LQFP100). The PAC documents all 32 bits. DIRNOT untested. | noted (YAML comment) |
+| `pint::ist` | Writing 1 clears the edge detection of an **edge-mode** interrupt, but **toggles the active level** (`ienf`) of a **level-mode** one. A `modify()`, or a clear-all `write()`, flips the level of every requesting level interrupt. The SDK writes only edge-mode bits. | warned |
+| `pint::ienf` | Falling-edge enable in edge mode, active level (`true` = HIGH) in level mode, per `isel.pmode(n)`. `ienr` likewise: rising-edge enable or level enable. | noted |
 
 ## 10. Sequencing the HAL has to get right
 
@@ -147,3 +152,6 @@ Writes do nothing, so a "clear" or "set" silently has no effect.
 | `usbhsd::devcmdstat.dev_addr` | For SET_ADDRESS, write it before completing the status stage. |
 | USB1 endpoint list (RAM) | Not registers, HAL only: don't change a word while its Active bit is set (use `epskip`); EP0's Active isn't cleared by the hardware; after a bus reset set the Disabled bit of every endpoint. |
 | USB1 endpoint list (RAM) | lpc55-hal saw an IN endpoint's `ep_int` set while its Active bit was still 1 ("WHYY is this sometimes still active?"): check Active before treating an IN interrupt as completion. |
+| `pint::pmsrc`, `pint::pmcfg` | Any write (a `modify()` of a single slice included) erases the sticky edge history of **all** slices; so does clearing both `pmctrl.sel_pmatch` and `ena_rxev`. Configure both before setting `pmctrl`, or spurious interrupts can fire. |
+| PINT, GINT inputs | Only ports 0 and 1 (`pintsel.intpin` 0..63, `gint::port_pol/port_ena(0..1)`); on LQFP100 that is every pin. The input bypasses the IOCON function select, but a pin in analog mode (`digimode` = false) reads as 0: set `digimode`. Wake-up from deep-sleep also needs the STARTER bit; pattern match can't wake the chip. |
+| `inputmux::pintsel(n)`, `inputmux::freqmeas_*` | Narrower than UM10912 says (board write test): PINTSEL.INTPIN is 7 bits, reset `0x7F` = no pin (UM: 8 bits, reset 0); FREQMEAS CLKIN is 4 bits, reset `0xF` = no clock (UM: 5 bits, `0x1F`). Code that writes UM's `0x1F` to deselect gets `0xF`, which is still "none". The PAC has the measured widths. |

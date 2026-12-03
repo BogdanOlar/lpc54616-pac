@@ -1,10 +1,11 @@
+#[doc = "Combination of the enabled inputs."]
 #[repr(u8)]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub enum Comb {
-    #[doc = "Or. OR functionality: A grouped interrupt is generated when any one of the enabled inputs is active (based on its programmed polarity)."]
+    #[doc = "Interrupt when any enabled input is active."]
     Or = 0x0,
-    #[doc = "And. AND functionality: An interrupt is generated when all enabled bits are active (based on their programmed polarity)."]
+    #[doc = "Interrupt when all enabled inputs are active."]
     And = 0x01,
 }
 impl Comb {
@@ -29,14 +30,15 @@ impl From<Comb> for u8 {
         Comb::to_bits(val)
     }
 }
+#[doc = "Group interrupt trigger."]
 #[repr(u8)]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub enum Trig {
-    #[doc = "Edge-triggered."]
-    EdgeTriggered = 0x0,
-    #[doc = "Level-triggered."]
-    LevelTriggered = 0x01,
+    #[doc = "Edge triggered."]
+    Edge = 0x0,
+    #[doc = "Level triggered."]
+    Level = 0x01,
 }
 impl Trig {
     #[inline(always)]

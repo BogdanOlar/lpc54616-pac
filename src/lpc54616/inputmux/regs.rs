@@ -1,19 +1,19 @@
-#[doc = "Trigger select register for DMA channel."]
+#[doc = "DMA trigger input mux."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
 pub struct DmaItrigInmux(pub u32);
 impl DmaItrigInmux {
-    #[doc = "Trigger input number (decimal value) for DMA channel n (n = 0 to 21). 0 = ADC0 Sequence A interrupt 1 = ADC0 Sequence B interrupt 2 = SCT0 DMA request 0 3 = SCT0 DMA request 1 4 = Timer CTIMER0 Match 0 5 = Timer CTIMER0 Match 1 6 = Timer CTIMER1 Match 0 7 = Timer CTIMER2 Match 0 8 = Timer CTIMER2 Match 1 9 = Timer CTIMER3 Match 0 10 = Timer CTIMER4 Match 0 11 = Timer CTIMER4 Match 1 12 = Pin interrupt 0 13 = Pin interrupt 1 14 = Pin interrupt 2 15 = Pin interrupt 3 16 = DMA output trigger mux 0 17 = DMA output trigger mux 1 18 = DMA output trigger mux 2 19 = DMA output trigger mux 3."]
+    #[doc = "Trigger input of the DMA channel."]
     #[must_use]
     #[inline(always)]
-    pub const fn inp(&self) -> u8 {
+    pub const fn inp(&self) -> super::vals::DmaTrigger {
         let val = (self.0 >> 0usize) & 0x1f;
-        val as u8
+        super::vals::DmaTrigger::from_bits(val as u8)
     }
-    #[doc = "Trigger input number (decimal value) for DMA channel n (n = 0 to 21). 0 = ADC0 Sequence A interrupt 1 = ADC0 Sequence B interrupt 2 = SCT0 DMA request 0 3 = SCT0 DMA request 1 4 = Timer CTIMER0 Match 0 5 = Timer CTIMER0 Match 1 6 = Timer CTIMER1 Match 0 7 = Timer CTIMER2 Match 0 8 = Timer CTIMER2 Match 1 9 = Timer CTIMER3 Match 0 10 = Timer CTIMER4 Match 0 11 = Timer CTIMER4 Match 1 12 = Pin interrupt 0 13 = Pin interrupt 1 14 = Pin interrupt 2 15 = Pin interrupt 3 16 = DMA output trigger mux 0 17 = DMA output trigger mux 1 18 = DMA output trigger mux 2 19 = DMA output trigger mux 3."]
+    #[doc = "Trigger input of the DMA channel."]
     #[inline(always)]
-    pub const fn set_inp(&mut self, val: u8) {
-        self.0 = (self.0 & !(0x1f << 0usize)) | (((val as u32) & 0x1f) << 0usize);
+    pub const fn set_inp(&mut self, val: super::vals::DmaTrigger) {
+        self.0 = (self.0 & !(0x1f << 0usize)) | (((val.to_bits() as u32) & 0x1f) << 0usize);
     }
 }
 impl Default for DmaItrigInmux {
@@ -32,22 +32,22 @@ impl core::fmt::Debug for DmaItrigInmux {
 #[cfg(feature = "defmt")]
 impl defmt::Format for DmaItrigInmux {
     fn format(&self, f: defmt::Formatter) {
-        defmt::write!(f, "DmaItrigInmux {{ inp: {=u8:?} }}", self.inp())
+        defmt::write!(f, "DmaItrigInmux {{ inp: {:?} }}", self.inp())
     }
 }
-#[doc = "DMA output trigger selection to become DMA trigger."]
+#[doc = "DMA output trigger feedback mux."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
 pub struct DmaOtrigInmux(pub u32);
 impl DmaOtrigInmux {
-    #[doc = "DMA trigger output number (decimal value) for DMA channel n (n = 0 to 19)."]
+    #[doc = "DMA channel (0 to 29) whose trigger output is fed back. 0x1F (reset): none."]
     #[must_use]
     #[inline(always)]
     pub const fn inp(&self) -> u8 {
         let val = (self.0 >> 0usize) & 0x1f;
         val as u8
     }
-    #[doc = "DMA trigger output number (decimal value) for DMA channel n (n = 0 to 19)."]
+    #[doc = "DMA channel (0 to 29) whose trigger output is fed back. 0x1F (reset): none."]
     #[inline(always)]
     pub const fn set_inp(&mut self, val: u8) {
         self.0 = (self.0 & !(0x1f << 0usize)) | (((val as u32) & 0x1f) << 0usize);
@@ -72,96 +72,59 @@ impl defmt::Format for DmaOtrigInmux {
         defmt::write!(f, "DmaOtrigInmux {{ inp: {=u8:?} }}", self.inp())
     }
 }
-#[doc = "Selection for frequency measurement reference clock."]
+#[doc = "Frequency measure clock select."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
-pub struct FreqmeasRef(pub u32);
-impl FreqmeasRef {
-    #[doc = "Clock source number (decimal value) for frequency measure function target clock: 0 = CLK_IN 1 = FRO 12 MHz oscillator 2 = Watchdog oscillator 3 = 32 kHz RTC oscillator 4 = Main clock (see Section 4.5.23) 5 = PIO0_4 6 = PIO0_20 7 = PIO0_24 8 = PIO1_4."]
+pub struct Freqmeas(pub u32);
+impl Freqmeas {
+    #[doc = "Clock. 4 bits wide on the board (UM10912: 5 bits, reset 0x1F)."]
     #[must_use]
     #[inline(always)]
-    pub const fn clkin(&self) -> u8 {
-        let val = (self.0 >> 0usize) & 0x1f;
-        val as u8
+    pub const fn clkin(&self) -> super::vals::FreqmeasClock {
+        let val = (self.0 >> 0usize) & 0x0f;
+        super::vals::FreqmeasClock::from_bits(val as u8)
     }
-    #[doc = "Clock source number (decimal value) for frequency measure function target clock: 0 = CLK_IN 1 = FRO 12 MHz oscillator 2 = Watchdog oscillator 3 = 32 kHz RTC oscillator 4 = Main clock (see Section 4.5.23) 5 = PIO0_4 6 = PIO0_20 7 = PIO0_24 8 = PIO1_4."]
+    #[doc = "Clock. 4 bits wide on the board (UM10912: 5 bits, reset 0x1F)."]
     #[inline(always)]
-    pub const fn set_clkin(&mut self, val: u8) {
-        self.0 = (self.0 & !(0x1f << 0usize)) | (((val as u32) & 0x1f) << 0usize);
+    pub const fn set_clkin(&mut self, val: super::vals::FreqmeasClock) {
+        self.0 = (self.0 & !(0x0f << 0usize)) | (((val.to_bits() as u32) & 0x0f) << 0usize);
     }
 }
-impl Default for FreqmeasRef {
+impl Default for Freqmeas {
     #[inline(always)]
-    fn default() -> FreqmeasRef {
-        FreqmeasRef(0)
+    fn default() -> Freqmeas {
+        Freqmeas(0)
     }
 }
-impl core::fmt::Debug for FreqmeasRef {
+impl core::fmt::Debug for Freqmeas {
     fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("FreqmeasRef")
+        f.debug_struct("Freqmeas")
             .field("clkin", &self.clkin())
             .finish()
     }
 }
 #[cfg(feature = "defmt")]
-impl defmt::Format for FreqmeasRef {
+impl defmt::Format for Freqmeas {
     fn format(&self, f: defmt::Formatter) {
-        defmt::write!(f, "FreqmeasRef {{ clkin: {=u8:?} }}", self.clkin())
+        defmt::write!(f, "Freqmeas {{ clkin: {:?} }}", self.clkin())
     }
 }
-#[doc = "Selection for frequency measurement target clock."]
-#[repr(transparent)]
-#[derive(Copy, Clone, Eq, PartialEq)]
-pub struct FreqmeasTarget(pub u32);
-impl FreqmeasTarget {
-    #[doc = "Clock source number (decimal value) for frequency measure function target clock: 0 = CLK_IN 1 = FRO 12 MHz oscillator 2 = Watchdog oscillator 3 = 32 kHz RTC oscillator 4 = Main clock (see Section 4.5.23) 5 = PIO0_4 6 = PIO0_20 7 = PIO0_24 8 = PIO1_4."]
-    #[must_use]
-    #[inline(always)]
-    pub const fn clkin(&self) -> u8 {
-        let val = (self.0 >> 0usize) & 0x1f;
-        val as u8
-    }
-    #[doc = "Clock source number (decimal value) for frequency measure function target clock: 0 = CLK_IN 1 = FRO 12 MHz oscillator 2 = Watchdog oscillator 3 = 32 kHz RTC oscillator 4 = Main clock (see Section 4.5.23) 5 = PIO0_4 6 = PIO0_20 7 = PIO0_24 8 = PIO1_4."]
-    #[inline(always)]
-    pub const fn set_clkin(&mut self, val: u8) {
-        self.0 = (self.0 & !(0x1f << 0usize)) | (((val as u32) & 0x1f) << 0usize);
-    }
-}
-impl Default for FreqmeasTarget {
-    #[inline(always)]
-    fn default() -> FreqmeasTarget {
-        FreqmeasTarget(0)
-    }
-}
-impl core::fmt::Debug for FreqmeasTarget {
-    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("FreqmeasTarget")
-            .field("clkin", &self.clkin())
-            .finish()
-    }
-}
-#[cfg(feature = "defmt")]
-impl defmt::Format for FreqmeasTarget {
-    fn format(&self, f: defmt::Formatter) {
-        defmt::write!(f, "FreqmeasTarget {{ clkin: {=u8:?} }}", self.clkin())
-    }
-}
-#[doc = "Pin interrupt select register."]
+#[doc = "Pin interrupt select."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
 pub struct Pintsel(pub u32);
 impl Pintsel {
-    #[doc = "Pin number select for pin interrupt or pattern match engine input. (PIO0_0 to PIO1_31 correspond to numbers 0 to 63)."]
+    #[doc = "Pin number port * 32 + pin, ports 0 and 1 only (0..63, the same index as iocon.pin(n)). 0x7F (reset): no pin. 7 bits wide on the board (UM10912: 8 bits, reset 0)."]
     #[must_use]
     #[inline(always)]
     pub const fn intpin(&self) -> u8 {
-        let val = (self.0 >> 0usize) & 0xff;
+        let val = (self.0 >> 0usize) & 0x7f;
         val as u8
     }
-    #[doc = "Pin number select for pin interrupt or pattern match engine input. (PIO0_0 to PIO1_31 correspond to numbers 0 to 63)."]
+    #[doc = "Pin number port * 32 + pin, ports 0 and 1 only (0..63, the same index as iocon.pin(n)). 0x7F (reset): no pin. 7 bits wide on the board (UM10912: 8 bits, reset 0)."]
     #[inline(always)]
     pub const fn set_intpin(&mut self, val: u8) {
-        self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        self.0 = (self.0 & !(0x7f << 0usize)) | (((val as u32) & 0x7f) << 0usize);
     }
 }
 impl Default for Pintsel {
@@ -183,22 +146,22 @@ impl defmt::Format for Pintsel {
         defmt::write!(f, "Pintsel {{ intpin: {=u8:?} }}", self.intpin())
     }
 }
-#[doc = "Trigger select register for DMA channel."]
+#[doc = "SCT0 input mux."]
 #[repr(transparent)]
 #[derive(Copy, Clone, Eq, PartialEq)]
 pub struct Sct0Inmux(pub u32);
 impl Sct0Inmux {
-    #[doc = "Input number to SCT0 inputs 0 to 6.."]
+    #[doc = "Source of the SCT0 input."]
     #[must_use]
     #[inline(always)]
-    pub const fn inp_n(&self) -> u8 {
+    pub const fn inp_n(&self) -> super::vals::Sct0Input {
         let val = (self.0 >> 0usize) & 0x1f;
-        val as u8
+        super::vals::Sct0Input::from_bits(val as u8)
     }
-    #[doc = "Input number to SCT0 inputs 0 to 6.."]
+    #[doc = "Source of the SCT0 input."]
     #[inline(always)]
-    pub const fn set_inp_n(&mut self, val: u8) {
-        self.0 = (self.0 & !(0x1f << 0usize)) | (((val as u32) & 0x1f) << 0usize);
+    pub const fn set_inp_n(&mut self, val: super::vals::Sct0Input) {
+        self.0 = (self.0 & !(0x1f << 0usize)) | (((val.to_bits() as u32) & 0x1f) << 0usize);
     }
 }
 impl Default for Sct0Inmux {
@@ -217,6 +180,6 @@ impl core::fmt::Debug for Sct0Inmux {
 #[cfg(feature = "defmt")]
 impl defmt::Format for Sct0Inmux {
     fn format(&self, f: defmt::Formatter) {
-        defmt::write!(f, "Sct0Inmux {{ inp_n: {=u8:?} }}", self.inp_n())
+        defmt::write!(f, "Sct0Inmux {{ inp_n: {:?} }}", self.inp_n())
     }
 }
