@@ -1795,14 +1795,14 @@ impl Clkdiv {
     pub const fn set_halt(&mut self, val: bool) {
         self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
     }
-    #[doc = "Divider status flag. Set when a change is made to the divider value, cleared when the change is complete."]
+    #[doc = "Divider status flag. Set when a change is made to the divider value, cleared when the change is complete.<br><br>**WARNING:** The change completes on the divider's input clock. Most peripheral clock selects (USB1CLKSEL, FCLKSELn, ADCCLKSEL, SCTCLKSEL, ...) reset to 0x7 = none: written then, the flag stays set and a wait for it never ends (USB1CLKDIV on the board, 4 Dec 2026). Select a running source first, then write the divider and wait."]
     #[must_use]
     #[inline(always)]
     pub const fn reqflag(&self) -> bool {
         let val = (self.0 >> 31usize) & 0x01;
         val != 0
     }
-    #[doc = "Divider status flag. Set when a change is made to the divider value, cleared when the change is complete."]
+    #[doc = "Divider status flag. Set when a change is made to the divider value, cleared when the change is complete.<br><br>**WARNING:** The change completes on the divider's input clock. Most peripheral clock selects (USB1CLKSEL, FCLKSELn, ADCCLKSEL, SCTCLKSEL, ...) reset to 0x7 = none: written then, the flag stays set and a wait for it never ends (USB1CLKDIV on the board, 4 Dec 2026). Select a running source first, then write the divider and wait."]
     #[inline(always)]
     pub const fn set_reqflag(&mut self, val: bool) {
         self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);

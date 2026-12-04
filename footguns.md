@@ -163,7 +163,7 @@ Writes do nothing, so a "clear" or "set" silently has no effect.
 
 | Where | Notes |
 |---|---|
-| `syscon::*clkdiv` | `halt` is set at reset for most dividers, so a `write()` that only sets `div` also starts the divider. To change a divider's source without a glitch: set `halt`, switch the source, clear `halt`. After changing `div`, wait for `reqflag` to clear. |
+| `syscon::*clkdiv` | `halt` is set at reset for most dividers, so a `write()` that only sets `div` also starts the divider. To change a divider's source without a glitch: set `halt`, switch the source, clear `halt`. After changing `div`, wait for `reqflag` to clear, **but only with a running source**: the change completes on the divider's input clock, and most peripheral clock selects (CLKOUTSELA, SPIFICLKSEL, ADCCLKSEL, USB0/1CLKSEL, FCLKSELn, MCLKCLKSEL, FRGCLKSEL, DMICCLKSEL, SCTCLKSEL, SDIOCLKSEL) reset to 0x7 = none, so `reqflag` set then never clears. Select the source first. Found on the board, 4 Dec 2026 (USB1CLKDIV read `0x8000_0000` in a hung wait; the SDK writes the divider first but never waits). Warned on `reqflag`. |
 | `syscon::froctrl` | Don't change `trim` or `freqtrim` while `usbclkadj = 1`. |
 | System PLL and audio PLL | Erratum PLL.1: a P-divider of 4 can give the wrong output frequency. Avoid P = 4. |
 | `async_syscon::*`, `CTIMER3`/`CTIMER4` | Any access (even a read) while SYSCON `asyncapbctrl.enable` is 0 (its reset value) stalls the bus; a debugger then gets WAIT/FAULT. Set `asyncapbctrl.enable` first. Found on the board, 3 Dec 2026. |
