@@ -12,19 +12,16 @@ repository = "https://github.com/BogdanOlar/lpc54616-pac"
 include = ["/src", "/build.rs", "/device-lpc54616.x", "/README.md", "/LICENSE-*"]
 
 [dependencies]
-critical-section = { version = "1.2", optional = true }
 cortex-m = "0.7.9"
 cortex-m-rt = { version = "0.7.6", optional = true }
 defmt = { version = "1.1", optional = true }
-portable-atomic = { version = "1.15", default-features = false, optional = true }
 
 [package.metadata.docs.rs]
-features = ["critical-section", "rt"]
+features = ["rt"]
 default-target = "thumbv7em-none-eabihf"
 targets = []
 
 [features]
-default = ["critical-section", "rt"]
+default = ["rt"]
 rt = ["cortex-m-rt/device"]
 defmt = ["dep:defmt"]
-atomics = ["dep:portable-atomic"]
