@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## v0.1.0 - 2026-12-05
+
 First release of `lpc54616-pac`, the peripheral access crate for the NXP LPC54616, generated with
 [chiptool](https://github.com/embassy-rs/chiptool) from NXP's SVD plus a transform pipeline
 (`svd/LPC54616.yaml`).
