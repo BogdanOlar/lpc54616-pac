@@ -7,9 +7,9 @@ description = "Peripheral access API for the NXP LPC54616 microcontroller"
 keywords = ["pac", "arm", "cortex-m", "lpc54616", "chiptool"]
 categories = ["embedded", "hardware-support", "no-std"]
 readme = "README.md"
-license = "MIT OR Apache-2.0"
+license = "(MIT OR Apache-2.0) AND BSD-3-Clause"
 repository = "https://github.com/BogdanOlar/lpc54616-pac"
-include = ["/src", "/build.rs", "/device-lpc54616.x", "/README.md", "/LICENSE-*"]
+include = ["/src", "/build.rs", "/device-lpc54616.x", "/README.md", "/CHANGELOG.md", "/footguns.md", "/LICENSE-*", "/svd/README.md"]
 
 [dependencies]
 cortex-m = "0.7.9"
