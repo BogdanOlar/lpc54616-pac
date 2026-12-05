@@ -1,5 +1,10 @@
 # LPC54616 Peripheral Access Crate (PAC)
 
+[![crates.io](https://img.shields.io/crates/v/lpc54616-pac.svg)](https://crates.io/crates/lpc54616-pac)
+[![docs.rs](https://img.shields.io/docsrs/lpc54616-pac)](https://docs.rs/lpc54616-pac)
+[![downloads](https://img.shields.io/crates/d/lpc54616-pac.svg)](https://crates.io/crates/lpc54616-pac)
+[![license](https://img.shields.io/crates/l/lpc54616-pac.svg)](https://github.com/BogdanOlar/lpc54616-pac#license)
+
 Low-level register access for the NXP LPC54616 (Cortex-M4F) microcontroller, written in Rust.
 The code is generated from NXP's SVD file using [chiptool](https://github.com/embassy-rs/chiptool),
 with a transform pipeline that cleans up names, merges duplicate blocks/fieldsets/enums and adds arrays.
