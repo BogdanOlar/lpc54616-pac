@@ -636,7 +636,7 @@ transforms:
   # only 0, 1, 3 and 7. The SVD and the SDK (kWDT_OSC_to_SYS_PLL) still offer it.
   - !DeleteEnumVariants { enum: syscon::vals::Syspllclksel, from: WatchdogOscillator }
   # FLASHCFG.FLASHTIM: the SVD stops at 0x4 (5 clocks, 96 MHz); UM10912 Rev 2.4 table 184 goes to 0x8 (9 clocks,
-  # 180 MHz), the SDK's CLOCK_SetFLASHAccessCyclesForFreq uses them, and the board reads 0x8 under Zephyr at 180 MHz.
+  # 180 MHz), the SDK's CLOCK_SetFLASHAccessCyclesForFreq uses them, and the board reads 0x8 at 180 MHz.
   - !AddEnumVariants
       enum: syscon::vals::Flashtim
       variants:
@@ -964,7 +964,7 @@ transforms:
   # fieldset (as SYSCON's SET/CLR), FIFORDNOPOP shares Fiford. Enums kept where both values mean something
   # (Datalen, Paritysel, Stoplen, Clkpol, Syncmst, Persel); the Disabled/Enabled ones become bools.
   # FIFOCFG.POPDBG (bit 18) is in the SVD and SDK but reserved in UM10912: kept, it decides whether debugger reads of
-  # FIFORD pop. Board: FC0 is the Zephyr console (PSELID 0x00101071 = USART, PID 0xE0102100; CFG 5, BRG 7, OSR 0xC:
+  # FIFORD pop. Board: FC0 running as a USART console (PSELID 0x00101071 = USART, PID 0xE0102100; CFG 5, BRG 7, OSR 0xC:
   # 12 MHz / 13 / 8 = 115200 baud); FC1..9 read 0 (clock off).
   - !Add
       ir:
@@ -1602,7 +1602,7 @@ transforms:
   # DEVCMDSTAT.LPM_REWP (bit 20) is in the SVD and the SDK (which reads it), but UM10912 table 935 lists 21:20 as
   # reserved: kept. EPTOGGLE is 29:0 in UM10912; only 12 physical endpoints exist (the board reads 0x25).
   # Cross-checked with lpc55-pac (LPC55S69 USBHSD: same layout, no ULPIDEBUG, EPTOGGLE read-only) and lpc55-hal.
-  # Board (Zephyr running): DEVCMDSTAT 0x1081008a (HS, address 10), EPLISTSTART = DATABUFSTART = 0x40100000.
+  # Board (a USB firmware running): DEVCMDSTAT 0x1081008a (HS, address 10), EPLISTSTART = DATABUFSTART = 0x40100000.
   - !Add
       ir:
         fieldset/usbhsd::regs::Devcmdstat:
@@ -2441,7 +2441,7 @@ transforms:
   # (level in bits 3:0, 0.65 V + 50 mV steps); POWER_SetPLL()/POWER_SetUsbPhy() wait for MREG_VDOK bits 5/9 after
   # powering VD3/VD5; deep sleep writes LPCTRL = 0x136 and, on wake, waits for PWRSWACK bit (PDRUNCFG0 bit - 10) per
   # memory bank. Board reads (read only):
-  #   - Zephyr at 180 MHz: VDCTRL = 0xD 0xC 0xB 0xD 0xB 0xB (the SDK's <= 180 MHz table), MREG_VDOK = 0xFFF.
+  #   - a firmware at 180 MHz: VDCTRL = 0xD 0xC 0xB 0xD 0xB 0xB (the SDK's <= 180 MHz table), MREG_VDOK = 0xFFF.
   #   - blinky at FRO 12 MHz after reset (VD3/VD5 off): VDCTRL = 0xB 0xC 0xB 0xB 0xB 0xB (the <= 100 MHz table),
   #     0x20..0x34 = 9 each (undocumented, left out), LPCTRL = 0x13E, 0x44 = 0x44, 0x48 = 0x4, PWRSWACK = 0x9FE,
   #     0x50 = 0x1, MREG_VDOK = 0xCCF. VD3 and VD5 off clear bits 4/5 and 8/9: two status bits per domain, VDn at
@@ -2627,7 +2627,7 @@ transforms:
   # PINT: every pin interrupt register has one bit per interrupt n = 0..7 (the pin chosen by inputmux.pintsel(n)):
   # field arrays. SIENR/CIENR share Ienr and SIENF/CIENF share Ienf (as SYSCON's SET/CLR), write-only as in UM10912 and
   # the SDK. PMSRC/PMCFG slices become src(n)/cfg(n) (stride 3) with one Cfg enum; prod_endpts(n) has 7 entries (slice 7
-  # is always an endpoint); pmctrl.pmat(n). Board (Zephyr, PINT clocked): all 0 except PMCFG = 0xDB6D_B600 (every
+  # is always an endpoint); pmctrl.pmat(n). Board (a firmware running, PINT clocked): all 0 except PMCFG = 0xDB6D_B600 (every
   # cfg(n) = 6, ConstantZero), not UM10912's reset value 0.
   # GINT: CTRL rewritten (int bool, Comb, Trig::{Edge, Level}); PORT_POL/PORT_ENA stay u32 masks for ports 0 and 1.
   # Board: GINT0/1 unclocked, reset values (POL = 0xFFFF_FFFF).
